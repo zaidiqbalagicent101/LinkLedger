@@ -21,10 +21,22 @@ export function getStripeWebhookSecret() {
   return webhookSecret;
 }
 
-export function getAppBaseUrl() {
+export function getAppBaseUrl(requestOrigin?: string | null) {
+  let localRequestOrigin: string | null = null;
+  if (process.env.NODE_ENV !== "production" && requestOrigin) {
+    try {
+      const requestUrl = new URL(requestOrigin);
+      if (["localhost", "127.0.0.1", "[::1]"].includes(requestUrl.hostname)) {
+        localRequestOrigin = requestUrl.origin;
+      }
+    } catch {
+      // Ignore invalid origins.
+    }
+  }
+
   const configuredUrl = process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL;
   if (!configuredUrl) {
-    if (process.env.NODE_ENV !== "production") return "http://localhost:3000";
+    if (process.env.NODE_ENV !== "production") return localRequestOrigin ?? "http://localhost:3000";
     throw new Error("APP_BASE_URL must be configured for Stripe Checkout.");
   }
 
@@ -32,5 +44,17 @@ export function getAppBaseUrl() {
   if (url.protocol !== "https:" && url.hostname !== "localhost") {
     throw new Error("APP_BASE_URL must use HTTPS outside localhost.");
   }
+
+  if (requestOrigin) {
+    try {
+      const requestUrl = new URL(requestOrigin);
+      if (requestUrl.origin === url.origin || requestUrl.origin === localRequestOrigin) {
+        return requestUrl.origin;
+      }
+    } catch {
+      // Ignore invalid or untrusted origins and use the configured app URL.
+    }
+  }
+
   return url.origin;
 }

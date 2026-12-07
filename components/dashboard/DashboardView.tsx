@@ -13,6 +13,35 @@ import { logoutAction } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth";
 import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
+import { GoogleSearchConsoleCard } from "@/components/publisher/GoogleSearchConsoleCard";
+
+type AdvertiserWebsite = {
+  id: string;
+  websiteName: string;
+  websiteUrl: string;
+  websiteNiche: string;
+  monthlyTraffic: number;
+  websiteLanguage: string;
+  targetAudienceCountry: string;
+  websiteDescription: string;
+  domainRating: number | null;
+  domainAuthority: number | null;
+  metricsVerified: boolean;
+  services: { id: string }[];
+  searchConsoleMetric: {
+    clicks: number;
+    impressions: number;
+    clickThroughRate: number;
+    averagePosition: number;
+    lastSyncedAt: Date;
+  } | null;
+};
+
+type GoogleSearchConsoleStatus = {
+  connected: boolean;
+  lastSyncedAt: string | null;
+  status?: string;
+};
 
 type WorkspaceAction = {
   href: string;
@@ -178,7 +207,15 @@ function LedgerMotif({ className }: { className?: string }) {
   );
 }
 
-export function DashboardView({ user }: { user: AuthenticatedUser }) {
+export function DashboardView({
+  user,
+  googleSearchConsole,
+  advertiserWebsites,
+}: {
+  user: AuthenticatedUser;
+  googleSearchConsole?: GoogleSearchConsoleStatus;
+  advertiserWebsites?: AdvertiserWebsite[];
+}) {
   const roleName = user.role === "ADVERTISER" ? "Advertiser" : "Publisher";
   const firstName = user.fullName.split(" ")[0];
   const isPublisher = user.role === "PUBLISHER";
@@ -366,6 +403,123 @@ export function DashboardView({ user }: { user: AuthenticatedUser }) {
             })}
           </div>
         </div>
+
+        {isPublisher && googleSearchConsole && (
+          <GoogleSearchConsoleCard {...googleSearchConsole} />
+        )}
+
+        {isAdvertiser && advertiserWebsites && (
+          <section className="mt-10" aria-labelledby="available-websites-heading">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#dce4df] pb-4">
+              <div>
+                <h2 id="available-websites-heading" className="text-xl font-semibold tracking-tight">
+                  Available websites
+                </h2>
+                <p className="mt-1.5 text-sm text-[#5f6f69]">
+                  Approved publisher listings and their latest Search Console performance.
+                </p>
+              </div>
+              <span className="text-sm font-medium text-[#5f6f69]">
+                {advertiserWebsites.length} {advertiserWebsites.length === 1 ? "website" : "websites"}
+              </span>
+            </div>
+
+            {advertiserWebsites.length ? (
+              <div className="divide-y divide-[#dce4df]">
+                {advertiserWebsites.map((website) => {
+                  const metric = website.searchConsoleMetric;
+                  return (
+                    <article key={website.id} className="grid gap-5 py-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <h3 className="text-lg font-semibold tracking-tight">{website.websiteName}</h3>
+                          <a
+                            href={website.websiteUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm text-[#0e7a5a] underline decoration-[#b6d5c7] underline-offset-4 hover:text-[#0b6a4e]"
+                          >
+                            Visit website
+                          </a>
+                        </div>
+                        <p className="mt-1 text-sm font-medium text-[#52645d]">{website.websiteNiche}</p>
+                        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#5f6f69]">
+                          {website.websiteDescription}
+                        </p>
+                        <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-sm sm:grid-cols-3">
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Monthly traffic</dt>
+                            <dd className="mt-0.5 font-semibold">{website.monthlyTraffic.toLocaleString()} <span className="font-normal text-[#82918b]">self-reported</span></dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Language</dt>
+                            <dd className="mt-0.5 font-semibold">{website.websiteLanguage}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Target audience</dt>
+                            <dd className="mt-0.5 font-semibold">{website.targetAudienceCountry}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Domain Rating</dt>
+                            <dd className="mt-0.5 font-semibold">{website.domainRating ?? "Not provided"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Domain Authority</dt>
+                            <dd className="mt-0.5 font-semibold">{website.domainAuthority ?? "Not provided"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-[#82918b]">Active services</dt>
+                            <dd className="mt-0.5 font-semibold">{website.services.length}</dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      <div className="border-l-0 border-[#dce4df] lg:border-l lg:pl-6">
+                        <div className="flex items-center justify-between gap-3">
+                          <h4 className="text-sm font-semibold">Google Search Console</h4>
+                          <span className={`text-xs font-semibold ${metric ? "text-[#0e7a5a]" : "text-[#82918b]"}`}>
+                            {metric ? "Connected data" : "Not connected"}
+                          </span>
+                        </div>
+                        {metric ? (
+                          <>
+                            <p className="mt-1 text-xs text-[#82918b]">Last 28 complete days · synced {metric.lastSyncedAt.toLocaleDateString()}</p>
+                            <dl className="mt-4 grid grid-cols-2 gap-3">
+                              <div className="border-t border-[#e5eae8] pt-2.5">
+                                <dt className="text-xs text-[#82918b]">Clicks</dt>
+                                <dd className="mt-1 text-lg font-semibold">{metric.clicks.toLocaleString()}</dd>
+                              </div>
+                              <div className="border-t border-[#e5eae8] pt-2.5">
+                                <dt className="text-xs text-[#82918b]">Impressions</dt>
+                                <dd className="mt-1 text-lg font-semibold">{metric.impressions.toLocaleString()}</dd>
+                              </div>
+                              <div className="border-t border-[#e5eae8] pt-2.5">
+                                <dt className="text-xs text-[#82918b]">Click-through rate</dt>
+                                <dd className="mt-1 text-lg font-semibold">{new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(metric.clickThroughRate)}</dd>
+                              </div>
+                              <div className="border-t border-[#e5eae8] pt-2.5">
+                                <dt className="text-xs text-[#82918b]">Average position</dt>
+                                <dd className="mt-1 text-lg font-semibold">{metric.averagePosition.toFixed(1)}</dd>
+                              </div>
+                            </dl>
+                          </>
+                        ) : (
+                          <p className="mt-2 text-sm leading-relaxed text-[#82918b]">
+                            This publisher has not shared Search Console metrics for this website.
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="py-8 text-sm text-[#5f6f69]">
+                No approved websites with active services are available yet.
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Getting started: a real sequence, so numbered */}
         <div className="mt-10 rounded-2xl border border-[#e5eae8] bg-white p-6 sm:p-8">

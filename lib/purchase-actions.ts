@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -66,14 +67,25 @@ async function createStripeCheckout(
   order: StripeCheckoutOrder,
   attempt: Pick<PaymentAttempt, "id" | "amount" | "currency" | "stripeCheckoutSessionId">,
   customerEmail: string,
+  requestOrigin?: string | null,
 ): Promise<PurchaseActionState> {
   const stripe = getStripeClient();
+  const baseUrl = getAppBaseUrl(requestOrigin);
   let session = attempt.stripeCheckoutSessionId
     ? await stripe.checkout.sessions.retrieve(attempt.stripeCheckoutSessionId)
     : null;
 
   if (session?.status === "open" && session.url) {
-    return { checkout: { provider: "STRIPE", orderId: order.id, checkoutUrl: session.url } };
+    const existingReturnOrigin = session.success_url ? new URL(session.success_url).origin : null;
+    if (existingReturnOrigin === baseUrl) {
+      return { checkout: { provider: "STRIPE", orderId: order.id, checkoutUrl: session.url } };
+    }
+    await stripe.checkout.sessions.expire(session.id);
+    await prisma.paymentAttempt.updateMany({
+      where: { id: attempt.id, stripeCheckoutSessionId: session.id },
+      data: { stripeCheckoutSessionId: null },
+    });
+    session = null;
   }
   if (session?.status === "complete") {
     return { message: "Payment is being confirmed by Stripe.", pending: true };
@@ -86,7 +98,6 @@ async function createStripeCheckout(
     };
   }
 
-  const baseUrl = getAppBaseUrl();
   session = await stripe.checkout.sessions.create({
     mode: "payment",
     client_reference_id: order.id,
@@ -109,7 +120,7 @@ async function createStripeCheckout(
     cancel_url: `${baseUrl}/advertiser/orders/${order.id}?payment=cancelled`,
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
   }, {
-    idempotencyKey: `linkledger-checkout-${attempt.id}`,
+    idempotencyKey: `linkledger-checkout-${attempt.id}-${createHash("sha256").update(baseUrl).digest("hex").slice(0, 12)}`,
   });
 
   if (!session.url || session.status !== "open") {
@@ -205,6 +216,7 @@ function isUniqueConstraint(error: unknown): boolean {
 export async function buyPublisherServiceAction(
   _previousState: PurchaseActionState | undefined,
   formData: FormData,
+  requestOrigin?: string | null,
 ): Promise<PurchaseActionState> {
   const user = await requireRole("ADVERTISER");
   const result = purchaseSchema.safeParse(Object.fromEntries(formData.entries()));
@@ -299,7 +311,7 @@ export async function buyPublisherServiceAction(
       return { message: "Payment is being reconciled with Stripe.", pending: true };
     }
     try {
-      return await createStripeCheckout(existing, attempt, user.email);
+      return await createStripeCheckout(existing, attempt, user.email, requestOrigin);
     } catch (error) {
       logPaymentEvent("stripe_checkout_creation_failed", {
         orderId: existing.id,
@@ -397,7 +409,7 @@ export async function buyPublisherServiceAction(
 
     if (!order || !paymentAttempt) throw new Error("The payment attempt could not be created.");
     if (provider === "RAZORPAY") return await createRazorpayCheckout(order, paymentAttempt);
-    return await createStripeCheckout(order, paymentAttempt, user.email);
+    return await createStripeCheckout(order, paymentAttempt, user.email, requestOrigin);
   } catch (error) {
     if (isUniqueConstraint(error)) {
       const duplicate = await prisma.order.findFirst({
@@ -422,7 +434,7 @@ export async function buyPublisherServiceAction(
       }
       if (duplicate && duplicateAttempt?.provider === "STRIPE" && duplicate.paymentStatus === "PENDING") {
         try {
-          return await createStripeCheckout(duplicate, duplicateAttempt, user.email);
+          return await createStripeCheckout(duplicate, duplicateAttempt, user.email, requestOrigin);
         } catch {
           return { message: "Stripe Checkout could not be started. You can retry safely." };
         }

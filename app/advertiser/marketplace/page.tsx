@@ -11,13 +11,7 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
-  Clock3,
-  Compass,
-  Filter,
   Globe2,
-  House,
-  Link2,
-  PenLine,
   Search,
   ShoppingCart,
   SlidersHorizontal,
@@ -27,19 +21,32 @@ import {
 import { BuyNowButton } from "@/components/advertiser/BuyNowButton";
 import { AddToCartButton } from "@/components/advertiser/CartActions";
 import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
+import { MarketplaceFilterCheckbox } from "@/components/advertiser/MarketplaceFilterCheckbox";
 import { MarketplaceWebsitePreview } from "@/components/advertiser/MarketplaceWebsitePreview";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import {
-  formatServiceLinkType,
-  formatServiceType,
-} from "@/components/publisher/service-options";
+import { formatServiceType } from "@/components/publisher/service-options";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 function valueOf(params: SearchParams, key: string): string {
   const value = params[key];
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
+function valuesOf(params: SearchParams, key: string): string[] {
+  const value = params[key];
+  return value === undefined ? [] : Array.isArray(value) ? value : [value];
+}
+
+function allowedValues<T extends string>(
+  params: SearchParams,
+  key: string,
+  allowed: readonly T[],
+): T[] {
+  return valuesOf(params, key).filter((value): value is T =>
+    allowed.includes(value as T),
+  );
 }
 
 function boundedNumber(value: string, integer = false): number | undefined {
@@ -58,7 +65,9 @@ function pageHref(params: SearchParams, page: number): string {
 
   for (const [key, value] of Object.entries(params)) {
     if (key === "page" || value === undefined) continue;
-    query.set(key, Array.isArray(value) ? value[0] ?? "" : value);
+    for (const item of Array.isArray(value) ? value : [value]) {
+      query.append(key, item);
+    }
   }
 
   query.set("page", String(page));
@@ -102,41 +111,38 @@ async function MarketplaceListings({
   const params = await searchParams;
 
   const search = valueOf(params, "q").trim().slice(0, 100);
-  const niche = valueOf(params, "niche").slice(0, 120);
+  const selectedNiches = valuesOf(params, "niche").map((value) =>
+    value.slice(0, 120),
+  );
 
-  const serviceTypeValue = valueOf(params, "serviceType");
-  const serviceType = [
+  const serviceTypeOptions = [
     "GUEST_POST",
     "SPONSORED_ARTICLE",
     "LINK_INSERTION",
     "BANNER_ADVERTISEMENT",
-  ].includes(serviceTypeValue)
-    ? (serviceTypeValue as
-        | "GUEST_POST"
-        | "SPONSORED_ARTICLE"
-        | "LINK_INSERTION"
-        | "BANNER_ADVERTISEMENT")
-    : undefined;
+  ] as const;
+  const selectedServiceTypes = allowedValues(
+    params,
+    "serviceType",
+    serviceTypeOptions,
+  );
 
-  const linkTypeValue = valueOf(params, "linkType");
-  const linkType = [
+  const linkTypeOptions = [
     "DOFOLLOW",
     "NOFOLLOW",
     "BOTH",
     "NOT_APPLICABLE",
-  ].includes(linkTypeValue)
-    ? (linkTypeValue as
-        | "DOFOLLOW"
-        | "NOFOLLOW"
-        | "BOTH"
-        | "NOT_APPLICABLE")
-    : undefined;
-
-  const contentWriting = ["yes", "no"].includes(
-    valueOf(params, "contentWriting"),
-  )
-    ? valueOf(params, "contentWriting") === "yes"
-    : undefined;
+  ] as const;
+  const selectedLinkTypes = allowedValues(params, "linkType", linkTypeOptions);
+  const writingOptions = ["yes", "no"] as const;
+  const selectedWritingOptions = allowedValues(
+    params,
+    "contentWriting",
+    writingOptions,
+  );
+  const contentWritingValues = selectedWritingOptions.map(
+    (value) => value === "yes",
+  );
 
   const minPrice = boundedNumber(valueOf(params, "minPrice"));
   const maxPrice = boundedNumber(valueOf(params, "maxPrice"));
@@ -159,11 +165,15 @@ async function MarketplaceListings({
   const where = {
     isActive: true,
     archivedAt: null,
-    ...(serviceType ? { serviceType } : {}),
-    ...(linkType ? { linkType } : {}),
-    ...(contentWriting === undefined
+    ...(selectedServiceTypes.length
+      ? { serviceType: { in: selectedServiceTypes } }
+      : {}),
+    ...(selectedLinkTypes.length
+      ? { linkType: { in: selectedLinkTypes } }
+      : {}),
+    ...(contentWritingValues.length === 0 || contentWritingValues.length === 2
       ? {}
-      : { contentWritingIncluded: contentWriting }),
+      : { contentWritingIncluded: contentWritingValues[0] }),
     ...(minPrice !== undefined || maxPrice !== undefined
       ? {
           price: {
@@ -174,7 +184,9 @@ async function MarketplaceListings({
       : {}),
     website: {
       approvalStatus: "APPROVED" as const,
-      ...(niche ? { websiteNiche: niche } : {}),
+      ...(selectedNiches.length
+        ? { websiteNiche: { in: selectedNiches } }
+        : {}),
       ...(minTraffic !== undefined || maxTraffic !== undefined
         ? {
             monthlyTraffic: {
@@ -288,19 +300,41 @@ async function MarketplaceListings({
     },
   });
 
-  const serviceTypes = [
-    ["GUEST_POST", "Guest post"],
-    ["SPONSORED_ARTICLE", "Sponsored article"],
-    ["LINK_INSERTION", "Link insertion"],
-    ["BANNER_ADVERTISEMENT", "Banner advertisement"],
-  ];
+  const serviceTypeLabels: Record<(typeof serviceTypeOptions)[number], string> = {
+    GUEST_POST: "Guest post",
+    SPONSORED_ARTICLE: "Sponsored article",
+    LINK_INSERTION: "Link insertion",
+    BANNER_ADVERTISEMENT: "Banner advertisement",
+  };
+  const linkTypeLabels: Record<(typeof linkTypeOptions)[number], string> = {
+    DOFOLLOW: "Do-follow",
+    NOFOLLOW: "No-follow",
+    BOTH: "Both",
+    NOT_APPLICABLE: "Not applicable",
+  };
+  const writingLabels = {
+    yes: "Writing included",
+    no: "Content supplied",
+  };
+  const serviceTypes = serviceTypeOptions.map((value) => [
+    value,
+    serviceTypeLabels[value],
+  ] as const);
+  const linkTypes = linkTypeOptions.map((value) => [
+    value,
+    linkTypeLabels[value],
+  ] as const);
+  const contentWritingOptions = writingOptions.map((value) => [
+    value,
+    writingLabels[value],
+  ] as const);
 
   const hasActiveFilters = Boolean(
     search ||
-      niche ||
-      serviceType ||
-      linkType ||
-      contentWriting !== undefined ||
+      selectedNiches.length ||
+      selectedServiceTypes.length ||
+      selectedLinkTypes.length ||
+      selectedWritingOptions.length ||
       minPrice !== undefined ||
       maxPrice !== undefined ||
       minTraffic !== undefined ||
@@ -447,289 +481,197 @@ async function MarketplaceListings({
           </div>
         </section>
 
-        {/* Filters */}
-        <section className="relative z-10 mt-7">
-          <form
-            method="get"
-            className="overflow-hidden rounded-2xl border border-[#e3ebe6] bg-white shadow-[0_8px_30px_-24px_rgba(18,33,28,0.22)]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#edf1ee] px-5 py-5 sm:px-7">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#e8f3ed] text-[#0e7a5a]">
-                  <SlidersHorizontal size={18} />
-                </span>
-                <div>
-                  <h2 className="text-[15px] font-bold tracking-tight text-[#203d33]">
-                    Discover your ideal publisher
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)] xl:gap-8">
+          <aside className="relative z-10 lg:sticky lg:top-24">
+            <form
+              method="get"
+              className="max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-[#e3ebe6] bg-white shadow-[0_8px_30px_-24px_rgba(18,33,28,0.22)]"
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-[#edf1ee] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <SlidersHorizontal size={17} className="text-[#0e7a5a]" />
+                  <h2 className="text-[14px] font-bold text-[#203d33]">
+                    Filters
                   </h2>
-                  <p className="mt-0.5 text-[11px] text-[#82918b]">
-                    Refine your search to find the right match.
-                  </p>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2">
                 {hasActiveFilters && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f3ed] px-3 py-1.5 text-[10px] font-bold text-[#0e7a5a]">
-                    <CheckCircle2 size={12} />
-                    Filters active
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0e7a5a]">
+                    <CheckCircle2 size={12} /> Active
                   </span>
                 )}
-                <Link
-                  href="/advertiser/marketplace"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-semibold text-[#7a8981] transition-colors hover:bg-[#f2f7f3] hover:text-[#0e7a5a]"
-                >
-                  <X size={14} />
-                  Reset
-                </Link>
               </div>
-            </div>
 
-            <div className="px-5 py-6 sm:px-7">
-              <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-                <label className="flex flex-col gap-2 sm:col-span-2 lg:col-span-4">
+              <div className="space-y-5 p-5">
+                <label className="flex flex-col gap-2">
                   <span className={labelCls}>Search websites</span>
                   <span className="group relative block">
                     <Search
-                      size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#93a199] transition-colors group-focus-within:text-[#0e7a5a]"
+                      size={15}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#93a199] group-focus-within:text-[#0e7a5a]"
                     />
                     <input
-                      className={`${inputCls} h-12 rounded-xl pl-11 pr-4`}
+                      className={`${inputCls} h-10 pl-10 pr-3`}
                       name="q"
                       defaultValue={search}
-                      placeholder="Search by website name or URL..."
-                    />
-                    <span className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 text-[10px] text-[#a0aca5] sm:block">
-                      WEBSITE SEARCH
-                    </span>
-                  </span>
-                </label>
-
-                <label className="flex flex-col gap-2">
-                  <span className={labelCls}>Website niche</span>
-                  <span className="relative block">
-                    <select
-                      className={selectCls}
-                      name="niche"
-                      defaultValue={niche}
-                    >
-                      <option value="">All niches</option>
-                      {niches.map(({ websiteNiche }) => (
-                        <option value={websiteNiche} key={websiteNiche}>
-                          {websiteNiche}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
+                      placeholder="Name or URL"
                     />
                   </span>
                 </label>
 
-                <label className="flex flex-col gap-2">
-                  <span className={labelCls}>Service type</span>
-                  <span className="relative block">
-                    <select
-                      className={selectCls}
-                      name="serviceType"
-                      defaultValue={serviceType ?? ""}
-                    >
-                      <option value="">All services</option>
-                      {serviceTypes.map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
-                    />
-                  </span>
-                </label>
-
-                <label className="flex flex-col gap-2">
-                  <span className={labelCls}>Link type</span>
-                  <span className="relative block">
-                    <select
-                      className={selectCls}
-                      name="linkType"
-                      defaultValue={linkType ?? ""}
-                    >
-                      <option value="">Any link type</option>
-                      <option value="DOFOLLOW">Do-follow</option>
-                      <option value="NOFOLLOW">No-follow</option>
-                      <option value="BOTH">Both</option>
-                      <option value="NOT_APPLICABLE">Not applicable</option>
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
-                    />
-                  </span>
-                </label>
-
-                <label className="flex flex-col gap-2">
-                  <span className={labelCls}>Content writing</span>
-                  <span className="relative block">
-                    <select
-                      className={selectCls}
-                      name="contentWriting"
-                      defaultValue={valueOf(params, "contentWriting")}
-                    >
-                      <option value="">Any option</option>
-                      <option value="yes">Writing included</option>
-                      <option value="no">Content supplied</option>
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
-                    />
-                  </span>
-                </label>
-              </div>
-
-              {/* Advanced filters */}
-              <details
-                className="group mt-6 overflow-hidden rounded-2xl border border-[#e5ede7] bg-[#fbfdfb]"
-                open={Boolean(
-                  valueOf(params, "minPrice") ||
-                    valueOf(params, "maxPrice") ||
-                    valueOf(params, "minTraffic") ||
-                    valueOf(params, "maxTraffic") ||
-                    (sortValue && sortValue !== "price-asc"),
-                )}
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-[#f3f8f4] [&::-webkit-details-marker]:hidden sm:px-5">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e8f3ed] text-[#0e7a5a]">
-                      <Filter size={16} />
-                    </span>
-                    <span>
-                      <span className="block text-[13px] font-bold text-[#203d33]">
-                        Advanced filters
-                      </span>
-                      <span className="mt-0.5 block text-[11px] text-[#82918b]">
-                        Set your budget, traffic requirements and sorting
-                        preferences
-                      </span>
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-2 text-[11px] font-semibold text-[#6e7f75]">
-                    Customize
-                    <ChevronDown
-                      size={17}
-                      className="transition-transform duration-200 group-open:rotate-180"
-                    />
-                  </span>
-                </summary>
-
-                <div className="border-t border-[#e8eee9] px-4 py-5 sm:px-5">
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="flex flex-col gap-2">
-                      <span className={labelCls}>Minimum price</span>
-                      <input
-                        className={inputCls}
-                        name="minPrice"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="e.g. 50"
-                        defaultValue={valueOf(params, "minPrice")}
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Website niche</legend>
+                  <div className="mt-2 max-h-40 space-y-0.5 overflow-y-auto pr-1">
+                    {niches.map(({ websiteNiche }) => (
+                      <MarketplaceFilterCheckbox
+                        key={websiteNiche}
+                        name="niche"
+                        value={websiteNiche}
+                        label={websiteNiche}
+                        checked={selectedNiches.includes(websiteNiche)}
                       />
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className={labelCls}>Maximum price</span>
-                      <input
-                        className={inputCls}
-                        name="maxPrice"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="No limit"
-                        defaultValue={valueOf(params, "maxPrice")}
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className={labelCls}>Minimum monthly traffic</span>
-                      <input
-                        className={inputCls}
-                        name="minTraffic"
-                        type="number"
-                        min="0"
-                        step="1"
-                        placeholder="e.g. 1,000"
-                        defaultValue={valueOf(params, "minTraffic")}
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className={labelCls}>Maximum monthly traffic</span>
-                      <input
-                        className={inputCls}
-                        name="maxTraffic"
-                        type="number"
-                        min="0"
-                        step="1"
-                        placeholder="No limit"
-                        defaultValue={valueOf(params, "maxTraffic")}
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-2 sm:col-span-2">
-                      <span className={labelCls}>Sort results by</span>
-                      <span className="relative block">
-                        <select
-                          className={selectCls}
-                          name="sort"
-                          defaultValue={sort}
-                        >
-                          <option value="price-asc">Price: low to high</option>
-                          <option value="price-desc">Price: high to low</option>
-                          <option value="traffic-asc">
-                            Traffic: low to high
-                          </option>
-                          <option value="traffic-desc">
-                            Traffic: high to low
-                          </option>
-                        </select>
-                        <ChevronDown
-                          size={16}
-                          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
-                        />
-                      </span>
-                    </label>
+                    ))}
                   </div>
+                </fieldset>
+
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Service type</legend>
+                  <div className="mt-2 space-y-0.5">
+                    {serviceTypes.map(([value, label]) => (
+                      <MarketplaceFilterCheckbox
+                        key={value}
+                        name="serviceType"
+                        value={value}
+                        label={label}
+                        checked={selectedServiceTypes.includes(value)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Link type</legend>
+                  <div className="mt-2 space-y-0.5">
+                    {linkTypes.map(([value, label]) => (
+                      <MarketplaceFilterCheckbox
+                        key={value}
+                        name="linkType"
+                        value={value}
+                        label={label}
+                        checked={selectedLinkTypes.includes(value)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Content writing</legend>
+                  <div className="mt-2 space-y-0.5">
+                    {contentWritingOptions.map(([value, label]) => (
+                      <MarketplaceFilterCheckbox
+                        key={value}
+                        name="contentWriting"
+                        value={value}
+                        label={label}
+                        checked={selectedWritingOptions.includes(value)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Price range</legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <input
+                      className={`${inputCls} px-2.5`}
+                      name="minPrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      aria-label="Minimum price"
+                      placeholder="Min"
+                      defaultValue={valueOf(params, "minPrice")}
+                    />
+                    <input
+                      className={`${inputCls} px-2.5`}
+                      name="maxPrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      aria-label="Maximum price"
+                      placeholder="Max"
+                      defaultValue={valueOf(params, "maxPrice")}
+                    />
+                  </div>
+                </fieldset>
+
+                <fieldset className="border-t border-[#edf1ee] pt-4">
+                  <legend className={labelCls}>Monthly traffic</legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <input
+                      className={`${inputCls} px-2.5`}
+                      name="minTraffic"
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label="Minimum monthly traffic"
+                      placeholder="Min"
+                      defaultValue={valueOf(params, "minTraffic")}
+                    />
+                    <input
+                      className={`${inputCls} px-2.5`}
+                      name="maxTraffic"
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label="Maximum monthly traffic"
+                      placeholder="Max"
+                      defaultValue={valueOf(params, "maxTraffic")}
+                    />
+                  </div>
+                </fieldset>
+
+                <label className="flex flex-col gap-2 border-t border-[#edf1ee] pt-4">
+                  <span className={labelCls}>Sort results</span>
+                  <span className="relative block">
+                    <select
+                      className={selectCls}
+                      name="sort"
+                      defaultValue={sort}
+                    >
+                      <option value="price-asc">Price: low to high</option>
+                      <option value="price-desc">Price: high to low</option>
+                      <option value="traffic-asc">Traffic: low to high</option>
+                      <option value="traffic-desc">Traffic: high to low</option>
+                    </select>
+                    <ChevronDown
+                      size={16}
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
+                    />
+                  </span>
+                </label>
+
+                <div className="flex flex-col gap-2 border-t border-[#edf1ee] pt-4">
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-[12px] font-bold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+                  >
+                    <Search size={14} />
+                    Apply filters
+                  </button>
+                  <Link
+                    href="/advertiser/marketplace"
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg text-[11px] font-semibold text-[#7a8981] transition-colors hover:bg-[#f2f7f3] hover:text-[#0e7a5a]"
+                  >
+                    <X size={13} />
+                    Clear all filters
+                  </Link>
                 </div>
-              </details>
-
-              <div className="mt-5 flex flex-col-reverse gap-3 border-t border-[#edf1ee] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[11px] leading-relaxed text-[#82918b]">
-                  Combine filters to narrow down your publishing opportunities.
-                </p>
-
-                <button
-                  type="submit"
-                  className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-7 text-[13px] font-bold text-white shadow-[0_5px_14px_rgba(14,122,90,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-[0_9px_20px_rgba(14,122,90,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a] sm:w-auto"
-                >
-                  <Search size={15} />
-                  Apply filters
-                  <ArrowRight
-                    size={15}
-                    className="transition-transform group-hover:translate-x-0.5"
-                  />
-                </button>
               </div>
-            </div>
-          </form>
-        </section>
+            </form>
+          </aside>
 
-        {/* Marketplace results */}
-        <section id="marketplace-results" className="mt-10 scroll-mt-24">
+          {/* Marketplace results */}
+          <section id="marketplace-results" className="scroll-mt-24">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0e7a5a]">
@@ -756,7 +698,7 @@ async function MarketplaceListings({
           </div>
 
           {services.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
               {services.map((service) => (
                 <article
                   key={service.id}
@@ -842,12 +784,12 @@ async function MarketplaceListings({
                       <ArrowUpRight size={11} className="shrink-0" />
                     </a>
 
-                    <p className="mt-3 min-h-[4.7rem] line-clamp-3 whitespace-pre-wrap text-[12px] leading-[1.7] text-[#718078]">
+                    {/* <p className="mt-3 min-h-[4.7rem] line-clamp-3 whitespace-pre-wrap text-[12px] leading-[1.7] text-[#718078]">
                       {service.description}
-                    </p>
+                    </p> */}
 
                     {/* Service features */}
-                    <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3 border-t border-[#edf1ee] py-4">
+                    {/* <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3 border-t border-[#edf1ee] py-4">
                       <span className="inline-flex min-w-0 items-center gap-2 text-[10px] font-medium text-[#62736a]">
                         <Clock3
                           size={13}
@@ -895,7 +837,7 @@ async function MarketplaceListings({
                             : "No homepage link"}
                         </span>
                       </span>
-                    </div>
+                    </div> */}
 
                     {/* Price and details */}
                     <div className="mt-auto flex items-end justify-between gap-2 border-t border-[#edf1ee] pt-4">
@@ -1024,7 +966,8 @@ async function MarketplaceListings({
               </div>
             </nav>
           )}
-        </section>
+          </section>
+        </div>
       </div>
     </main>
   );

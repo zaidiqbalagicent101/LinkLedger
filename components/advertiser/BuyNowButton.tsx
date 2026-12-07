@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Check, LoaderCircle, RefreshCw, ShoppingCart } from "lucide-react";
 
 type CheckoutResponse = {
@@ -240,7 +241,7 @@ export function BuyNowButton({
         {alreadyPurchased ? <Check size={16} /> : pending ? <LoaderCircle className="animate-spin" size={16} /> : success ? <Check size={16} /> : failed ? <RefreshCw size={16} /> : <ShoppingCart size={16} />}
         {alreadyPurchased ? "Already purchased" : pending ? "Processing..." : success ? "Purchased" : failed ? "Retry payment" : "Buy Now"}
       </button>
-      {gatewaySelectionOpen && (
+      {gatewaySelectionOpen && createPortal(
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-[#12211c]/50 p-4"
           onClick={() => setGatewaySelectionOpen(false)}
@@ -295,7 +296,8 @@ export function BuyNowButton({
               </button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </form>
   );

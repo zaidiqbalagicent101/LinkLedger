@@ -130,6 +130,7 @@ model PublisherProfile {
   updatedAt     DateTime           @updatedAt
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   websites      PublisherWebsite[]
+  googleSearchConsoleIntegration GoogleSearchConsoleIntegration?
 
   @@index([country])
   @@map("publisher_profiles")
@@ -157,6 +158,7 @@ model PublisherWebsite {
   updatedAt             DateTime               @updatedAt
   publisherProfile      PublisherProfile       @relation(fields: [publisherProfileId], references: [id], onDelete: Cascade)
   reviewedBy            User?                  @relation("WebsiteReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  searchConsoleMetric   GoogleSearchConsoleMetric?
   reviews               WebsiteReview[]
   services              PublisherService[]
   collaborationRequests CollaborationRequest[]
@@ -420,4 +422,32 @@ model AdvertiserCartItem {
   @@unique([advertiserId, publisherServiceId])
   @@index([advertiserId, createdAt])
   @@map("advertiser_cart_items")
+}
+
+model GoogleSearchConsoleIntegration {
+  id                    String           @id @default(cuid()) @db.VarChar(191)
+  publisherProfileId    String           @unique @db.VarChar(191)
+  encryptedRefreshToken String           @db.Text
+  connectedAt           DateTime         @default(now())
+  lastSyncedAt          DateTime?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  publisherProfile      PublisherProfile @relation(fields: [publisherProfileId], references: [id], onDelete: Cascade)
+
+  @@map("google_search_console_integrations")
+}
+
+model GoogleSearchConsoleMetric {
+  id                 String           @id @default(cuid()) @db.VarChar(191)
+  publisherWebsiteId String           @unique @db.VarChar(191)
+  propertyUrl        String           @db.VarChar(512)
+  clicks             Int              @default(0)
+  impressions        Int              @default(0)
+  clickThroughRate   Float            @db.Double
+  averagePosition    Float            @db.Double
+  lastSyncedAt       DateTime         @default(now())
+  website            PublisherWebsite @relation(fields: [publisherWebsiteId], references: [id], onDelete: Cascade)
+
+  @@index([lastSyncedAt])
+  @@map("google_search_console_metrics")
 }

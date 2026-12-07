@@ -409,7 +409,9 @@ export const ModelName = {
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   StripeWebhookEvent: 'StripeWebhookEvent',
-  AdvertiserCartItem: 'AdvertiserCartItem'
+  AdvertiserCartItem: 'AdvertiserCartItem',
+  GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
+  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem"
+    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1287,6 +1289,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GoogleSearchConsoleIntegration: {
+      payload: Prisma.$GoogleSearchConsoleIntegrationPayload<ExtArgs>
+      fields: Prisma.GoogleSearchConsoleIntegrationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoogleSearchConsoleIntegrationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoogleSearchConsoleIntegrationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        findFirst: {
+          args: Prisma.GoogleSearchConsoleIntegrationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoogleSearchConsoleIntegrationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        findMany: {
+          args: Prisma.GoogleSearchConsoleIntegrationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>[]
+        }
+        create: {
+          args: Prisma.GoogleSearchConsoleIntegrationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        createMany: {
+          args: Prisma.GoogleSearchConsoleIntegrationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GoogleSearchConsoleIntegrationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        update: {
+          args: Prisma.GoogleSearchConsoleIntegrationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoogleSearchConsoleIntegrationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoogleSearchConsoleIntegrationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GoogleSearchConsoleIntegrationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleIntegrationPayload>
+        }
+        aggregate: {
+          args: Prisma.GoogleSearchConsoleIntegrationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoogleSearchConsoleIntegration>
+        }
+        groupBy: {
+          args: Prisma.GoogleSearchConsoleIntegrationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSearchConsoleIntegrationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoogleSearchConsoleIntegrationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSearchConsoleIntegrationCountAggregateOutputType> | number
+        }
+      }
+    }
+    GoogleSearchConsoleMetric: {
+      payload: Prisma.$GoogleSearchConsoleMetricPayload<ExtArgs>
+      fields: Prisma.GoogleSearchConsoleMetricFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GoogleSearchConsoleMetricFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GoogleSearchConsoleMetricFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        findFirst: {
+          args: Prisma.GoogleSearchConsoleMetricFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GoogleSearchConsoleMetricFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        findMany: {
+          args: Prisma.GoogleSearchConsoleMetricFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>[]
+        }
+        create: {
+          args: Prisma.GoogleSearchConsoleMetricCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        createMany: {
+          args: Prisma.GoogleSearchConsoleMetricCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GoogleSearchConsoleMetricDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        update: {
+          args: Prisma.GoogleSearchConsoleMetricUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        deleteMany: {
+          args: Prisma.GoogleSearchConsoleMetricDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GoogleSearchConsoleMetricUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GoogleSearchConsoleMetricUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoogleSearchConsoleMetricPayload>
+        }
+        aggregate: {
+          args: Prisma.GoogleSearchConsoleMetricAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGoogleSearchConsoleMetric>
+        }
+        groupBy: {
+          args: Prisma.GoogleSearchConsoleMetricGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSearchConsoleMetricGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GoogleSearchConsoleMetricCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GoogleSearchConsoleMetricCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1600,6 +1734,33 @@ export const AdvertiserCartItemScalarFieldEnum = {
 export type AdvertiserCartItemScalarFieldEnum = (typeof AdvertiserCartItemScalarFieldEnum)[keyof typeof AdvertiserCartItemScalarFieldEnum]
 
 
+export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  connectedAt: 'connectedAt',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoogleSearchConsoleIntegrationScalarFieldEnum = (typeof GoogleSearchConsoleIntegrationScalarFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationScalarFieldEnum]
+
+
+export const GoogleSearchConsoleMetricScalarFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl',
+  clicks: 'clicks',
+  impressions: 'impressions',
+  clickThroughRate: 'clickThroughRate',
+  averagePosition: 'averagePosition',
+  lastSyncedAt: 'lastSyncedAt'
+} as const
+
+export type GoogleSearchConsoleMetricScalarFieldEnum = (typeof GoogleSearchConsoleMetricScalarFieldEnum)[keyof typeof GoogleSearchConsoleMetricScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1806,6 +1967,24 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
+
+
+export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken'
+} as const
+
+export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
+
+
+export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl'
+} as const
+
+export type GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum]
 
 
 
@@ -2103,6 +2282,8 @@ export type GlobalOmitConfig = {
   razorpayWebhookEvent?: Prisma.RazorpayWebhookEventOmit
   stripeWebhookEvent?: Prisma.StripeWebhookEventOmit
   advertiserCartItem?: Prisma.AdvertiserCartItemOmit
+  googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationOmit
+  googleSearchConsoleMetric?: Prisma.GoogleSearchConsoleMetricOmit
 }
 
 /* Types for Logging */

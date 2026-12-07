@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   formData.set("serviceId", body.serviceId);
   formData.set("idempotencyKey", body.idempotencyKey);
   formData.set("provider", String(body.provider ?? "RAZORPAY"));
-  const result = await buyPublisherServiceAction(undefined, formData);
+  const result = await buyPublisherServiceAction(undefined, formData, request.headers.get("origin"));
   if (result.checkout) return Response.json(result);
   return Response.json(result, { status: 409 });
 }

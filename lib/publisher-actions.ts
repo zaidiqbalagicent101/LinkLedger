@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { getSession } from "@/lib/session";
+import { syncGoogleSearchConsole } from "@/lib/google-search-console";
 
 export type PublisherActionState = {
   message?: string;
@@ -82,12 +84,41 @@ export async function savePublisherProfileAction(
 
   if (!result.success) return fieldErrors(result.error);
 
-  await prisma.publisherProfile.upsert({
+  const profile = await prisma.publisherProfile.upsert({
     where: { userId: user.id },
     create: { ...result.data, userId: user.id },
     update: result.data,
     select: { id: true },
   });
+
+  const session = await getSession();
+  const pendingToken = session.pendingGoogleSearchConsoleRefreshToken;
+  if (pendingToken) {
+    await prisma.googleSearchConsoleIntegration.upsert({
+      where: { publisherProfileId: profile.id },
+      create: {
+        publisherProfileId: profile.id,
+        encryptedRefreshToken: pendingToken,
+        connectedAt: new Date(),
+      },
+      update: { encryptedRefreshToken: pendingToken, connectedAt: new Date() },
+    });
+    delete session.pendingGoogleSearchConsoleRefreshToken;
+    await session.save();
+
+    let status = "sync-failed";
+    try {
+      const syncResult = await syncGoogleSearchConsole(profile.id);
+      status = syncResult.availableProperties === 0
+        ? "no-properties"
+        : syncResult.matchedWebsites === 0
+          ? "no-matches"
+          : "connected";
+    } catch {
+      status = "sync-failed";
+    }
+    redirect(`/publisher/dashboard?searchConsole=${status}`);
+  }
 
   redirect("/publisher/dashboard");
 }

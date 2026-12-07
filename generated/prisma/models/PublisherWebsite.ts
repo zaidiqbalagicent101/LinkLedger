@@ -338,6 +338,7 @@ export type PublisherWebsiteWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PublisherWebsite"> | Date | string
   publisherProfile?: Prisma.XOR<Prisma.PublisherProfileScalarRelationFilter, Prisma.PublisherProfileWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  searchConsoleMetric?: Prisma.XOR<Prisma.GoogleSearchConsoleMetricNullableScalarRelationFilter, Prisma.GoogleSearchConsoleMetricWhereInput> | null
   reviews?: Prisma.WebsiteReviewListRelationFilter
   services?: Prisma.PublisherServiceListRelationFilter
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
@@ -366,6 +367,7 @@ export type PublisherWebsiteOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   publisherProfile?: Prisma.PublisherProfileOrderByWithRelationInput
   reviewedBy?: Prisma.UserOrderByWithRelationInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricOrderByWithRelationInput
   reviews?: Prisma.WebsiteReviewOrderByRelationAggregateInput
   services?: Prisma.PublisherServiceOrderByRelationAggregateInput
   collaborationRequests?: Prisma.CollaborationRequestOrderByRelationAggregateInput
@@ -398,6 +400,7 @@ export type PublisherWebsiteWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"PublisherWebsite"> | Date | string
   publisherProfile?: Prisma.XOR<Prisma.PublisherProfileScalarRelationFilter, Prisma.PublisherProfileWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  searchConsoleMetric?: Prisma.XOR<Prisma.GoogleSearchConsoleMetricNullableScalarRelationFilter, Prisma.GoogleSearchConsoleMetricWhereInput> | null
   reviews?: Prisma.WebsiteReviewListRelationFilter
   services?: Prisma.PublisherServiceListRelationFilter
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
@@ -476,6 +479,7 @@ export type PublisherWebsiteCreateInput = {
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
@@ -502,6 +506,7 @@ export type PublisherWebsiteUncheckedCreateInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
@@ -528,6 +533,7 @@ export type PublisherWebsiteUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
@@ -554,6 +560,7 @@ export type PublisherWebsiteUncheckedUpdateInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -896,6 +903,20 @@ export type PublisherWebsiteUpdateOneWithoutOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherWebsiteUpdateToOneWithWhereWithoutOrdersInput, Prisma.PublisherWebsiteUpdateWithoutOrdersInput>, Prisma.PublisherWebsiteUncheckedUpdateWithoutOrdersInput>
 }
 
+export type PublisherWebsiteCreateNestedOneWithoutSearchConsoleMetricInput = {
+  create?: Prisma.XOR<Prisma.PublisherWebsiteCreateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput>
+  connectOrCreate?: Prisma.PublisherWebsiteCreateOrConnectWithoutSearchConsoleMetricInput
+  connect?: Prisma.PublisherWebsiteWhereUniqueInput
+}
+
+export type PublisherWebsiteUpdateOneRequiredWithoutSearchConsoleMetricNestedInput = {
+  create?: Prisma.XOR<Prisma.PublisherWebsiteCreateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput>
+  connectOrCreate?: Prisma.PublisherWebsiteCreateOrConnectWithoutSearchConsoleMetricInput
+  upsert?: Prisma.PublisherWebsiteUpsertWithoutSearchConsoleMetricInput
+  connect?: Prisma.PublisherWebsiteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherWebsiteUpdateToOneWithWhereWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUpdateWithoutSearchConsoleMetricInput>, Prisma.PublisherWebsiteUncheckedUpdateWithoutSearchConsoleMetricInput>
+}
+
 export type PublisherWebsiteCreateWithoutReviewedByInput = {
   id?: string
   websiteName: string
@@ -915,6 +936,7 @@ export type PublisherWebsiteCreateWithoutReviewedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
@@ -940,6 +962,7 @@ export type PublisherWebsiteUncheckedCreateWithoutReviewedByInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1016,6 +1039,7 @@ export type PublisherWebsiteCreateWithoutPublisherProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
@@ -1041,6 +1065,7 @@ export type PublisherWebsiteUncheckedCreateWithoutPublisherProfileInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1093,6 +1118,7 @@ export type PublisherWebsiteCreateWithoutServicesInput = {
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderCreateNestedManyWithoutWebsiteInput
@@ -1118,6 +1144,7 @@ export type PublisherWebsiteUncheckedCreateWithoutServicesInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1159,6 +1186,7 @@ export type PublisherWebsiteUpdateWithoutServicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUpdateManyWithoutWebsiteNestedInput
@@ -1184,6 +1212,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutServicesInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -1209,6 +1238,7 @@ export type PublisherWebsiteCreateWithoutReviewsInput = {
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderCreateNestedManyWithoutWebsiteInput
@@ -1234,6 +1264,7 @@ export type PublisherWebsiteUncheckedCreateWithoutReviewsInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1275,6 +1306,7 @@ export type PublisherWebsiteUpdateWithoutReviewsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUpdateManyWithoutWebsiteNestedInput
@@ -1300,6 +1332,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutReviewsInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -1325,6 +1358,7 @@ export type PublisherWebsiteCreateWithoutCollaborationRequestsInput = {
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderCreateNestedManyWithoutWebsiteInput
@@ -1350,6 +1384,7 @@ export type PublisherWebsiteUncheckedCreateWithoutCollaborationRequestsInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1391,6 +1426,7 @@ export type PublisherWebsiteUpdateWithoutCollaborationRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUpdateManyWithoutWebsiteNestedInput
@@ -1416,6 +1452,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutCollaborationRequestsInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -1441,6 +1478,7 @@ export type PublisherWebsiteCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
@@ -1466,6 +1504,7 @@ export type PublisherWebsiteUncheckedCreateWithoutOrdersInput = {
   reviewedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedCreateNestedOneWithoutWebsiteInput
   reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
   services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
@@ -1507,6 +1546,7 @@ export type PublisherWebsiteUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
@@ -1532,9 +1572,130 @@ export type PublisherWebsiteUncheckedUpdateWithoutOrdersInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
+}
+
+export type PublisherWebsiteCreateWithoutSearchConsoleMetricInput = {
+  id?: string
+  websiteName: string
+  websiteUrl: string
+  websiteNiche: string
+  monthlyTraffic: number
+  websiteLanguage: string
+  targetAudienceCountry: string
+  websiteDescription: string
+  websiteLogo?: string | null
+  domainRating?: number | null
+  domainAuthority?: number | null
+  metricsVerified?: boolean
+  approvalStatus?: $Enums.WebsiteApprovalStatus
+  rejectionReason?: string | null
+  reviewedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  publisherProfile: Prisma.PublisherProfileCreateNestedOneWithoutWebsitesInput
+  reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedWebsitesInput
+  reviews?: Prisma.WebsiteReviewCreateNestedManyWithoutWebsiteInput
+  services?: Prisma.PublisherServiceCreateNestedManyWithoutWebsiteInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutWebsiteInput
+  orders?: Prisma.OrderCreateNestedManyWithoutWebsiteInput
+}
+
+export type PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput = {
+  id?: string
+  publisherProfileId: string
+  websiteName: string
+  websiteUrl: string
+  websiteNiche: string
+  monthlyTraffic: number
+  websiteLanguage: string
+  targetAudienceCountry: string
+  websiteDescription: string
+  websiteLogo?: string | null
+  domainRating?: number | null
+  domainAuthority?: number | null
+  metricsVerified?: boolean
+  approvalStatus?: $Enums.WebsiteApprovalStatus
+  rejectionReason?: string | null
+  reviewedAt?: Date | string | null
+  reviewedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutWebsiteInput
+  services?: Prisma.PublisherServiceUncheckedCreateNestedManyWithoutWebsiteInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutWebsiteInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutWebsiteInput
+}
+
+export type PublisherWebsiteCreateOrConnectWithoutSearchConsoleMetricInput = {
+  where: Prisma.PublisherWebsiteWhereUniqueInput
+  create: Prisma.XOR<Prisma.PublisherWebsiteCreateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput>
+}
+
+export type PublisherWebsiteUpsertWithoutSearchConsoleMetricInput = {
+  update: Prisma.XOR<Prisma.PublisherWebsiteUpdateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedUpdateWithoutSearchConsoleMetricInput>
+  create: Prisma.XOR<Prisma.PublisherWebsiteCreateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput>
+  where?: Prisma.PublisherWebsiteWhereInput
+}
+
+export type PublisherWebsiteUpdateToOneWithWhereWithoutSearchConsoleMetricInput = {
+  where?: Prisma.PublisherWebsiteWhereInput
+  data: Prisma.XOR<Prisma.PublisherWebsiteUpdateWithoutSearchConsoleMetricInput, Prisma.PublisherWebsiteUncheckedUpdateWithoutSearchConsoleMetricInput>
+}
+
+export type PublisherWebsiteUpdateWithoutSearchConsoleMetricInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteName?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteNiche?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyTraffic?: Prisma.IntFieldUpdateOperationsInput | number
+  websiteLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAudienceCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
+  reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
+  services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutWebsiteNestedInput
+}
+
+export type PublisherWebsiteUncheckedUpdateWithoutSearchConsoleMetricInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  publisherProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteName?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteNiche?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyTraffic?: Prisma.IntFieldUpdateOperationsInput | number
+  websiteLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAudienceCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
+  services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutWebsiteNestedInput
 }
 
 export type PublisherWebsiteCreateManyReviewedByInput = {
@@ -1577,6 +1738,7 @@ export type PublisherWebsiteUpdateWithoutReviewedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publisherProfile?: Prisma.PublisherProfileUpdateOneRequiredWithoutWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
@@ -1602,6 +1764,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutReviewedByInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -1669,6 +1832,7 @@ export type PublisherWebsiteUpdateWithoutPublisherProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedWebsitesNestedInput
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutWebsiteNestedInput
@@ -1694,6 +1858,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutPublisherProfileInput = {
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  searchConsoleMetric?: Prisma.GoogleSearchConsoleMetricUncheckedUpdateOneWithoutWebsiteNestedInput
   reviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutWebsiteNestedInput
   services?: Prisma.PublisherServiceUncheckedUpdateManyWithoutWebsiteNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutWebsiteNestedInput
@@ -1801,6 +1966,7 @@ export type PublisherWebsiteSelect<ExtArgs extends runtime.Types.Extensions.Inte
   updatedAt?: boolean
   publisherProfile?: boolean | Prisma.PublisherProfileDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PublisherWebsite$reviewedByArgs<ExtArgs>
+  searchConsoleMetric?: boolean | Prisma.PublisherWebsite$searchConsoleMetricArgs<ExtArgs>
   reviews?: boolean | Prisma.PublisherWebsite$reviewsArgs<ExtArgs>
   services?: boolean | Prisma.PublisherWebsite$servicesArgs<ExtArgs>
   collaborationRequests?: boolean | Prisma.PublisherWebsite$collaborationRequestsArgs<ExtArgs>
@@ -1836,6 +2002,7 @@ export type PublisherWebsiteOmit<ExtArgs extends runtime.Types.Extensions.Intern
 export type PublisherWebsiteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   publisherProfile?: boolean | Prisma.PublisherProfileDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PublisherWebsite$reviewedByArgs<ExtArgs>
+  searchConsoleMetric?: boolean | Prisma.PublisherWebsite$searchConsoleMetricArgs<ExtArgs>
   reviews?: boolean | Prisma.PublisherWebsite$reviewsArgs<ExtArgs>
   services?: boolean | Prisma.PublisherWebsite$servicesArgs<ExtArgs>
   collaborationRequests?: boolean | Prisma.PublisherWebsite$collaborationRequestsArgs<ExtArgs>
@@ -1848,6 +2015,7 @@ export type $PublisherWebsitePayload<ExtArgs extends runtime.Types.Extensions.In
   objects: {
     publisherProfile: Prisma.$PublisherProfilePayload<ExtArgs>
     reviewedBy: Prisma.$UserPayload<ExtArgs> | null
+    searchConsoleMetric: Prisma.$GoogleSearchConsoleMetricPayload<ExtArgs> | null
     reviews: Prisma.$WebsiteReviewPayload<ExtArgs>[]
     services: Prisma.$PublisherServicePayload<ExtArgs>[]
     collaborationRequests: Prisma.$CollaborationRequestPayload<ExtArgs>[]
@@ -2215,6 +2383,7 @@ export interface Prisma__PublisherWebsiteClient<T, Null = never, ExtArgs extends
   readonly [Symbol.toStringTag]: "PrismaPromise"
   publisherProfile<T extends Prisma.PublisherProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__PublisherProfileClient<runtime.Types.Result.GetResult<Prisma.$PublisherProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   reviewedBy<T extends Prisma.PublisherWebsite$reviewedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherWebsite$reviewedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  searchConsoleMetric<T extends Prisma.PublisherWebsite$searchConsoleMetricArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherWebsite$searchConsoleMetricArgs<ExtArgs>>): Prisma.Prisma__GoogleSearchConsoleMetricClient<runtime.Types.Result.GetResult<Prisma.$GoogleSearchConsoleMetricPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reviews<T extends Prisma.PublisherWebsite$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherWebsite$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebsiteReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   services<T extends Prisma.PublisherWebsite$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherWebsite$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublisherServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   collaborationRequests<T extends Prisma.PublisherWebsite$collaborationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherWebsite$collaborationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollaborationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2631,6 +2800,25 @@ export type PublisherWebsite$reviewedByArgs<ExtArgs extends runtime.Types.Extens
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * PublisherWebsite.searchConsoleMetric
+ */
+export type PublisherWebsite$searchConsoleMetricArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GoogleSearchConsoleMetric
+   */
+  select?: Prisma.GoogleSearchConsoleMetricSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GoogleSearchConsoleMetric
+   */
+  omit?: Prisma.GoogleSearchConsoleMetricOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoogleSearchConsoleMetricInclude<ExtArgs> | null
+  where?: Prisma.GoogleSearchConsoleMetricWhereInput
 }
 
 /**

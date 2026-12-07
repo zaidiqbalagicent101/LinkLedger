@@ -396,6 +396,26 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
           </button>
         </form>
 
+        {isLogin && (
+          <div className="mt-5">
+            <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
+              <span className="h-px flex-1 bg-[#edf0ee]" />
+              or
+              <span className="h-px flex-1 bg-[#edf0ee]" />
+            </div>
+            <Link
+              href="/api/integrations/google/signin"
+              className="flex min-h-[50px] w-full items-center justify-center gap-3 rounded-xl border border-[#dce4df] bg-white px-5 text-[14px] font-semibold text-[#203d33] transition-colors hover:border-[#aebfb6] hover:bg-[#fbfcfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+            >
+              <span aria-hidden="true" className="text-[17px] font-bold text-[#4285f4]">G</span>
+              Continue with Google
+            </Link>
+            <p className="mt-2 text-center text-[11px] leading-5 text-[#82918b]">
+              Google authorization includes read-only Search Console access for publisher reports.
+            </p>
+          </div>
+        )}
+
         {/* Account switch */}
         <div className="mt-7 border-t border-[#edf0ee] pt-6 text-center">
           <p className="text-[13px] text-[#718078]">

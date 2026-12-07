@@ -15,23 +15,38 @@ import type { LucideIcon } from "lucide-react";
 import { OrderStatusBadge } from "@/components/advertiser/OrderStatusBadge";
 import { AdvertiserFulfillmentControls } from "@/components/orders/AdvertiserFulfillmentControls";
 import { FulfillmentHistory } from "@/components/orders/FulfillmentHistory";
+import { StripePaymentReturnNotice } from "@/components/orders/StripePaymentReturnNotice";
 import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { formatServiceLinkType, formatServiceType } from "@/components/publisher/service-options";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default function AdvertiserOrderDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+type OrderSearchParams = Record<string, string | string[] | undefined>;
+
+export default function AdvertiserOrderDetailsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<OrderSearchParams>;
+}) {
   return (
-    <Suspense fallback={<div className="workspace-page" aria-busy="true" />}>
-      <AdvertiserOrderDetails params={params} />
+    <Suspense fallback={<OrderDetailsLoading />}>
+      <AdvertiserOrderDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdvertiserOrderDetails({ params }: { params: Promise<{ id: string }> }) {
+async function AdvertiserOrderDetails({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<OrderSearchParams>;
+}) {
   await connection();
   const user = await requireRole("ADVERTISER");
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const order = await prisma.order.findFirst({
     where: { id, advertiserId: user.id },
     select: {
@@ -128,6 +143,10 @@ async function AdvertiserOrderDetails({ params }: { params: Promise<{ id: string
           <ArrowLeft size={15} />
           My orders
         </Link>
+
+        {query.payment === "processing" && (
+          <StripePaymentReturnNotice orderId={order.id} isPaid={order.paymentStatus === "PAID"} />
+        )}
 
         {/* Hero */}
         <div className="relative overflow-hidden rounded-3xl bg-[#0b2e24] bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[length:22px_22px] px-7 py-9 text-white sm:px-10 sm:py-12">
@@ -312,6 +331,17 @@ async function AdvertiserOrderDetails({ params }: { params: Promise<{ id: string
           </Card>
         </div>
       </section>
+    </main>
+  );
+}
+
+function OrderDetailsLoading() {
+  return (
+    <main className="min-h-screen bg-[#f6f8f7] px-6 py-10 text-[#12211c]" aria-live="polite" aria-busy="true">
+      <div className="mx-auto w-full max-w-[1200px]">
+        <p className="text-sm font-medium">Loading order details...</p>
+        <div className="mt-5 h-40 animate-pulse rounded-2xl bg-[#e5eae8]" />
+      </div>
     </main>
   );
 }

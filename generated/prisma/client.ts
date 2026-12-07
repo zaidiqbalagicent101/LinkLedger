@@ -106,3 +106,13 @@ export type StripeWebhookEvent = Prisma.StripeWebhookEventModel
  * 
  */
 export type AdvertiserCartItem = Prisma.AdvertiserCartItemModel
+/**
+ * Model GoogleSearchConsoleIntegration
+ * 
+ */
+export type GoogleSearchConsoleIntegration = Prisma.GoogleSearchConsoleIntegrationModel
+/**
+ * Model GoogleSearchConsoleMetric
+ * 
+ */
+export type GoogleSearchConsoleMetric = Prisma.GoogleSearchConsoleMetricModel

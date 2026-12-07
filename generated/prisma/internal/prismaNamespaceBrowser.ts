@@ -63,7 +63,9 @@ export const ModelName = {
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   StripeWebhookEvent: 'StripeWebhookEvent',
-  AdvertiserCartItem: 'AdvertiserCartItem'
+  AdvertiserCartItem: 'AdvertiserCartItem',
+  GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
+  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -356,6 +358,33 @@ export const AdvertiserCartItemScalarFieldEnum = {
 export type AdvertiserCartItemScalarFieldEnum = (typeof AdvertiserCartItemScalarFieldEnum)[keyof typeof AdvertiserCartItemScalarFieldEnum]
 
 
+export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  connectedAt: 'connectedAt',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GoogleSearchConsoleIntegrationScalarFieldEnum = (typeof GoogleSearchConsoleIntegrationScalarFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationScalarFieldEnum]
+
+
+export const GoogleSearchConsoleMetricScalarFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl',
+  clicks: 'clicks',
+  impressions: 'impressions',
+  clickThroughRate: 'clickThroughRate',
+  averagePosition: 'averagePosition',
+  lastSyncedAt: 'lastSyncedAt'
+} as const
+
+export type GoogleSearchConsoleMetricScalarFieldEnum = (typeof GoogleSearchConsoleMetricScalarFieldEnum)[keyof typeof GoogleSearchConsoleMetricScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -562,4 +591,22 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
+
+
+export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken'
+} as const
+
+export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
+
+
+export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl'
+} as const
+
+export type GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum]
 

@@ -4,6 +4,11 @@ import { getIronSession, type IronSession } from "iron-session";
 
 export type SessionData = {
   sessionId?: string;
+  googleOAuthState?: string;
+  googleOAuthStartedAt?: number;
+  googleOAuthReturnOrigin?: string;
+  googleOAuthIntent?: "signin" | "connect";
+  pendingGoogleSearchConsoleRefreshToken?: string;
 };
 
 const sessionPassword = process.env.SESSION_PASSWORD;
