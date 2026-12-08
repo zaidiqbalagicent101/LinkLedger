@@ -225,6 +225,7 @@ export type PublisherProfileWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   websites?: Prisma.PublisherWebsiteListRelationFilter
   googleSearchConsoleIntegration?: Prisma.XOR<Prisma.GoogleSearchConsoleIntegrationNullableScalarRelationFilter, Prisma.GoogleSearchConsoleIntegrationWhereInput> | null
+  bingWebmasterIntegration?: Prisma.XOR<Prisma.BingWebmasterIntegrationNullableScalarRelationFilter, Prisma.BingWebmasterIntegrationWhereInput> | null
 }
 
 export type PublisherProfileOrderByWithRelationInput = {
@@ -241,6 +242,7 @@ export type PublisherProfileOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   websites?: Prisma.PublisherWebsiteOrderByRelationAggregateInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationOrderByWithRelationInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationOrderByWithRelationInput
   _relevance?: Prisma.PublisherProfileOrderByRelevanceInput
 }
 
@@ -261,6 +263,7 @@ export type PublisherProfileWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   websites?: Prisma.PublisherWebsiteListRelationFilter
   googleSearchConsoleIntegration?: Prisma.XOR<Prisma.GoogleSearchConsoleIntegrationNullableScalarRelationFilter, Prisma.GoogleSearchConsoleIntegrationWhereInput> | null
+  bingWebmasterIntegration?: Prisma.XOR<Prisma.BingWebmasterIntegrationNullableScalarRelationFilter, Prisma.BingWebmasterIntegrationWhereInput> | null
 }, "id" | "userId">
 
 export type PublisherProfileOrderByWithAggregationInput = {
@@ -308,6 +311,7 @@ export type PublisherProfileCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
   websites?: Prisma.PublisherWebsiteCreateNestedManyWithoutPublisherProfileInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileUncheckedCreateInput = {
@@ -323,6 +327,7 @@ export type PublisherProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   websites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutPublisherProfileInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileUpdateInput = {
@@ -338,6 +343,7 @@ export type PublisherProfileUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
   websites?: Prisma.PublisherWebsiteUpdateManyWithoutPublisherProfileNestedInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileUncheckedUpdateInput = {
@@ -353,6 +359,7 @@ export type PublisherProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   websites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutPublisherProfileNestedInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileCreateManyInput = {
@@ -512,6 +519,20 @@ export type PublisherProfileUpdateOneRequiredWithoutGoogleSearchConsoleIntegrati
   update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherProfileUpdateToOneWithWhereWithoutGoogleSearchConsoleIntegrationInput, Prisma.PublisherProfileUpdateWithoutGoogleSearchConsoleIntegrationInput>, Prisma.PublisherProfileUncheckedUpdateWithoutGoogleSearchConsoleIntegrationInput>
 }
 
+export type PublisherProfileCreateNestedOneWithoutBingWebmasterIntegrationInput = {
+  create?: Prisma.XOR<Prisma.PublisherProfileCreateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedCreateWithoutBingWebmasterIntegrationInput>
+  connectOrCreate?: Prisma.PublisherProfileCreateOrConnectWithoutBingWebmasterIntegrationInput
+  connect?: Prisma.PublisherProfileWhereUniqueInput
+}
+
+export type PublisherProfileUpdateOneRequiredWithoutBingWebmasterIntegrationNestedInput = {
+  create?: Prisma.XOR<Prisma.PublisherProfileCreateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedCreateWithoutBingWebmasterIntegrationInput>
+  connectOrCreate?: Prisma.PublisherProfileCreateOrConnectWithoutBingWebmasterIntegrationInput
+  upsert?: Prisma.PublisherProfileUpsertWithoutBingWebmasterIntegrationInput
+  connect?: Prisma.PublisherProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherProfileUpdateToOneWithWhereWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUpdateWithoutBingWebmasterIntegrationInput>, Prisma.PublisherProfileUncheckedUpdateWithoutBingWebmasterIntegrationInput>
+}
+
 export type PublisherProfileCreateWithoutUserInput = {
   id?: string
   publisherName: string
@@ -524,6 +545,7 @@ export type PublisherProfileCreateWithoutUserInput = {
   updatedAt?: Date | string
   websites?: Prisma.PublisherWebsiteCreateNestedManyWithoutPublisherProfileInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileUncheckedCreateWithoutUserInput = {
@@ -538,6 +560,7 @@ export type PublisherProfileUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   websites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutPublisherProfileInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileCreateOrConnectWithoutUserInput = {
@@ -568,6 +591,7 @@ export type PublisherProfileUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   websites?: Prisma.PublisherWebsiteUpdateManyWithoutPublisherProfileNestedInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileUncheckedUpdateWithoutUserInput = {
@@ -582,6 +606,7 @@ export type PublisherProfileUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   websites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutPublisherProfileNestedInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileCreateWithoutWebsitesInput = {
@@ -596,6 +621,7 @@ export type PublisherProfileCreateWithoutWebsitesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileUncheckedCreateWithoutWebsitesInput = {
@@ -610,6 +636,7 @@ export type PublisherProfileUncheckedCreateWithoutWebsitesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileCreateOrConnectWithoutWebsitesInput = {
@@ -640,6 +667,7 @@ export type PublisherProfileUpdateWithoutWebsitesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileUncheckedUpdateWithoutWebsitesInput = {
@@ -654,6 +682,7 @@ export type PublisherProfileUncheckedUpdateWithoutWebsitesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileCreateWithoutGoogleSearchConsoleIntegrationInput = {
@@ -668,6 +697,7 @@ export type PublisherProfileCreateWithoutGoogleSearchConsoleIntegrationInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
   websites?: Prisma.PublisherWebsiteCreateNestedManyWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileUncheckedCreateWithoutGoogleSearchConsoleIntegrationInput = {
@@ -682,6 +712,7 @@ export type PublisherProfileUncheckedCreateWithoutGoogleSearchConsoleIntegration
   createdAt?: Date | string
   updatedAt?: Date | string
   websites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutPublisherProfileInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
 }
 
 export type PublisherProfileCreateOrConnectWithoutGoogleSearchConsoleIntegrationInput = {
@@ -712,6 +743,7 @@ export type PublisherProfileUpdateWithoutGoogleSearchConsoleIntegrationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
   websites?: Prisma.PublisherWebsiteUpdateManyWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUpdateOneWithoutPublisherProfileNestedInput
 }
 
 export type PublisherProfileUncheckedUpdateWithoutGoogleSearchConsoleIntegrationInput = {
@@ -726,6 +758,83 @@ export type PublisherProfileUncheckedUpdateWithoutGoogleSearchConsoleIntegration
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   websites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutPublisherProfileNestedInput
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
+}
+
+export type PublisherProfileCreateWithoutBingWebmasterIntegrationInput = {
+  id?: string
+  publisherName: string
+  businessName?: string | null
+  country: string
+  contactNumber?: string | null
+  description: string
+  profileImage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPublisherProfileInput
+  websites?: Prisma.PublisherWebsiteCreateNestedManyWithoutPublisherProfileInput
+  googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationCreateNestedOneWithoutPublisherProfileInput
+}
+
+export type PublisherProfileUncheckedCreateWithoutBingWebmasterIntegrationInput = {
+  id?: string
+  userId: string
+  publisherName: string
+  businessName?: string | null
+  country: string
+  contactNumber?: string | null
+  description: string
+  profileImage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  websites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutPublisherProfileInput
+  googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedCreateNestedOneWithoutPublisherProfileInput
+}
+
+export type PublisherProfileCreateOrConnectWithoutBingWebmasterIntegrationInput = {
+  where: Prisma.PublisherProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.PublisherProfileCreateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedCreateWithoutBingWebmasterIntegrationInput>
+}
+
+export type PublisherProfileUpsertWithoutBingWebmasterIntegrationInput = {
+  update: Prisma.XOR<Prisma.PublisherProfileUpdateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedUpdateWithoutBingWebmasterIntegrationInput>
+  create: Prisma.XOR<Prisma.PublisherProfileCreateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedCreateWithoutBingWebmasterIntegrationInput>
+  where?: Prisma.PublisherProfileWhereInput
+}
+
+export type PublisherProfileUpdateToOneWithWhereWithoutBingWebmasterIntegrationInput = {
+  where?: Prisma.PublisherProfileWhereInput
+  data: Prisma.XOR<Prisma.PublisherProfileUpdateWithoutBingWebmasterIntegrationInput, Prisma.PublisherProfileUncheckedUpdateWithoutBingWebmasterIntegrationInput>
+}
+
+export type PublisherProfileUpdateWithoutBingWebmasterIntegrationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  publisherName?: Prisma.StringFieldUpdateOperationsInput | string
+  businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  contactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPublisherProfileNestedInput
+  websites?: Prisma.PublisherWebsiteUpdateManyWithoutPublisherProfileNestedInput
+  googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUpdateOneWithoutPublisherProfileNestedInput
+}
+
+export type PublisherProfileUncheckedUpdateWithoutBingWebmasterIntegrationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  publisherName?: Prisma.StringFieldUpdateOperationsInput | string
+  businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  contactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  profileImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  websites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutPublisherProfileNestedInput
+  googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationUncheckedUpdateOneWithoutPublisherProfileNestedInput
 }
 
 
@@ -773,6 +882,7 @@ export type PublisherProfileSelect<ExtArgs extends runtime.Types.Extensions.Inte
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   websites?: boolean | Prisma.PublisherProfile$websitesArgs<ExtArgs>
   googleSearchConsoleIntegration?: boolean | Prisma.PublisherProfile$googleSearchConsoleIntegrationArgs<ExtArgs>
+  bingWebmasterIntegration?: boolean | Prisma.PublisherProfile$bingWebmasterIntegrationArgs<ExtArgs>
   _count?: boolean | Prisma.PublisherProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["publisherProfile"]>
 
@@ -796,6 +906,7 @@ export type PublisherProfileInclude<ExtArgs extends runtime.Types.Extensions.Int
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   websites?: boolean | Prisma.PublisherProfile$websitesArgs<ExtArgs>
   googleSearchConsoleIntegration?: boolean | Prisma.PublisherProfile$googleSearchConsoleIntegrationArgs<ExtArgs>
+  bingWebmasterIntegration?: boolean | Prisma.PublisherProfile$bingWebmasterIntegrationArgs<ExtArgs>
   _count?: boolean | Prisma.PublisherProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -805,6 +916,7 @@ export type $PublisherProfilePayload<ExtArgs extends runtime.Types.Extensions.In
     user: Prisma.$UserPayload<ExtArgs>
     websites: Prisma.$PublisherWebsitePayload<ExtArgs>[]
     googleSearchConsoleIntegration: Prisma.$GoogleSearchConsoleIntegrationPayload<ExtArgs> | null
+    bingWebmasterIntegration: Prisma.$BingWebmasterIntegrationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1160,6 +1272,7 @@ export interface Prisma__PublisherProfileClient<T, Null = never, ExtArgs extends
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   websites<T extends Prisma.PublisherProfile$websitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherProfile$websitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublisherWebsitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   googleSearchConsoleIntegration<T extends Prisma.PublisherProfile$googleSearchConsoleIntegrationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherProfile$googleSearchConsoleIntegrationArgs<ExtArgs>>): Prisma.Prisma__GoogleSearchConsoleIntegrationClient<runtime.Types.Result.GetResult<Prisma.$GoogleSearchConsoleIntegrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  bingWebmasterIntegration<T extends Prisma.PublisherProfile$bingWebmasterIntegrationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherProfile$bingWebmasterIntegrationArgs<ExtArgs>>): Prisma.Prisma__BingWebmasterIntegrationClient<runtime.Types.Result.GetResult<Prisma.$BingWebmasterIntegrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1587,6 +1700,25 @@ export type PublisherProfile$googleSearchConsoleIntegrationArgs<ExtArgs extends 
    */
   include?: Prisma.GoogleSearchConsoleIntegrationInclude<ExtArgs> | null
   where?: Prisma.GoogleSearchConsoleIntegrationWhereInput
+}
+
+/**
+ * PublisherProfile.bingWebmasterIntegration
+ */
+export type PublisherProfile$bingWebmasterIntegrationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BingWebmasterIntegration
+   */
+  select?: Prisma.BingWebmasterIntegrationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BingWebmasterIntegration
+   */
+  omit?: Prisma.BingWebmasterIntegrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BingWebmasterIntegrationInclude<ExtArgs> | null
+  where?: Prisma.BingWebmasterIntegrationWhereInput
 }
 
 /**

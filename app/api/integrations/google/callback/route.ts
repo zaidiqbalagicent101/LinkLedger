@@ -1,6 +1,7 @@
 import "server-only";
 
-import { timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import bcrypt from "bcryptjs";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -30,6 +31,12 @@ function loginUrl(requestUrl: string, notice: string) {
   return url;
 }
 
+function registrationUrl(requestUrl: string, role: "ADVERTISER" | "PUBLISHER" | undefined, notice: string) {
+  const url = new URL(role === "PUBLISHER" ? "/register/publisher" : "/register/advertiser", requestUrl);
+  url.searchParams.set("notice", notice);
+  return url;
+}
+
 function syncStatus(result: { availableProperties: number; matchedWebsites: number }) {
   return result.availableProperties === 0
     ? "no-properties"
@@ -46,10 +53,12 @@ export async function GET(request: Request) {
   const startedAt = session.googleOAuthStartedAt;
   const returnOrigin = session.googleOAuthReturnOrigin;
   const intent = session.googleOAuthIntent ?? "connect";
+  const oauthRole = session.googleOAuthRole;
   delete session.googleOAuthState;
   delete session.googleOAuthStartedAt;
   delete session.googleOAuthReturnOrigin;
   delete session.googleOAuthIntent;
+  delete session.googleOAuthRole;
   await session.save();
 
   const stateMatches = Boolean(expectedState && state && expectedState.length === state.length
@@ -58,6 +67,9 @@ export async function GET(request: Request) {
     if (intent === "signin") {
       return Response.redirect(loginUrl(request.url, "Google sign-in expired. Please try again."));
     }
+    if (intent === "signup") {
+      return Response.redirect(registrationUrl(request.url, oauthRole, "Google sign-up expired. Please try again."));
+    }
     return Response.redirect(dashboardUrl(request.url, "invalid-state", returnOrigin));
   }
 
@@ -65,12 +77,19 @@ export async function GET(request: Request) {
     if (intent === "signin") {
       return Response.redirect(loginUrl(request.url, "Google sign-in was cancelled."));
     }
+    if (intent === "signup") {
+      return Response.redirect(registrationUrl(request.url, oauthRole, "Google sign-up was cancelled."));
+    }
     return Response.redirect(dashboardUrl(request.url, "cancelled", returnOrigin));
   }
 
   const code = requestUrl.searchParams.get("code");
-  if (intent === "signin") {
+  const isOAuthAuthentication = intent === "signin" || intent === "signup";
+  if (isOAuthAuthentication) {
     if (!code) {
+      if (intent === "signup") {
+        return Response.redirect(registrationUrl(request.url, oauthRole, "Google sign-up could not be completed. Please try again."));
+      }
       return Response.redirect(loginUrl(request.url, "Google sign-in could not be completed. Please try again."));
     }
 
@@ -82,17 +101,40 @@ export async function GET(request: Request) {
       const googleAccount = await getGoogleAccount(token.access_token!);
       const email = googleAccount.email?.trim().toLowerCase();
       if (!email || !googleAccount.email_verified) {
+        if (intent === "signup") {
+          return Response.redirect(registrationUrl(request.url, oauthRole, "Google could not verify your email address."));
+        }
         return Response.redirect(loginUrl(request.url, "Google could not verify your email address."));
       }
 
-      const user = await prisma.user.findUnique({
+      let user = await prisma.user.findUnique({
         where: { email },
         select: { id: true, fullName: true, role: true, status: true },
       });
+      if (!user && intent === "signup") {
+        const role = oauthRole ?? "ADVERTISER";
+        const randomPassword = await bcrypt.hash(randomBytes(32).toString("base64url"), 12);
+        const fullName = googleAccount.name?.trim().slice(0, 191)
+          || email.split("@")[0].replace(/[._-]+/g, " ").slice(0, 191);
+        user = await prisma.user.create({
+          data: {
+            fullName,
+            email,
+            password: randomPassword,
+            role,
+            status: "ACTIVE",
+            country: "Not specified",
+          },
+          select: { id: true, fullName: true, role: true, status: true },
+        });
+      }
       if (!user) {
         return Response.redirect(loginUrl(request.url, "No LinkLedger account uses this Google email. Create an account first."));
       }
       if (user.status !== "ACTIVE") {
+        if (intent === "signup") {
+          return Response.redirect(registrationUrl(request.url, oauthRole, "This account is inactive. Contact support for help."));
+        }
         return Response.redirect(loginUrl(request.url, "This account is inactive. Contact support for help."));
       }
 
@@ -164,6 +206,9 @@ export async function GET(request: Request) {
         return Response.redirect(dashboardUrl(request.url, "sync-failed", returnOrigin));
       }
     } catch {
+      if (intent === "signup") {
+        return Response.redirect(registrationUrl(request.url, oauthRole, "Google sign-up could not be completed. Please try again."));
+      }
       return Response.redirect(loginUrl(request.url, "Google sign-in could not be completed. Please try again."));
     }
   }

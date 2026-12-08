@@ -70,6 +70,12 @@ export type GoogleSearchConsoleMetricCountAggregateOutputType = {
   impressions: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend: number
+  topQueries: number
+  topPages: number
+  countries: number
+  devices: number
+  searchAppearances: number
   lastSyncedAt: number
   _all: number
 }
@@ -119,6 +125,12 @@ export type GoogleSearchConsoleMetricCountAggregateInputType = {
   impressions?: true
   clickThroughRate?: true
   averagePosition?: true
+  dailyTrend?: true
+  topQueries?: true
+  topPages?: true
+  countries?: true
+  devices?: true
+  searchAppearances?: true
   lastSyncedAt?: true
   _all?: true
 }
@@ -217,6 +229,12 @@ export type GoogleSearchConsoleMetricGroupByOutputType = {
   impressions: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend: runtime.JsonValue
+  topQueries: runtime.JsonValue
+  topPages: runtime.JsonValue
+  countries: runtime.JsonValue
+  devices: runtime.JsonValue
+  searchAppearances: runtime.JsonValue
   lastSyncedAt: Date
   _count: GoogleSearchConsoleMetricCountAggregateOutputType | null
   _avg: GoogleSearchConsoleMetricAvgAggregateOutputType | null
@@ -251,6 +269,12 @@ export type GoogleSearchConsoleMetricWhereInput = {
   impressions?: Prisma.IntFilter<"GoogleSearchConsoleMetric"> | number
   clickThroughRate?: Prisma.FloatFilter<"GoogleSearchConsoleMetric"> | number
   averagePosition?: Prisma.FloatFilter<"GoogleSearchConsoleMetric"> | number
+  dailyTrend?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  topQueries?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  topPages?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  countries?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  devices?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  searchAppearances?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
   lastSyncedAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleMetric"> | Date | string
   website?: Prisma.XOR<Prisma.PublisherWebsiteScalarRelationFilter, Prisma.PublisherWebsiteWhereInput>
 }
@@ -263,6 +287,12 @@ export type GoogleSearchConsoleMetricOrderByWithRelationInput = {
   impressions?: Prisma.SortOrder
   clickThroughRate?: Prisma.SortOrder
   averagePosition?: Prisma.SortOrder
+  dailyTrend?: Prisma.SortOrder
+  topQueries?: Prisma.SortOrder
+  topPages?: Prisma.SortOrder
+  countries?: Prisma.SortOrder
+  devices?: Prisma.SortOrder
+  searchAppearances?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
   website?: Prisma.PublisherWebsiteOrderByWithRelationInput
   _relevance?: Prisma.GoogleSearchConsoleMetricOrderByRelevanceInput
@@ -279,6 +309,12 @@ export type GoogleSearchConsoleMetricWhereUniqueInput = Prisma.AtLeast<{
   impressions?: Prisma.IntFilter<"GoogleSearchConsoleMetric"> | number
   clickThroughRate?: Prisma.FloatFilter<"GoogleSearchConsoleMetric"> | number
   averagePosition?: Prisma.FloatFilter<"GoogleSearchConsoleMetric"> | number
+  dailyTrend?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  topQueries?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  topPages?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  countries?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  devices?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
+  searchAppearances?: Prisma.JsonFilter<"GoogleSearchConsoleMetric">
   lastSyncedAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleMetric"> | Date | string
   website?: Prisma.XOR<Prisma.PublisherWebsiteScalarRelationFilter, Prisma.PublisherWebsiteWhereInput>
 }, "id" | "publisherWebsiteId">
@@ -291,6 +327,12 @@ export type GoogleSearchConsoleMetricOrderByWithAggregationInput = {
   impressions?: Prisma.SortOrder
   clickThroughRate?: Prisma.SortOrder
   averagePosition?: Prisma.SortOrder
+  dailyTrend?: Prisma.SortOrder
+  topQueries?: Prisma.SortOrder
+  topPages?: Prisma.SortOrder
+  countries?: Prisma.SortOrder
+  devices?: Prisma.SortOrder
+  searchAppearances?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
   _count?: Prisma.GoogleSearchConsoleMetricCountOrderByAggregateInput
   _avg?: Prisma.GoogleSearchConsoleMetricAvgOrderByAggregateInput
@@ -310,6 +352,12 @@ export type GoogleSearchConsoleMetricScalarWhereWithAggregatesInput = {
   impressions?: Prisma.IntWithAggregatesFilter<"GoogleSearchConsoleMetric"> | number
   clickThroughRate?: Prisma.FloatWithAggregatesFilter<"GoogleSearchConsoleMetric"> | number
   averagePosition?: Prisma.FloatWithAggregatesFilter<"GoogleSearchConsoleMetric"> | number
+  dailyTrend?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
+  topQueries?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
+  topPages?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
+  countries?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
+  devices?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
+  searchAppearances?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleMetric">
   lastSyncedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleSearchConsoleMetric"> | Date | string
 }
 
@@ -320,6 +368,12 @@ export type GoogleSearchConsoleMetricCreateInput = {
   impressions?: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Date | string
   website: Prisma.PublisherWebsiteCreateNestedOneWithoutSearchConsoleMetricInput
 }
@@ -332,6 +386,12 @@ export type GoogleSearchConsoleMetricUncheckedCreateInput = {
   impressions?: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Date | string
 }
 
@@ -342,6 +402,12 @@ export type GoogleSearchConsoleMetricUpdateInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   website?: Prisma.PublisherWebsiteUpdateOneRequiredWithoutSearchConsoleMetricNestedInput
 }
@@ -354,6 +420,12 @@ export type GoogleSearchConsoleMetricUncheckedUpdateInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -365,6 +437,12 @@ export type GoogleSearchConsoleMetricCreateManyInput = {
   impressions?: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Date | string
 }
 
@@ -375,6 +453,12 @@ export type GoogleSearchConsoleMetricUpdateManyMutationInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -386,6 +470,12 @@ export type GoogleSearchConsoleMetricUncheckedUpdateManyInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -408,6 +498,12 @@ export type GoogleSearchConsoleMetricCountOrderByAggregateInput = {
   impressions?: Prisma.SortOrder
   clickThroughRate?: Prisma.SortOrder
   averagePosition?: Prisma.SortOrder
+  dailyTrend?: Prisma.SortOrder
+  topQueries?: Prisma.SortOrder
+  topPages?: Prisma.SortOrder
+  countries?: Prisma.SortOrder
+  devices?: Prisma.SortOrder
+  searchAppearances?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
 }
 
@@ -494,6 +590,12 @@ export type GoogleSearchConsoleMetricCreateWithoutWebsiteInput = {
   impressions?: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Date | string
 }
 
@@ -504,6 +606,12 @@ export type GoogleSearchConsoleMetricUncheckedCreateWithoutWebsiteInput = {
   impressions?: number
   clickThroughRate: number
   averagePosition: number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Date | string
 }
 
@@ -530,6 +638,12 @@ export type GoogleSearchConsoleMetricUpdateWithoutWebsiteInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -540,6 +654,12 @@ export type GoogleSearchConsoleMetricUncheckedUpdateWithoutWebsiteInput = {
   impressions?: Prisma.IntFieldUpdateOperationsInput | number
   clickThroughRate?: Prisma.FloatFieldUpdateOperationsInput | number
   averagePosition?: Prisma.FloatFieldUpdateOperationsInput | number
+  dailyTrend?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topQueries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  topPages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  countries?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  devices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  searchAppearances?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   lastSyncedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -553,6 +673,12 @@ export type GoogleSearchConsoleMetricSelect<ExtArgs extends runtime.Types.Extens
   impressions?: boolean
   clickThroughRate?: boolean
   averagePosition?: boolean
+  dailyTrend?: boolean
+  topQueries?: boolean
+  topPages?: boolean
+  countries?: boolean
+  devices?: boolean
+  searchAppearances?: boolean
   lastSyncedAt?: boolean
   website?: boolean | Prisma.PublisherWebsiteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["googleSearchConsoleMetric"]>
@@ -567,10 +693,16 @@ export type GoogleSearchConsoleMetricSelectScalar = {
   impressions?: boolean
   clickThroughRate?: boolean
   averagePosition?: boolean
+  dailyTrend?: boolean
+  topQueries?: boolean
+  topPages?: boolean
+  countries?: boolean
+  devices?: boolean
+  searchAppearances?: boolean
   lastSyncedAt?: boolean
 }
 
-export type GoogleSearchConsoleMetricOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherWebsiteId" | "propertyUrl" | "clicks" | "impressions" | "clickThroughRate" | "averagePosition" | "lastSyncedAt", ExtArgs["result"]["googleSearchConsoleMetric"]>
+export type GoogleSearchConsoleMetricOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherWebsiteId" | "propertyUrl" | "clicks" | "impressions" | "clickThroughRate" | "averagePosition" | "dailyTrend" | "topQueries" | "topPages" | "countries" | "devices" | "searchAppearances" | "lastSyncedAt", ExtArgs["result"]["googleSearchConsoleMetric"]>
 export type GoogleSearchConsoleMetricInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   website?: boolean | Prisma.PublisherWebsiteDefaultArgs<ExtArgs>
 }
@@ -588,6 +720,12 @@ export type $GoogleSearchConsoleMetricPayload<ExtArgs extends runtime.Types.Exte
     impressions: number
     clickThroughRate: number
     averagePosition: number
+    dailyTrend: runtime.JsonValue
+    topQueries: runtime.JsonValue
+    topPages: runtime.JsonValue
+    countries: runtime.JsonValue
+    devices: runtime.JsonValue
+    searchAppearances: runtime.JsonValue
     lastSyncedAt: Date
   }, ExtArgs["result"]["googleSearchConsoleMetric"]>
   composites: {}
@@ -966,6 +1104,12 @@ export interface GoogleSearchConsoleMetricFieldRefs {
   readonly impressions: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Int'>
   readonly clickThroughRate: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Float'>
   readonly averagePosition: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Float'>
+  readonly dailyTrend: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
+  readonly topQueries: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
+  readonly topPages: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
+  readonly countries: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
+  readonly devices: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
+  readonly searchAppearances: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'Json'>
   readonly lastSyncedAt: Prisma.FieldRef<"GoogleSearchConsoleMetric", 'DateTime'>
 }
     

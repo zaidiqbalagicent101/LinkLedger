@@ -7,7 +7,8 @@ export type SessionData = {
   googleOAuthState?: string;
   googleOAuthStartedAt?: number;
   googleOAuthReturnOrigin?: string;
-  googleOAuthIntent?: "signin" | "connect";
+  googleOAuthIntent?: "signin" | "signup" | "connect";
+  googleOAuthRole?: "ADVERTISER" | "PUBLISHER";
   pendingGoogleSearchConsoleRefreshToken?: string;
 };
 

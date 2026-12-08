@@ -65,7 +65,9 @@ export const ModelName = {
   StripeWebhookEvent: 'StripeWebhookEvent',
   AdvertiserCartItem: 'AdvertiserCartItem',
   GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
-  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric'
+  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric',
+  BingWebmasterIntegration: 'BingWebmasterIntegration',
+  BingWebmasterMetric: 'BingWebmasterMetric'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -379,10 +381,49 @@ export const GoogleSearchConsoleMetricScalarFieldEnum = {
   impressions: 'impressions',
   clickThroughRate: 'clickThroughRate',
   averagePosition: 'averagePosition',
+  dailyTrend: 'dailyTrend',
+  topQueries: 'topQueries',
+  topPages: 'topPages',
+  countries: 'countries',
+  devices: 'devices',
+  searchAppearances: 'searchAppearances',
   lastSyncedAt: 'lastSyncedAt'
 } as const
 
 export type GoogleSearchConsoleMetricScalarFieldEnum = (typeof GoogleSearchConsoleMetricScalarFieldEnum)[keyof typeof GoogleSearchConsoleMetricScalarFieldEnum]
+
+
+export const BingWebmasterIntegrationScalarFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedApiKey: 'encryptedApiKey',
+  connectedAt: 'connectedAt',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BingWebmasterIntegrationScalarFieldEnum = (typeof BingWebmasterIntegrationScalarFieldEnum)[keyof typeof BingWebmasterIntegrationScalarFieldEnum]
+
+
+export const BingWebmasterMetricScalarFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl',
+  clicks: 'clicks',
+  impressions: 'impressions',
+  clickThroughRate: 'clickThroughRate',
+  averagePosition: 'averagePosition',
+  dailyTrend: 'dailyTrend',
+  topQueries: 'topQueries',
+  topPages: 'topPages',
+  crawlStats: 'crawlStats',
+  crawlIssues: 'crawlIssues',
+  inboundLinks: 'inboundLinks',
+  lastSyncedAt: 'lastSyncedAt'
+} as const
+
+export type BingWebmasterMetricScalarFieldEnum = (typeof BingWebmasterMetricScalarFieldEnum)[keyof typeof BingWebmasterMetricScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -391,6 +432,13 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -602,6 +650,23 @@ export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
 export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
   id: 'id',
   publisherWebsiteId: 'publisherWebsiteId',
@@ -609,4 +674,22 @@ export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
 } as const
 
 export type GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum]
+
+
+export const BingWebmasterIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedApiKey: 'encryptedApiKey'
+} as const
+
+export type BingWebmasterIntegrationOrderByRelevanceFieldEnum = (typeof BingWebmasterIntegrationOrderByRelevanceFieldEnum)[keyof typeof BingWebmasterIntegrationOrderByRelevanceFieldEnum]
+
+
+export const BingWebmasterMetricOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl'
+} as const
+
+export type BingWebmasterMetricOrderByRelevanceFieldEnum = (typeof BingWebmasterMetricOrderByRelevanceFieldEnum)[keyof typeof BingWebmasterMetricOrderByRelevanceFieldEnum]
 

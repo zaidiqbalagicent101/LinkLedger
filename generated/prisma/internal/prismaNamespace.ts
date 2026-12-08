@@ -411,7 +411,9 @@ export const ModelName = {
   StripeWebhookEvent: 'StripeWebhookEvent',
   AdvertiserCartItem: 'AdvertiserCartItem',
   GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
-  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric'
+  GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric',
+  BingWebmasterIntegration: 'BingWebmasterIntegration',
+  BingWebmasterMetric: 'BingWebmasterMetric'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -427,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric"
+    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1421,6 +1423,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BingWebmasterIntegration: {
+      payload: Prisma.$BingWebmasterIntegrationPayload<ExtArgs>
+      fields: Prisma.BingWebmasterIntegrationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BingWebmasterIntegrationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BingWebmasterIntegrationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        findFirst: {
+          args: Prisma.BingWebmasterIntegrationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BingWebmasterIntegrationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        findMany: {
+          args: Prisma.BingWebmasterIntegrationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>[]
+        }
+        create: {
+          args: Prisma.BingWebmasterIntegrationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        createMany: {
+          args: Prisma.BingWebmasterIntegrationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.BingWebmasterIntegrationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        update: {
+          args: Prisma.BingWebmasterIntegrationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        deleteMany: {
+          args: Prisma.BingWebmasterIntegrationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BingWebmasterIntegrationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.BingWebmasterIntegrationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterIntegrationPayload>
+        }
+        aggregate: {
+          args: Prisma.BingWebmasterIntegrationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBingWebmasterIntegration>
+        }
+        groupBy: {
+          args: Prisma.BingWebmasterIntegrationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BingWebmasterIntegrationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BingWebmasterIntegrationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BingWebmasterIntegrationCountAggregateOutputType> | number
+        }
+      }
+    }
+    BingWebmasterMetric: {
+      payload: Prisma.$BingWebmasterMetricPayload<ExtArgs>
+      fields: Prisma.BingWebmasterMetricFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BingWebmasterMetricFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BingWebmasterMetricFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        findFirst: {
+          args: Prisma.BingWebmasterMetricFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BingWebmasterMetricFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        findMany: {
+          args: Prisma.BingWebmasterMetricFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>[]
+        }
+        create: {
+          args: Prisma.BingWebmasterMetricCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        createMany: {
+          args: Prisma.BingWebmasterMetricCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.BingWebmasterMetricDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        update: {
+          args: Prisma.BingWebmasterMetricUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        deleteMany: {
+          args: Prisma.BingWebmasterMetricDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BingWebmasterMetricUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.BingWebmasterMetricUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BingWebmasterMetricPayload>
+        }
+        aggregate: {
+          args: Prisma.BingWebmasterMetricAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBingWebmasterMetric>
+        }
+        groupBy: {
+          args: Prisma.BingWebmasterMetricGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BingWebmasterMetricGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BingWebmasterMetricCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BingWebmasterMetricCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1755,10 +1889,49 @@ export const GoogleSearchConsoleMetricScalarFieldEnum = {
   impressions: 'impressions',
   clickThroughRate: 'clickThroughRate',
   averagePosition: 'averagePosition',
+  dailyTrend: 'dailyTrend',
+  topQueries: 'topQueries',
+  topPages: 'topPages',
+  countries: 'countries',
+  devices: 'devices',
+  searchAppearances: 'searchAppearances',
   lastSyncedAt: 'lastSyncedAt'
 } as const
 
 export type GoogleSearchConsoleMetricScalarFieldEnum = (typeof GoogleSearchConsoleMetricScalarFieldEnum)[keyof typeof GoogleSearchConsoleMetricScalarFieldEnum]
+
+
+export const BingWebmasterIntegrationScalarFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedApiKey: 'encryptedApiKey',
+  connectedAt: 'connectedAt',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BingWebmasterIntegrationScalarFieldEnum = (typeof BingWebmasterIntegrationScalarFieldEnum)[keyof typeof BingWebmasterIntegrationScalarFieldEnum]
+
+
+export const BingWebmasterMetricScalarFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl',
+  clicks: 'clicks',
+  impressions: 'impressions',
+  clickThroughRate: 'clickThroughRate',
+  averagePosition: 'averagePosition',
+  dailyTrend: 'dailyTrend',
+  topQueries: 'topQueries',
+  topPages: 'topPages',
+  crawlStats: 'crawlStats',
+  crawlIssues: 'crawlIssues',
+  inboundLinks: 'inboundLinks',
+  lastSyncedAt: 'lastSyncedAt'
+} as const
+
+export type BingWebmasterMetricScalarFieldEnum = (typeof BingWebmasterMetricScalarFieldEnum)[keyof typeof BingWebmasterMetricScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1767,6 +1940,13 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const NullsOrder = {
@@ -1978,6 +2158,23 @@ export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
 export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
   id: 'id',
   publisherWebsiteId: 'publisherWebsiteId',
@@ -1985,6 +2182,24 @@ export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
 } as const
 
 export type GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleMetricOrderByRelevanceFieldEnum]
+
+
+export const BingWebmasterIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedApiKey: 'encryptedApiKey'
+} as const
+
+export type BingWebmasterIntegrationOrderByRelevanceFieldEnum = (typeof BingWebmasterIntegrationOrderByRelevanceFieldEnum)[keyof typeof BingWebmasterIntegrationOrderByRelevanceFieldEnum]
+
+
+export const BingWebmasterMetricOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherWebsiteId: 'publisherWebsiteId',
+  propertyUrl: 'propertyUrl'
+} as const
+
+export type BingWebmasterMetricOrderByRelevanceFieldEnum = (typeof BingWebmasterMetricOrderByRelevanceFieldEnum)[keyof typeof BingWebmasterMetricOrderByRelevanceFieldEnum]
 
 
 
@@ -2116,6 +2331,20 @@ export type EnumPaymentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -2284,6 +2513,8 @@ export type GlobalOmitConfig = {
   advertiserCartItem?: Prisma.AdvertiserCartItemOmit
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationOmit
   googleSearchConsoleMetric?: Prisma.GoogleSearchConsoleMetricOmit
+  bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationOmit
+  bingWebmasterMetric?: Prisma.BingWebmasterMetricOmit
 }
 
 /* Types for Logging */

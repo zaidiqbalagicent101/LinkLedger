@@ -28,6 +28,9 @@ async function PublisherDashboard({
         googleSearchConsoleIntegration: {
           select: { lastSyncedAt: true },
         },
+        bingWebmasterIntegration: {
+          select: { lastSyncedAt: true },
+        },
       },
     }),
     searchParams,
@@ -40,6 +43,10 @@ async function PublisherDashboard({
         connected: Boolean(integration?.googleSearchConsoleIntegration),
         lastSyncedAt: integration?.googleSearchConsoleIntegration?.lastSyncedAt?.toISOString() ?? null,
         status: params.searchConsole,
+      }}
+      bingWebmaster={{
+        connected: Boolean(integration?.bingWebmasterIntegration),
+        lastSyncedAt: integration?.bingWebmasterIntegration?.lastSyncedAt?.toISOString() ?? null,
       }}
     />
   );

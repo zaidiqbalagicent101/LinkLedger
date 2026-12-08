@@ -24,6 +24,7 @@ type SearchConsoleProperty = {
 };
 
 type SearchAnalyticsRow = {
+  keys?: string[];
   clicks?: number;
   impressions?: number;
   ctr?: number;
@@ -34,6 +35,22 @@ export type GoogleAccount = {
   email?: string;
   email_verified?: boolean;
   name?: string;
+};
+
+export type SearchConsoleDailyPoint = {
+  date: string;
+  clicks: number;
+  impressions: number;
+  clickThroughRate: number;
+  position: number;
+};
+
+export type SearchConsoleDimensionRow = {
+  name: string;
+  clicks: number;
+  impressions: number;
+  clickThroughRate: number;
+  position: number;
 };
 
 function getClientCredentials() {
@@ -264,6 +281,72 @@ async function getAggregateMetrics(
   };
 }
 
+async function getDimensionRows(
+  accessToken: string,
+  propertyUrl: string,
+  range: ReturnType<typeof dateRange>,
+  dimensions: string[],
+  rowLimit = 25,
+) {
+  const result = await googleApi<{ rows?: SearchAnalyticsRow[] }>(
+    `${GOOGLE_API_ROOT}/sites/${encodeURIComponent(propertyUrl)}/searchAnalytics/query`,
+    accessToken,
+    {
+      method: "POST",
+      body: JSON.stringify({ ...range, dimensions, rowLimit }),
+    },
+  );
+
+  return (result.rows ?? []).map((row): SearchConsoleDimensionRow => ({
+    name: row.keys?.[0] ?? "Unknown",
+    clicks: Math.round(row.clicks ?? 0),
+    impressions: Math.round(row.impressions ?? 0),
+    clickThroughRate: row.ctr ?? 0,
+    position: row.position ?? 0,
+  }));
+}
+
+async function getDailyTrend(
+  accessToken: string,
+  propertyUrl: string,
+  range: ReturnType<typeof dateRange>,
+) {
+  const result = await googleApi<{ rows?: SearchAnalyticsRow[] }>(
+    `${GOOGLE_API_ROOT}/sites/${encodeURIComponent(propertyUrl)}/searchAnalytics/query`,
+    accessToken,
+    {
+      method: "POST",
+      body: JSON.stringify({ ...range, dimensions: ["date"], rowLimit: 28 }),
+    },
+  );
+
+  return (result.rows ?? []).map((row): SearchConsoleDailyPoint => ({
+    date: row.keys?.[0] ?? "",
+    clicks: Math.round(row.clicks ?? 0),
+    impressions: Math.round(row.impressions ?? 0),
+    clickThroughRate: row.ctr ?? 0,
+    position: row.position ?? 0,
+  })).sort((left, right) => left.date.localeCompare(right.date));
+}
+
+async function getDetailedMetrics(
+  accessToken: string,
+  propertyUrl: string,
+  range: ReturnType<typeof dateRange>,
+) {
+  const [dailyTrend, topQueries, topPages, countries, devices, searchAppearances] =
+    await Promise.all([
+      getDailyTrend(accessToken, propertyUrl, range),
+      getDimensionRows(accessToken, propertyUrl, range, ["query"], 25),
+      getDimensionRows(accessToken, propertyUrl, range, ["page"], 25),
+      getDimensionRows(accessToken, propertyUrl, range, ["country"], 25),
+      getDimensionRows(accessToken, propertyUrl, range, ["device"], 10),
+      getDimensionRows(accessToken, propertyUrl, range, ["searchAppearance"], 25),
+    ]);
+
+  return { dailyTrend, topQueries, topPages, countries, devices, searchAppearances };
+}
+
 export async function syncGoogleSearchConsole(profileId: string) {
   const accessToken = await getGoogleAccessToken(profileId);
   const [websiteRows, propertyResult] = await Promise.all([
@@ -293,16 +376,27 @@ export async function syncGoogleSearchConsole(profileId: string) {
     impressions: number;
     clickThroughRate: number;
     averagePosition: number;
+    dailyTrend: SearchConsoleDailyPoint[];
+    topQueries: SearchConsoleDimensionRow[];
+    topPages: SearchConsoleDimensionRow[];
+    countries: SearchConsoleDimensionRow[];
+    devices: SearchConsoleDimensionRow[];
+    searchAppearances: SearchConsoleDimensionRow[];
   }> = [];
 
   for (let index = 0; index < websiteMatches.length; index += 5) {
     const batch = websiteMatches.slice(index, index + 5);
     const rows = await Promise.all(batch.map(async ({ website, property }) => {
       if (!property) return null;
+      const [aggregate, detailed] = await Promise.all([
+        getAggregateMetrics(accessToken, property.siteUrl, range),
+        getDetailedMetrics(accessToken, property.siteUrl, range),
+      ]);
       return {
         publisherWebsiteId: website.id,
         propertyUrl: property.siteUrl,
-        ...await getAggregateMetrics(accessToken, property.siteUrl, range),
+        ...aggregate,
+        ...detailed,
       };
     }));
     metrics.push(...rows.filter((row): row is NonNullable<typeof row> => row !== null));
@@ -319,6 +413,12 @@ export async function syncGoogleSearchConsole(profileId: string) {
         impressions: metric.impressions,
         clickThroughRate: metric.clickThroughRate,
         averagePosition: metric.averagePosition,
+        dailyTrend: metric.dailyTrend,
+        topQueries: metric.topQueries,
+        topPages: metric.topPages,
+        countries: metric.countries,
+        devices: metric.devices,
+        searchAppearances: metric.searchAppearances,
         lastSyncedAt: syncTime,
       },
     })),

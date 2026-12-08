@@ -92,3 +92,13 @@ export type GoogleSearchConsoleIntegration = Prisma.GoogleSearchConsoleIntegrati
  * 
  */
 export type GoogleSearchConsoleMetric = Prisma.GoogleSearchConsoleMetricModel
+/**
+ * Model BingWebmasterIntegration
+ * 
+ */
+export type BingWebmasterIntegration = Prisma.BingWebmasterIntegrationModel
+/**
+ * Model BingWebmasterMetric
+ * 
+ */
+export type BingWebmasterMetric = Prisma.BingWebmasterMetricModel

@@ -118,47 +118,49 @@ model User {
 }
 
 model PublisherProfile {
-  id            String             @id @default(cuid()) @db.VarChar(191)
-  userId        String             @unique @db.VarChar(191)
-  publisherName String             @db.VarChar(191)
-  businessName  String?            @db.VarChar(191)
-  country       String             @db.VarChar(100)
-  contactNumber String?            @db.VarChar(40)
-  description   String             @db.Text
-  profileImage  String?            @db.VarChar(2048)
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  websites      PublisherWebsite[]
+  id                             String                          @id @default(cuid()) @db.VarChar(191)
+  userId                         String                          @unique @db.VarChar(191)
+  publisherName                  String                          @db.VarChar(191)
+  businessName                   String?                         @db.VarChar(191)
+  country                        String                          @db.VarChar(100)
+  contactNumber                  String?                         @db.VarChar(40)
+  description                    String                          @db.Text
+  profileImage                   String?                         @db.VarChar(2048)
+  createdAt                      DateTime                        @default(now())
+  updatedAt                      DateTime                        @updatedAt
+  user                           User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  websites                       PublisherWebsite[]
   googleSearchConsoleIntegration GoogleSearchConsoleIntegration?
+  bingWebmasterIntegration       BingWebmasterIntegration?
 
   @@index([country])
   @@map("publisher_profiles")
 }
 
 model PublisherWebsite {
-  id                    String                 @id @default(cuid()) @db.VarChar(191)
-  publisherProfileId    String                 @db.VarChar(191)
-  websiteName           String                 @db.VarChar(191)
-  websiteUrl            String                 @unique @db.VarChar(512)
-  websiteNiche          String                 @db.VarChar(120)
+  id                    String                     @id @default(cuid()) @db.VarChar(191)
+  publisherProfileId    String                     @db.VarChar(191)
+  websiteName           String                     @db.VarChar(191)
+  websiteUrl            String                     @unique @db.VarChar(512)
+  websiteNiche          String                     @db.VarChar(120)
   monthlyTraffic        Int
-  websiteLanguage       String                 @db.VarChar(80)
-  targetAudienceCountry String                 @db.VarChar(100)
-  websiteDescription    String                 @db.Text
-  websiteLogo           String?                @db.VarChar(2048)
+  websiteLanguage       String                     @db.VarChar(80)
+  targetAudienceCountry String                     @db.VarChar(100)
+  websiteDescription    String                     @db.Text
+  websiteLogo           String?                    @db.VarChar(2048)
   domainRating          Int?
   domainAuthority       Int?
-  metricsVerified       Boolean                @default(false)
-  approvalStatus        WebsiteApprovalStatus  @default(PENDING)
-  rejectionReason       String?                @db.Text
+  metricsVerified       Boolean                    @default(false)
+  approvalStatus        WebsiteApprovalStatus      @default(PENDING)
+  rejectionReason       String?                    @db.Text
   reviewedAt            DateTime?
-  reviewedById          String?                @db.VarChar(191)
-  createdAt             DateTime               @default(now())
-  updatedAt             DateTime               @updatedAt
-  publisherProfile      PublisherProfile       @relation(fields: [publisherProfileId], references: [id], onDelete: Cascade)
-  reviewedBy            User?                  @relation("WebsiteReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedById          String?                    @db.VarChar(191)
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  publisherProfile      PublisherProfile           @relation(fields: [publisherProfileId], references: [id], onDelete: Cascade)
+  reviewedBy            User?                      @relation("WebsiteReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   searchConsoleMetric   GoogleSearchConsoleMetric?
+  bingWebmasterMetric   BingWebmasterMetric?
   reviews               WebsiteReview[]
   services              PublisherService[]
   collaborationRequests CollaborationRequest[]
@@ -368,23 +370,23 @@ model OrderFulfillmentEvent {
 }
 
 model PaymentAttempt {
-  id                String               @id @default(cuid()) @db.VarChar(191)
-  orderId           String               @db.VarChar(191)
-  idempotencyKey    String               @unique @db.VarChar(191)
-  provider          PaymentProvider      @default(RAZORPAY)
-  razorpayOrderId   String?              @unique @db.VarChar(191)
-  razorpayPaymentId String?              @unique @db.VarChar(191)
-  stripeCheckoutSessionId String?         @unique @db.VarChar(191)
-  stripePaymentIntentId   String?         @unique @db.VarChar(191)
-  amount            Int
-  currency          String               @db.Char(3)
-  status            PaymentAttemptStatus @default(PENDING)
-  failureCode       String?              @db.VarChar(191)
-  failureMessage    String?              @db.VarChar(512)
-  lastVerifiedAt    DateTime?
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
-  order             Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id                      String               @id @default(cuid()) @db.VarChar(191)
+  orderId                 String               @db.VarChar(191)
+  idempotencyKey          String               @unique @db.VarChar(191)
+  provider                PaymentProvider      @default(RAZORPAY)
+  razorpayOrderId         String?              @unique @db.VarChar(191)
+  razorpayPaymentId       String?              @unique @db.VarChar(191)
+  stripeCheckoutSessionId String?              @unique @db.VarChar(191)
+  stripePaymentIntentId   String?              @unique @db.VarChar(191)
+  amount                  Int
+  currency                String               @db.Char(3)
+  status                  PaymentAttemptStatus @default(PENDING)
+  failureCode             String?              @db.VarChar(191)
+  failureMessage          String?              @db.VarChar(512)
+  lastVerifiedAt          DateTime?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  order                   Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
   @@index([status, createdAt])
@@ -445,9 +447,49 @@ model GoogleSearchConsoleMetric {
   impressions        Int              @default(0)
   clickThroughRate   Float            @db.Double
   averagePosition    Float            @db.Double
+  dailyTrend         Json             @default("[]")
+  topQueries         Json             @default("[]")
+  topPages           Json             @default("[]")
+  countries          Json             @default("[]")
+  devices            Json             @default("[]")
+  searchAppearances  Json             @default("[]")
   lastSyncedAt       DateTime         @default(now())
   website            PublisherWebsite @relation(fields: [publisherWebsiteId], references: [id], onDelete: Cascade)
 
   @@index([lastSyncedAt])
   @@map("google_search_console_metrics")
+}
+
+model BingWebmasterIntegration {
+  id                 String           @id @default(cuid()) @db.VarChar(191)
+  publisherProfileId String           @unique @db.VarChar(191)
+  encryptedApiKey    String           @db.Text
+  connectedAt        DateTime         @default(now())
+  lastSyncedAt       DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  publisherProfile   PublisherProfile @relation(fields: [publisherProfileId], references: [id], onDelete: Cascade)
+
+  @@map("bing_webmaster_integrations")
+}
+
+model BingWebmasterMetric {
+  id                 String           @id @default(cuid()) @db.VarChar(191)
+  publisherWebsiteId String           @unique @db.VarChar(191)
+  propertyUrl        String           @db.VarChar(512)
+  clicks             Int              @default(0)
+  impressions        Int              @default(0)
+  clickThroughRate   Float            @db.Double
+  averagePosition    Float            @db.Double
+  dailyTrend         Json             @default("[]")
+  topQueries         Json             @default("[]")
+  topPages           Json             @default("[]")
+  crawlStats         Json             @default("[]")
+  crawlIssues        Json             @default("[]")
+  inboundLinks       Json             @default("[]")
+  lastSyncedAt       DateTime         @default(now())
+  website            PublisherWebsite @relation(fields: [publisherWebsiteId], references: [id], onDelete: Cascade)
+
+  @@index([lastSyncedAt])
+  @@map("bing_webmaster_metrics")
 }
