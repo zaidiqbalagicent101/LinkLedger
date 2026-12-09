@@ -21,6 +21,18 @@ export function getStripeWebhookSecret() {
   return webhookSecret;
 }
 
+export function getStripeConnectWebhookSecret() {
+  const webhookSecret = process.env.STRIPE_CONNECT_WEBHOOK_SECRET;
+  if (!webhookSecret) throw new Error("STRIPE_CONNECT_WEBHOOK_SECRET is not configured.");
+  return webhookSecret;
+}
+
+export function getStripeConnectAccountWebhookSecret() {
+  const webhookSecret = process.env.STRIPE_CONNECT_ACCOUNT_WEBHOOK_SECRET;
+  if (!webhookSecret) throw new Error("STRIPE_CONNECT_ACCOUNT_WEBHOOK_SECRET is not configured.");
+  return webhookSecret;
+}
+
 export function getAppBaseUrl(requestOrigin?: string | null) {
   let localRequestOrigin: string | null = null;
   if (process.env.NODE_ENV !== "production" && requestOrigin) {

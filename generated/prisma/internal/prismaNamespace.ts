@@ -405,6 +405,10 @@ export const ModelName = {
   Session: 'Session',
   CollaborationRequest: 'CollaborationRequest',
   Order: 'Order',
+  PublisherWallet: 'PublisherWallet',
+  WalletTransaction: 'WalletTransaction',
+  PayoutRequest: 'PayoutRequest',
+  StripeAccount: 'StripeAccount',
   OrderFulfillmentEvent: 'OrderFulfillmentEvent',
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
@@ -429,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric"
+    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "publisherWallet" | "walletTransaction" | "payoutRequest" | "stripeAccount" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -958,6 +962,270 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OrderCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OrderCountAggregateOutputType> | number
+        }
+      }
+    }
+    PublisherWallet: {
+      payload: Prisma.$PublisherWalletPayload<ExtArgs>
+      fields: Prisma.PublisherWalletFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublisherWalletFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublisherWalletFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        findFirst: {
+          args: Prisma.PublisherWalletFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublisherWalletFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        findMany: {
+          args: Prisma.PublisherWalletFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>[]
+        }
+        create: {
+          args: Prisma.PublisherWalletCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        createMany: {
+          args: Prisma.PublisherWalletCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PublisherWalletDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        update: {
+          args: Prisma.PublisherWalletUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        deleteMany: {
+          args: Prisma.PublisherWalletDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublisherWalletUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PublisherWalletUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublisherWalletPayload>
+        }
+        aggregate: {
+          args: Prisma.PublisherWalletAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublisherWallet>
+        }
+        groupBy: {
+          args: Prisma.PublisherWalletGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublisherWalletGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublisherWalletCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublisherWalletCountAggregateOutputType> | number
+        }
+      }
+    }
+    WalletTransaction: {
+      payload: Prisma.$WalletTransactionPayload<ExtArgs>
+      fields: Prisma.WalletTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WalletTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WalletTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.WalletTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WalletTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.WalletTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.WalletTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.WalletTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.WalletTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        update: {
+          args: Prisma.WalletTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WalletTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WalletTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.WalletTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalletTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.WalletTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWalletTransaction>
+        }
+        groupBy: {
+          args: Prisma.WalletTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalletTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WalletTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalletTransactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PayoutRequest: {
+      payload: Prisma.$PayoutRequestPayload<ExtArgs>
+      fields: Prisma.PayoutRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PayoutRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PayoutRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.PayoutRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PayoutRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        findMany: {
+          args: Prisma.PayoutRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>[]
+        }
+        create: {
+          args: Prisma.PayoutRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        createMany: {
+          args: Prisma.PayoutRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PayoutRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        update: {
+          args: Prisma.PayoutRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.PayoutRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PayoutRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PayoutRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PayoutRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.PayoutRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePayoutRequest>
+        }
+        groupBy: {
+          args: Prisma.PayoutRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PayoutRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PayoutRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PayoutRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    StripeAccount: {
+      payload: Prisma.$StripeAccountPayload<ExtArgs>
+      fields: Prisma.StripeAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StripeAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StripeAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.StripeAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StripeAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        findMany: {
+          args: Prisma.StripeAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>[]
+        }
+        create: {
+          args: Prisma.StripeAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        createMany: {
+          args: Prisma.StripeAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.StripeAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        update: {
+          args: Prisma.StripeAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.StripeAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StripeAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.StripeAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StripeAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.StripeAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStripeAccount>
+        }
+        groupBy: {
+          args: Prisma.StripeAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StripeAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StripeAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StripeAccountCountAggregateOutputType> | number
         }
       }
     }
@@ -1802,6 +2070,82 @@ export const OrderScalarFieldEnum = {
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
 
 
+export const PublisherWalletScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  currency: 'currency',
+  availableBalance: 'availableBalance',
+  pendingBalance: 'pendingBalance',
+  onHoldBalance: 'onHoldBalance',
+  totalEarned: 'totalEarned',
+  totalWithdrawn: 'totalWithdrawn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublisherWalletScalarFieldEnum = (typeof PublisherWalletScalarFieldEnum)[keyof typeof PublisherWalletScalarFieldEnum]
+
+
+export const WalletTransactionScalarFieldEnum = {
+  id: 'id',
+  walletId: 'walletId',
+  publisherId: 'publisherId',
+  orderId: 'orderId',
+  paymentAttemptId: 'paymentAttemptId',
+  payoutRequestId: 'payoutRequestId',
+  type: 'type',
+  status: 'status',
+  amount: 'amount',
+  currency: 'currency',
+  description: 'description',
+  referenceId: 'referenceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const PayoutRequestScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  walletId: 'walletId',
+  idempotencyKey: 'idempotencyKey',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  payoutAttemptCount: 'payoutAttemptCount',
+  stripeTransferId: 'stripeTransferId',
+  stripePayoutId: 'stripePayoutId',
+  failureReason: 'failureReason',
+  requestedAt: 'requestedAt',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PayoutRequestScalarFieldEnum = (typeof PayoutRequestScalarFieldEnum)[keyof typeof PayoutRequestScalarFieldEnum]
+
+
+export const StripeAccountScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  stripeAccountId: 'stripeAccountId',
+  country: 'country',
+  defaultCurrency: 'defaultCurrency',
+  onboardingCompleted: 'onboardingCompleted',
+  chargesEnabled: 'chargesEnabled',
+  stripeTransfersEnabled: 'stripeTransfersEnabled',
+  payoutsEnabled: 'payoutsEnabled',
+  manualPayoutsEnabled: 'manualPayoutsEnabled',
+  detailsSubmitted: 'detailsSubmitted',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StripeAccountScalarFieldEnum = (typeof StripeAccountScalarFieldEnum)[keyof typeof StripeAccountScalarFieldEnum]
+
+
 export const OrderFulfillmentEventScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -2094,6 +2438,55 @@ export const OrderOrderByRelevanceFieldEnum = {
 export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]
 
 
+export const PublisherWalletOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  currency: 'currency'
+} as const
+
+export type PublisherWalletOrderByRelevanceFieldEnum = (typeof PublisherWalletOrderByRelevanceFieldEnum)[keyof typeof PublisherWalletOrderByRelevanceFieldEnum]
+
+
+export const WalletTransactionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  walletId: 'walletId',
+  publisherId: 'publisherId',
+  orderId: 'orderId',
+  paymentAttemptId: 'paymentAttemptId',
+  payoutRequestId: 'payoutRequestId',
+  currency: 'currency',
+  description: 'description',
+  referenceId: 'referenceId'
+} as const
+
+export type WalletTransactionOrderByRelevanceFieldEnum = (typeof WalletTransactionOrderByRelevanceFieldEnum)[keyof typeof WalletTransactionOrderByRelevanceFieldEnum]
+
+
+export const PayoutRequestOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  walletId: 'walletId',
+  idempotencyKey: 'idempotencyKey',
+  currency: 'currency',
+  stripeTransferId: 'stripeTransferId',
+  stripePayoutId: 'stripePayoutId',
+  failureReason: 'failureReason'
+} as const
+
+export type PayoutRequestOrderByRelevanceFieldEnum = (typeof PayoutRequestOrderByRelevanceFieldEnum)[keyof typeof PayoutRequestOrderByRelevanceFieldEnum]
+
+
+export const StripeAccountOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  stripeAccountId: 'stripeAccountId',
+  country: 'country',
+  defaultCurrency: 'defaultCurrency'
+} as const
+
+export type StripeAccountOrderByRelevanceFieldEnum = (typeof StripeAccountOrderByRelevanceFieldEnum)[keyof typeof StripeAccountOrderByRelevanceFieldEnum]
+
+
 export const OrderFulfillmentEventOrderByRelevanceFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -2307,6 +2700,27 @@ export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'WalletTransactionType'
+ */
+export type EnumWalletTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WalletTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'WalletTransactionStatus'
+ */
+export type EnumWalletTransactionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WalletTransactionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PayoutRequestStatus'
+ */
+export type EnumPayoutRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayoutRequestStatus'>
+    
+
+
+/**
  * Reference to a field of type 'OrderFulfillmentEventType'
  */
 export type EnumOrderFulfillmentEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderFulfillmentEventType'>
@@ -2506,6 +2920,10 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit
   collaborationRequest?: Prisma.CollaborationRequestOmit
   order?: Prisma.OrderOmit
+  publisherWallet?: Prisma.PublisherWalletOmit
+  walletTransaction?: Prisma.WalletTransactionOmit
+  payoutRequest?: Prisma.PayoutRequestOmit
+  stripeAccount?: Prisma.StripeAccountOmit
   orderFulfillmentEvent?: Prisma.OrderFulfillmentEventOmit
   paymentAttempt?: Prisma.PaymentAttemptOmit
   razorpayWebhookEvent?: Prisma.RazorpayWebhookEventOmit

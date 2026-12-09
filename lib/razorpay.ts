@@ -2,6 +2,7 @@ import "server-only";
 
 import crypto from "node:crypto";
 import Razorpay from "razorpay";
+import { getCurrencyMinorUnitExponent } from "@/lib/money";
 
 export function getRazorpayConfig() {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -21,14 +22,7 @@ export function getRazorpayClient() {
 }
 
 export function toMinorUnits(amount: string | number, currency: string): number {
-  const normalizedCurrency = currency.trim().toUpperCase();
-  if (!/^[A-Z]{3}$/.test(normalizedCurrency)) {
-    throw new Error("Invalid currency.");
-  }
-
-  const zeroDecimal = new Set(["JPY", "KRW"]);
-  const threeDecimal = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
-  const decimals = zeroDecimal.has(normalizedCurrency) ? 0 : threeDecimal.has(normalizedCurrency) ? 3 : 2;
+  const decimals = getCurrencyMinorUnitExponent(currency);
   const value = Number(amount);
 
   if (!Number.isFinite(value) || value <= 0) {

@@ -130,3 +130,38 @@ export const PaymentProvider = {
 } as const
 
 export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider]
+
+
+export const WalletTransactionType = {
+  ORDER_EARNING: 'ORDER_EARNING',
+  PAYOUT_REQUEST: 'PAYOUT_REQUEST',
+  PAYOUT_COMPLETED: 'PAYOUT_COMPLETED',
+  PAYOUT_FAILED: 'PAYOUT_FAILED',
+  REFUND_DEDUCTION: 'REFUND_DEDUCTION',
+  ADMIN_ADJUSTMENT: 'ADMIN_ADJUSTMENT'
+} as const
+
+export type WalletTransactionType = (typeof WalletTransactionType)[keyof typeof WalletTransactionType]
+
+
+export const WalletTransactionStatus = {
+  COMPLETED: 'COMPLETED',
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  FAILED: 'FAILED',
+  ON_HOLD: 'ON_HOLD'
+} as const
+
+export type WalletTransactionStatus = (typeof WalletTransactionStatus)[keyof typeof WalletTransactionStatus]
+
+
+export const PayoutRequestStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  ON_HOLD: 'ON_HOLD',
+  REJECTED: 'REJECTED'
+} as const
+
+export type PayoutRequestStatus = (typeof PayoutRequestStatus)[keyof typeof PayoutRequestStatus]

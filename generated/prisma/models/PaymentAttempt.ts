@@ -305,6 +305,7 @@ export type PaymentAttemptWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"PaymentAttempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaymentAttempt"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }
 
 export type PaymentAttemptOrderByWithRelationInput = {
@@ -325,6 +326,7 @@ export type PaymentAttemptOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
+  walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   _relevance?: Prisma.PaymentAttemptOrderByRelevanceInput
 }
 
@@ -349,6 +351,7 @@ export type PaymentAttemptWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"PaymentAttempt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaymentAttempt"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }, "id" | "idempotencyKey" | "razorpayOrderId" | "razorpayPaymentId" | "stripeCheckoutSessionId" | "stripePaymentIntentId">
 
 export type PaymentAttemptOrderByWithAggregationInput = {
@@ -414,6 +417,7 @@ export type PaymentAttemptCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutPaymentAttemptsInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPaymentAttemptInput
 }
 
 export type PaymentAttemptUncheckedCreateInput = {
@@ -433,6 +437,7 @@ export type PaymentAttemptUncheckedCreateInput = {
   lastVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPaymentAttemptInput
 }
 
 export type PaymentAttemptUpdateInput = {
@@ -452,6 +457,7 @@ export type PaymentAttemptUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutPaymentAttemptsNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPaymentAttemptNestedInput
 }
 
 export type PaymentAttemptUncheckedUpdateInput = {
@@ -471,6 +477,7 @@ export type PaymentAttemptUncheckedUpdateInput = {
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPaymentAttemptNestedInput
 }
 
 export type PaymentAttemptCreateManyInput = {
@@ -537,6 +544,11 @@ export type PaymentAttemptListRelationFilter = {
 
 export type PaymentAttemptOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type PaymentAttemptNullableScalarRelationFilter = {
+  is?: Prisma.PaymentAttemptWhereInput | null
+  isNot?: Prisma.PaymentAttemptWhereInput | null
 }
 
 export type PaymentAttemptOrderByRelevanceInput = {
@@ -652,6 +664,22 @@ export type PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.PaymentAttemptScalarWhereInput | Prisma.PaymentAttemptScalarWhereInput[]
 }
 
+export type PaymentAttemptCreateNestedOneWithoutWalletTransactionsInput = {
+  create?: Prisma.XOR<Prisma.PaymentAttemptCreateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.PaymentAttemptCreateOrConnectWithoutWalletTransactionsInput
+  connect?: Prisma.PaymentAttemptWhereUniqueInput
+}
+
+export type PaymentAttemptUpdateOneWithoutWalletTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentAttemptCreateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedCreateWithoutWalletTransactionsInput>
+  connectOrCreate?: Prisma.PaymentAttemptCreateOrConnectWithoutWalletTransactionsInput
+  upsert?: Prisma.PaymentAttemptUpsertWithoutWalletTransactionsInput
+  disconnect?: Prisma.PaymentAttemptWhereInput | boolean
+  delete?: Prisma.PaymentAttemptWhereInput | boolean
+  connect?: Prisma.PaymentAttemptWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentAttemptUpdateToOneWithWhereWithoutWalletTransactionsInput, Prisma.PaymentAttemptUpdateWithoutWalletTransactionsInput>, Prisma.PaymentAttemptUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
 export type EnumPaymentProviderFieldUpdateOperationsInput = {
   set?: $Enums.PaymentProvider
 }
@@ -676,6 +704,7 @@ export type PaymentAttemptCreateWithoutOrderInput = {
   lastVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPaymentAttemptInput
 }
 
 export type PaymentAttemptUncheckedCreateWithoutOrderInput = {
@@ -694,6 +723,7 @@ export type PaymentAttemptUncheckedCreateWithoutOrderInput = {
   lastVerifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPaymentAttemptInput
 }
 
 export type PaymentAttemptCreateOrConnectWithoutOrderInput = {
@@ -744,6 +774,98 @@ export type PaymentAttemptScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PaymentAttempt"> | Date | string
 }
 
+export type PaymentAttemptCreateWithoutWalletTransactionsInput = {
+  id?: string
+  idempotencyKey: string
+  provider?: $Enums.PaymentProvider
+  razorpayOrderId?: string | null
+  razorpayPaymentId?: string | null
+  stripeCheckoutSessionId?: string | null
+  stripePaymentIntentId?: string | null
+  amount: number
+  currency: string
+  status?: $Enums.PaymentAttemptStatus
+  failureCode?: string | null
+  failureMessage?: string | null
+  lastVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutPaymentAttemptsInput
+}
+
+export type PaymentAttemptUncheckedCreateWithoutWalletTransactionsInput = {
+  id?: string
+  orderId: string
+  idempotencyKey: string
+  provider?: $Enums.PaymentProvider
+  razorpayOrderId?: string | null
+  razorpayPaymentId?: string | null
+  stripeCheckoutSessionId?: string | null
+  stripePaymentIntentId?: string | null
+  amount: number
+  currency: string
+  status?: $Enums.PaymentAttemptStatus
+  failureCode?: string | null
+  failureMessage?: string | null
+  lastVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PaymentAttemptCreateOrConnectWithoutWalletTransactionsInput = {
+  where: Prisma.PaymentAttemptWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentAttemptCreateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedCreateWithoutWalletTransactionsInput>
+}
+
+export type PaymentAttemptUpsertWithoutWalletTransactionsInput = {
+  update: Prisma.XOR<Prisma.PaymentAttemptUpdateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedUpdateWithoutWalletTransactionsInput>
+  create: Prisma.XOR<Prisma.PaymentAttemptCreateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedCreateWithoutWalletTransactionsInput>
+  where?: Prisma.PaymentAttemptWhereInput
+}
+
+export type PaymentAttemptUpdateToOneWithWhereWithoutWalletTransactionsInput = {
+  where?: Prisma.PaymentAttemptWhereInput
+  data: Prisma.XOR<Prisma.PaymentAttemptUpdateWithoutWalletTransactionsInput, Prisma.PaymentAttemptUncheckedUpdateWithoutWalletTransactionsInput>
+}
+
+export type PaymentAttemptUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  razorpayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentAttemptStatusFieldUpdateOperationsInput | $Enums.PaymentAttemptStatus
+  failureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutPaymentAttemptsNestedInput
+}
+
+export type PaymentAttemptUncheckedUpdateWithoutWalletTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumPaymentProviderFieldUpdateOperationsInput | $Enums.PaymentProvider
+  razorpayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentAttemptStatusFieldUpdateOperationsInput | $Enums.PaymentAttemptStatus
+  failureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type PaymentAttemptCreateManyOrderInput = {
   id?: string
   idempotencyKey: string
@@ -778,6 +900,7 @@ export type PaymentAttemptUpdateWithoutOrderInput = {
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPaymentAttemptNestedInput
 }
 
 export type PaymentAttemptUncheckedUpdateWithoutOrderInput = {
@@ -796,6 +919,7 @@ export type PaymentAttemptUncheckedUpdateWithoutOrderInput = {
   lastVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPaymentAttemptNestedInput
 }
 
 export type PaymentAttemptUncheckedUpdateManyWithoutOrderInput = {
@@ -817,6 +941,35 @@ export type PaymentAttemptUncheckedUpdateManyWithoutOrderInput = {
 }
 
 
+/**
+ * Count Type PaymentAttemptCountOutputType
+ */
+
+export type PaymentAttemptCountOutputType = {
+  walletTransactions: number
+}
+
+export type PaymentAttemptCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  walletTransactions?: boolean | PaymentAttemptCountOutputTypeCountWalletTransactionsArgs
+}
+
+/**
+ * PaymentAttemptCountOutputType without action
+ */
+export type PaymentAttemptCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentAttemptCountOutputType
+   */
+  select?: Prisma.PaymentAttemptCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PaymentAttemptCountOutputType without action
+ */
+export type PaymentAttemptCountOutputTypeCountWalletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalletTransactionWhereInput
+}
+
 
 export type PaymentAttemptSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -836,6 +989,8 @@ export type PaymentAttemptSelect<ExtArgs extends runtime.Types.Extensions.Intern
   createdAt?: boolean
   updatedAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.PaymentAttempt$walletTransactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentAttempt"]>
 
 
@@ -862,12 +1017,15 @@ export type PaymentAttemptSelectScalar = {
 export type PaymentAttemptOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "idempotencyKey" | "provider" | "razorpayOrderId" | "razorpayPaymentId" | "stripeCheckoutSessionId" | "stripePaymentIntentId" | "amount" | "currency" | "status" | "failureCode" | "failureMessage" | "lastVerifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["paymentAttempt"]>
 export type PaymentAttemptInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  walletTransactions?: boolean | Prisma.PaymentAttempt$walletTransactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentAttemptCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $PaymentAttemptPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PaymentAttempt"
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>
+    walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1227,6 +1385,7 @@ readonly fields: PaymentAttemptFieldRefs;
 export interface Prisma__PaymentAttemptClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  walletTransactions<T extends Prisma.PaymentAttempt$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentAttempt$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1617,6 +1776,30 @@ export type PaymentAttemptDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many PaymentAttempts to delete.
    */
   limit?: number
+}
+
+/**
+ * PaymentAttempt.walletTransactions
+ */
+export type PaymentAttempt$walletTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WalletTransaction
+   */
+  select?: Prisma.WalletTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WalletTransaction
+   */
+  omit?: Prisma.WalletTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalletTransactionInclude<ExtArgs> | null
+  where?: Prisma.WalletTransactionWhereInput
+  orderBy?: Prisma.WalletTransactionOrderByWithRelationInput | Prisma.WalletTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.WalletTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalletTransactionScalarFieldEnum | Prisma.WalletTransactionScalarFieldEnum[]
 }
 
 /**

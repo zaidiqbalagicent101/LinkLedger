@@ -409,6 +409,57 @@ export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
 }
 
+export type EnumWalletTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionType | Prisma.EnumWalletTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionType[]
+  notIn?: $Enums.WalletTransactionType[]
+  not?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel> | $Enums.WalletTransactionType
+}
+
+export type EnumWalletTransactionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionStatus | Prisma.EnumWalletTransactionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionStatus[]
+  notIn?: $Enums.WalletTransactionStatus[]
+  not?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel> | $Enums.WalletTransactionStatus
+}
+
+export type EnumWalletTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionType | Prisma.EnumWalletTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionType[]
+  notIn?: $Enums.WalletTransactionType[]
+  not?: Prisma.NestedEnumWalletTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.WalletTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel>
+}
+
+export type EnumWalletTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionStatus | Prisma.EnumWalletTransactionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionStatus[]
+  notIn?: $Enums.WalletTransactionStatus[]
+  not?: Prisma.NestedEnumWalletTransactionStatusWithAggregatesFilter<$PrismaModel> | $Enums.WalletTransactionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel>
+}
+
+export type EnumPayoutRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayoutRequestStatus | Prisma.EnumPayoutRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayoutRequestStatus[]
+  notIn?: $Enums.PayoutRequestStatus[]
+  not?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel> | $Enums.PayoutRequestStatus
+}
+
+export type EnumPayoutRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayoutRequestStatus | Prisma.EnumPayoutRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayoutRequestStatus[]
+  notIn?: $Enums.PayoutRequestStatus[]
+  not?: Prisma.NestedEnumPayoutRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.PayoutRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel>
+}
+
 export type EnumOrderFulfillmentEventTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.OrderFulfillmentEventType | Prisma.EnumOrderFulfillmentEventTypeFieldRefInput<$PrismaModel>
   in?: $Enums.OrderFulfillmentEventType[]
@@ -948,6 +999,57 @@ export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumWalletTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionType | Prisma.EnumWalletTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionType[]
+  notIn?: $Enums.WalletTransactionType[]
+  not?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel> | $Enums.WalletTransactionType
+}
+
+export type NestedEnumWalletTransactionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionStatus | Prisma.EnumWalletTransactionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionStatus[]
+  notIn?: $Enums.WalletTransactionStatus[]
+  not?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel> | $Enums.WalletTransactionStatus
+}
+
+export type NestedEnumWalletTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionType | Prisma.EnumWalletTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionType[]
+  notIn?: $Enums.WalletTransactionType[]
+  not?: Prisma.NestedEnumWalletTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.WalletTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWalletTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumWalletTransactionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WalletTransactionStatus | Prisma.EnumWalletTransactionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WalletTransactionStatus[]
+  notIn?: $Enums.WalletTransactionStatus[]
+  not?: Prisma.NestedEnumWalletTransactionStatusWithAggregatesFilter<$PrismaModel> | $Enums.WalletTransactionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWalletTransactionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumPayoutRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayoutRequestStatus | Prisma.EnumPayoutRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayoutRequestStatus[]
+  notIn?: $Enums.PayoutRequestStatus[]
+  not?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel> | $Enums.PayoutRequestStatus
+}
+
+export type NestedEnumPayoutRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PayoutRequestStatus | Prisma.EnumPayoutRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PayoutRequestStatus[]
+  notIn?: $Enums.PayoutRequestStatus[]
+  not?: Prisma.NestedEnumPayoutRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.PayoutRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPayoutRequestStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumOrderFulfillmentEventTypeFilter<$PrismaModel = never> = {

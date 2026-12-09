@@ -59,6 +59,10 @@ export const ModelName = {
   Session: 'Session',
   CollaborationRequest: 'CollaborationRequest',
   Order: 'Order',
+  PublisherWallet: 'PublisherWallet',
+  WalletTransaction: 'WalletTransaction',
+  PayoutRequest: 'PayoutRequest',
+  StripeAccount: 'StripeAccount',
   OrderFulfillmentEvent: 'OrderFulfillmentEvent',
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
@@ -292,6 +296,82 @@ export const OrderScalarFieldEnum = {
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const PublisherWalletScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  currency: 'currency',
+  availableBalance: 'availableBalance',
+  pendingBalance: 'pendingBalance',
+  onHoldBalance: 'onHoldBalance',
+  totalEarned: 'totalEarned',
+  totalWithdrawn: 'totalWithdrawn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublisherWalletScalarFieldEnum = (typeof PublisherWalletScalarFieldEnum)[keyof typeof PublisherWalletScalarFieldEnum]
+
+
+export const WalletTransactionScalarFieldEnum = {
+  id: 'id',
+  walletId: 'walletId',
+  publisherId: 'publisherId',
+  orderId: 'orderId',
+  paymentAttemptId: 'paymentAttemptId',
+  payoutRequestId: 'payoutRequestId',
+  type: 'type',
+  status: 'status',
+  amount: 'amount',
+  currency: 'currency',
+  description: 'description',
+  referenceId: 'referenceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WalletTransactionScalarFieldEnum = (typeof WalletTransactionScalarFieldEnum)[keyof typeof WalletTransactionScalarFieldEnum]
+
+
+export const PayoutRequestScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  walletId: 'walletId',
+  idempotencyKey: 'idempotencyKey',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  payoutAttemptCount: 'payoutAttemptCount',
+  stripeTransferId: 'stripeTransferId',
+  stripePayoutId: 'stripePayoutId',
+  failureReason: 'failureReason',
+  requestedAt: 'requestedAt',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PayoutRequestScalarFieldEnum = (typeof PayoutRequestScalarFieldEnum)[keyof typeof PayoutRequestScalarFieldEnum]
+
+
+export const StripeAccountScalarFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  stripeAccountId: 'stripeAccountId',
+  country: 'country',
+  defaultCurrency: 'defaultCurrency',
+  onboardingCompleted: 'onboardingCompleted',
+  chargesEnabled: 'chargesEnabled',
+  stripeTransfersEnabled: 'stripeTransfersEnabled',
+  payoutsEnabled: 'payoutsEnabled',
+  manualPayoutsEnabled: 'manualPayoutsEnabled',
+  detailsSubmitted: 'detailsSubmitted',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StripeAccountScalarFieldEnum = (typeof StripeAccountScalarFieldEnum)[keyof typeof StripeAccountScalarFieldEnum]
 
 
 export const OrderFulfillmentEventScalarFieldEnum = {
@@ -584,6 +664,55 @@ export const OrderOrderByRelevanceFieldEnum = {
 } as const
 
 export type OrderOrderByRelevanceFieldEnum = (typeof OrderOrderByRelevanceFieldEnum)[keyof typeof OrderOrderByRelevanceFieldEnum]
+
+
+export const PublisherWalletOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  currency: 'currency'
+} as const
+
+export type PublisherWalletOrderByRelevanceFieldEnum = (typeof PublisherWalletOrderByRelevanceFieldEnum)[keyof typeof PublisherWalletOrderByRelevanceFieldEnum]
+
+
+export const WalletTransactionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  walletId: 'walletId',
+  publisherId: 'publisherId',
+  orderId: 'orderId',
+  paymentAttemptId: 'paymentAttemptId',
+  payoutRequestId: 'payoutRequestId',
+  currency: 'currency',
+  description: 'description',
+  referenceId: 'referenceId'
+} as const
+
+export type WalletTransactionOrderByRelevanceFieldEnum = (typeof WalletTransactionOrderByRelevanceFieldEnum)[keyof typeof WalletTransactionOrderByRelevanceFieldEnum]
+
+
+export const PayoutRequestOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  walletId: 'walletId',
+  idempotencyKey: 'idempotencyKey',
+  currency: 'currency',
+  stripeTransferId: 'stripeTransferId',
+  stripePayoutId: 'stripePayoutId',
+  failureReason: 'failureReason'
+} as const
+
+export type PayoutRequestOrderByRelevanceFieldEnum = (typeof PayoutRequestOrderByRelevanceFieldEnum)[keyof typeof PayoutRequestOrderByRelevanceFieldEnum]
+
+
+export const StripeAccountOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherId: 'publisherId',
+  stripeAccountId: 'stripeAccountId',
+  country: 'country',
+  defaultCurrency: 'defaultCurrency'
+} as const
+
+export type StripeAccountOrderByRelevanceFieldEnum = (typeof StripeAccountOrderByRelevanceFieldEnum)[keyof typeof StripeAccountOrderByRelevanceFieldEnum]
 
 
 export const OrderFulfillmentEventOrderByRelevanceFieldEnum = {

@@ -3,6 +3,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getRazorpayClient, logPaymentEvent, verifyWebhookSignature } from "@/lib/razorpay";
+import { recordCapturedPublisherEarning, recordPublisherRefundDeduction } from "@/lib/publisher-wallet";
 
 type WebhookPayload = {
   event?: string;
@@ -63,10 +64,11 @@ export async function POST(request: Request) {
                 throw new Error("Razorpay payment details did not match the captured webhook event.");
               }
 
-              await prisma.$transaction([
-                prisma.order.update({ where: { id: attempt.orderId }, data: { paymentStatus: "PAID", razorpayPaymentId: paymentId, paymentAmount: attempt.amount, paymentCurrency: attempt.currency, paymentCapturedAt: new Date(), paymentUpdatedAt: new Date(), paymentFailureCode: null, paymentFailureMessage: null } }),
-                prisma.paymentAttempt.update({ where: { id: attempt.id }, data: { razorpayPaymentId: paymentId, status: "PAID", lastVerifiedAt: new Date() } }),
-              ]);
+              await prisma.$transaction(async (transaction) => {
+                await transaction.order.update({ where: { id: attempt.orderId }, data: { paymentStatus: "PAID", razorpayPaymentId: paymentId, paymentAmount: attempt.amount, paymentCurrency: attempt.currency, paymentCapturedAt: new Date(), paymentUpdatedAt: new Date(), paymentFailureCode: null, paymentFailureMessage: null } });
+                await transaction.paymentAttempt.update({ where: { id: attempt.id }, data: { razorpayPaymentId: paymentId, status: "PAID", lastVerifiedAt: new Date() } });
+                await recordCapturedPublisherEarning(transaction, attempt.orderId, attempt.id);
+              });
             } catch (error) {
               logPaymentEvent("razorpay_webhook_capture_recovery_failed", { razorpayOrderId, paymentId, error: error instanceof Error ? error.message : "unknown" });
               throw error;
@@ -93,10 +95,25 @@ export async function POST(request: Request) {
       if (refundId && paymentId) {
         const order = await prisma.order.findUnique({ where: { razorpayPaymentId: paymentId } });
         if (order) {
-          await prisma.$transaction([
-            prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() } }),
-            prisma.paymentAttempt.updateMany({ where: { orderId: order.id, razorpayPaymentId: paymentId }, data: { status: "REFUNDED", lastVerifiedAt: new Date() } }),
-          ]);
+          const attempt = await prisma.paymentAttempt.findFirst({
+            where: { orderId: order.id, razorpayPaymentId: paymentId },
+            select: { id: true },
+          });
+          await prisma.$transaction(async (transaction) => {
+            await transaction.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() } });
+            await transaction.paymentAttempt.updateMany({ where: { orderId: order.id, razorpayPaymentId: paymentId }, data: { status: "REFUNDED", lastVerifiedAt: new Date() } });
+            const refundStatus = String(refund?.status || "").toLowerCase();
+            const amountMinor = Number(refund?.amount);
+            if (attempt && ["processed", "succeeded"].includes(refundStatus) && Number.isSafeInteger(amountMinor)) {
+              await recordPublisherRefundDeduction(transaction, {
+                orderId: order.id,
+                paymentAttemptId: attempt.id,
+                provider: "RAZORPAY",
+                refundId,
+                amountMinor,
+              });
+            }
+          });
         }
       }
       logPaymentEvent("razorpay_webhook_processed", { eventName, refundId });

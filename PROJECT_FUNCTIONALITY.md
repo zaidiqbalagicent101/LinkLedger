@@ -198,6 +198,20 @@ Payment status supports:
 
 The order model also records order source, cancellation history, published date, and completion date. Order snapshots preserve the commercial terms at the time of purchase or deal acceptance.
 
+## Publisher Wallet and Stripe Connect
+
+The publisher wallet is maintained separately for each ISO currency so balances in different currencies are never added together. When a payment is captured, the captured order amount is recorded as a pending publisher earning. It becomes available only after the advertiser approves the submitted publication URL and the order transitions to `COMPLETED`.
+
+The current application has no commission rule, so Phase 1 records the full captured amount as the publisher's gross earning. Successful refunds create idempotent refund-deduction transactions and reduce the corresponding pending, available, or on-hold balance. Historical paid orders are backfilled by the wallet migration using the same currency minor-unit precision as checkout.
+
+The protected `/publisher/wallet` page shows available, total earned, pending, on-hold, and withdrawn balances per currency, plus a paginated transaction ledger. Publishers can connect an Express-dashboard recipient account through Stripe-hosted onboarding. Country, transfer capability, payout capability, and manual payout schedule are verified server-side. The platform country, minimum withdrawal value, and webhook secrets are configured using `STRIPE_CONNECT_PLATFORM_COUNTRY`, `PUBLISHER_MINIMUM_WITHDRAWAL_AMOUNT`, `STRIPE_CONNECT_WEBHOOK_SECRET`, and `STRIPE_CONNECT_ACCOUNT_WEBHOOK_SECRET`.
+
+Withdrawals are authenticated and validated on the server. An atomic conditional wallet update reserves funds in On-Hold and writes a payout request and ledger entry. Stripe transfers funds from the platform to the connected Stripe balance; a separate connected-account payout sends those funds to the publisher's external bank account. Only a verified `payout.paid` webhook marks the withdrawal completed and increments total withdrawn. A definite transfer rejection releases the reservation; an uncertain transfer remains reserved and uses the same Stripe idempotency key on retry. A bank payout failure keeps funds in the connected Stripe balance so the publisher can retry only the bank payout.
+
+Connect is restricted to the configured platform country and currencies Stripe reports as supported for bank payouts there. Cross-border payouts, instant payouts, admin payout management, and dispute-driven wallet actions are not enabled in this phase. Stripe's manual payout holding-period limits vary by country.
+
+Apply database changes with `npx prisma migrate deploy` and regenerate the Prisma client with `npx prisma generate`.
+
 ## Custom Collaboration Requests
 
 Advertisers can send a custom request for a specific publisher service from the marketplace website detail flow or related service flow.
@@ -285,6 +299,7 @@ An administrator cannot deactivate their own admin account.
 ### Publisher
 
 - `/publisher/dashboard` — publisher dashboard
+- `/publisher/wallet` — wallet balances and transaction history
 - `/publisher/onboarding` — publisher profile setup
 - `/publisher/websites` — website management
 - `/publisher/websites/add` — add a website
@@ -333,6 +348,10 @@ LinkLedger uses MySQL/MariaDB through Prisma. The datasource is configured with 
 | `PublisherService` | `publisher_services` | Stores publishing services and pricing offered for a website. |
 | `CollaborationRequest` | `collaboration_requests` | Stores custom requests and negotiated deals between advertisers and publishers. |
 | `Order` | `orders` | Stores direct purchases and accepted custom deals with commercial snapshots. |
+| `PublisherWallet` | `publisher_wallets` | Maintains available, pending, on-hold, earned, and withdrawn balances per publisher and currency. |
+| `WalletTransaction` | `wallet_transactions` | Audits publisher earnings and wallet adjustments with payment-attempt references. |
+| `PayoutRequest` | `payout_requests` | Stores payout request state for the Stripe Connect phase. |
+| `StripeAccount` | `stripe_accounts` | Stores a publisher's connected Stripe account and onboarding capability state. |
 
 ### User and Session
 

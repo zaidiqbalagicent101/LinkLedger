@@ -20,7 +20,19 @@ Choose Razorpay or Stripe in the marketplace checkout. For Razorpay, use Test Mo
 
 Register `https://your-domain/api/webhooks/razorpay` in Razorpay and enable payment authorized, captured, failed, and refund events. Confirmation occurs only after provider payment capture validation. Duplicate and delayed webhooks are protected by provider event IDs.
 
-For Stripe Checkout, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `APP_BASE_URL`. Register `https://your-domain/api/webhooks/stripe` and enable `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`, and `charge.refunded`. Keep all secret keys server-side.
+For Stripe Checkout, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `APP_BASE_URL`. Register `https://your-domain/api/webhooks/stripe` and enable `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `transfer.created`, and `transfer.reversed`. Keep all secret keys server-side.
+
+## Stripe Connect withdrawals
+
+Phase 2 uses Accounts v2 recipient accounts with Stripe-hosted Express onboarding. Before enabling it, activate Connect, enable Accounts v2 access, complete the platform profile in Stripe Workbench, enable Express onboarding for the platform country, and verify that Stripe supports the platform and account country. This implementation deliberately restricts connected publishers to the configured platform country; cross-border transfers require a separately approved Stripe flow and are not enabled here.
+
+Configure `STRIPE_CONNECT_PLATFORM_COUNTRY` as the platform's ISO alpha-2 country code, `PUBLISHER_MINIMUM_WITHDRAWAL_AMOUNT` as a positive amount in major currency units, `STRIPE_CONNECT_WEBHOOK_SECRET` for connected-account snapshot events, and `STRIPE_CONNECT_ACCOUNT_WEBHOOK_SECRET` for v2 thin account notifications. `STRIPE_SECRET_KEY` and `APP_BASE_URL` are also required. Do not expose any secret in browser code.
+
+Register `https://your-domain/api/webhooks/stripe/connect` twice in Stripe Workbench: once for **Connected accounts** snapshot events `account.updated`, `payout.created`, `payout.updated`, `payout.paid`, `payout.failed`, and `payout.canceled`; and once for **Your account** v2 thin events `v2.core.account.updated` and `v2.core.account[configuration.recipient].capability_status_updated`. Put each endpoint's signing secret in its matching environment variable. The existing platform endpoint must also receive `transfer.created` and `transfer.reversed`.
+
+The platform transfer and connected-account bank payout are separate Stripe operations. Wallet funds stay On-Hold until `payout.paid` confirms arrival at the bank. Connected accounts are configured for manual payouts; Stripe imposes country-specific maximum holding periods for manually scheduled funds. The app allows withdrawals only in the connected account's configured currency and only when Stripe lists that currency as a supported bank-payout currency for the account country. The configured minimum is interpreted in major units of the selected currency.
+
+After updating environment variables, run `npx prisma migrate deploy`, `npx prisma generate`, restart the app, and test with Stripe test mode and Workbench. Stripe CLI currently does not forward v2 thin events, so verify account capability webhook handling with Stripe Workbench test events. Local testing also requires publicly reachable HTTPS webhook URLs (for example through a secure tunnel).
 
 ## Checks
 

@@ -6,6 +6,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { getStripeClient } from "@/lib/stripe";
 import { logPaymentEvent } from "@/lib/razorpay";
+import { recordCapturedPublisherEarning } from "@/lib/publisher-wallet";
 
 const orderIdSchema = z.string().cuid();
 
@@ -88,8 +89,8 @@ export async function POST(request: Request) {
       ? session.payment_intent
       : session.payment_intent?.id ?? null;
     const verifiedAt = new Date();
-    await prisma.$transaction([
-      prisma.order.update({
+    await prisma.$transaction(async (transaction) => {
+      await transaction.order.update({
         where: { id: order.id },
         data: {
           paymentStatus: "PAID",
@@ -100,8 +101,8 @@ export async function POST(request: Request) {
           paymentFailureCode: null,
           paymentFailureMessage: null,
         },
-      }),
-      prisma.paymentAttempt.update({
+      });
+      await transaction.paymentAttempt.update({
         where: { id: attempt.id },
         data: {
           stripeCheckoutSessionId: session.id,
@@ -111,8 +112,9 @@ export async function POST(request: Request) {
           failureCode: null,
           failureMessage: null,
         },
-      }),
-    ]);
+      });
+      await recordCapturedPublisherEarning(transaction, order.id, attempt.id);
+    });
 
     return Response.json({ paymentStatus: "PAID" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

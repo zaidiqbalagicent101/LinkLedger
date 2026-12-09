@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,7 +13,6 @@ import {
   CheckCircle2,
   Clock3,
   Layers3,
-  ExternalLink,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
@@ -21,6 +21,7 @@ import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccount
 import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
 import { GoogleSearchConsoleCard } from "@/components/publisher/GoogleSearchConsoleCard";
 import { BingWebmasterCard } from "@/components/publisher/BingWebmasterCard";
+import { PublisherOrdersChart } from "@/components/dashboard/PublisherOrdersChart";
 
 type SearchConsoleDimensionRow = {
   name: string;
@@ -310,11 +311,20 @@ export function DashboardView({
   googleSearchConsole,
   bingWebmaster,
   advertiserWebsites,
+  publisherOrdersReport,
 }: {
   user: AuthenticatedUser;
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   advertiserWebsites?: AdvertiserWebsite[];
+  publisherOrdersReport?: {
+    totalOrders: number;
+    monthlyData: {
+      month: string;
+      orderCount: number;
+      earnings: { currency: string; amountMinor: number }[];
+    }[];
+  };
 }) {
   const roleName = user.role === "ADVERTISER" ? "Advertiser" : "Publisher";
   const firstName = user.fullName.split(" ")[0];
@@ -639,6 +649,12 @@ export function DashboardView({
           </section>
         )}
 
+        {isPublisher && publisherOrdersReport && (
+          <div className="mt-8">
+            <PublisherOrdersChart {...publisherOrdersReport} />
+          </div>
+        )}
+
         {/* Publisher Google Search Console */}
         {isPublisher && googleSearchConsole && (
           <div className="mt-8">
@@ -682,424 +698,293 @@ export function DashboardView({
             </div>
 
             {advertiserWebsites.length ? (
-              <div className="grid gap-5 xl:grid-cols-2">
-                {advertiserWebsites.map((website) => {
-                  const metric = website.searchConsoleMetric;
-                  const bingMetric = website.bingWebmasterMetric;
+              <div className="overflow-hidden rounded-xl border border-[#dfe5e1] bg-white shadow-[0_8px_28px_-24px_rgba(18,33,28,0.35)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7ece9] bg-[#fbfcfb] px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#5f6f69]">
+                    <span className="font-semibold text-[#203d33]">Website performance</span>
+                    <span className="text-[#a0aaa5]">·</span>
+                    <span>One row per website</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6e8] px-2 py-1 font-semibold text-[#94621b]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#d99a35]" /> Publisher-submitted · self-claimed
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf6f0] px-2 py-1 font-semibold text-[#0a6149]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#0e7a5a]" /> Google Search Console
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef1fb] px-2 py-1 font-semibold text-[#4f63a5]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#6579bd]" /> Microsoft Bing Webmaster
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-medium text-[#82918b]">
+                    Scroll horizontally to view all metrics
+                  </span>
+                </div>
 
-                  return (
-                    <article
-                      key={website.id}
-                      className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#e0e7e3] bg-white shadow-[0_10px_30px_-24px_rgba(18,33,28,0.4)] transition-all hover:-translate-y-1 hover:border-[#bfd9cc] hover:shadow-[0_24px_50px_-28px_rgba(14,122,90,0.4)]"
-                    >
-                      <div className="h-1.5 w-full bg-gradient-to-r from-[#0e7a5a] via-[#4fc79a] to-[#8de0b9]" />
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full min-w-[2250px] border-collapse text-left">
+                    <thead>
+                      <tr className="bg-[#f0f4f1] text-[9px] font-extrabold uppercase tracking-[0.06em] text-[#52645d]">
+                        <th rowSpan={2} className="sticky left-0 z-30 w-[250px] border-b border-r border-[#dfe7e2] bg-[#f0f4f1] px-4 py-2.5 text-left align-middle">Website</th>
+                        <th rowSpan={2} className="w-[105px] border-b border-r border-[#dfe7e2] px-3 py-2.5 text-center align-middle">Listing status</th>
+                        <th colSpan={6} className="border-b border-r border-[#eadfc9] bg-[#fff8ed] px-3 py-2.5 text-center text-[#94621b]">Publisher-submitted details · self-claimed</th>
+                        <th colSpan={6} className="border-b border-r border-[#e4eae6] px-3 py-2.5 text-center">External SEO metrics</th>
+                        <th colSpan={4} className="border-b border-r border-[#cfe6d9] bg-[#f0f8f3] px-3 py-2.5 text-center text-[#0a6149]">Google Search Console</th>
+                        <th colSpan={4} className="border-b border-r border-[#dfe3f0] bg-[#f3f5fc] px-3 py-2.5 text-center text-[#4f63a5]">Microsoft Bing Webmaster</th>
+                        <th rowSpan={2} className="w-[150px] border-b border-[#dfe7e2] px-3 py-2.5 text-center align-middle">Reports</th>
+                      </tr>
+                      <tr className="bg-[#f7f9f8] text-[10px] font-bold text-[#52645d]">
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-center">Language</th>
+                        <th className="w-[125px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-center">Target country</th>
+                        <th className="w-[115px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-right">Monthly traffic</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-right">DR</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-right">DA</th>
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#fffaf2] px-3 py-3 text-center">Active services</th>
+                        <th className="w-[125px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">Ahrefs organic traffic</th>
+                        <th className="w-[100px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">AI citations</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">DR v4</th>
+                        <th className="w-[100px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">Authority score</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">Trust Flow</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] px-3 py-3 text-right">Top 10</th>
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#f7fbf8] px-3 py-3 text-right">Clicks</th>
+                        <th className="w-[115px] border-b border-r border-[#e4eae6] bg-[#f7fbf8] px-3 py-3 text-right">Impressions</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] bg-[#f7fbf8] px-3 py-3 text-right">CTR</th>
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#f7fbf8] px-3 py-3 text-right">Avg. position</th>
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#f8f9fd] px-3 py-3 text-right">Clicks</th>
+                        <th className="w-[115px] border-b border-r border-[#e4eae6] bg-[#f8f9fd] px-3 py-3 text-right">Impressions</th>
+                        <th className="w-[85px] border-b border-r border-[#e4eae6] bg-[#f8f9fd] px-3 py-3 text-right">CTR</th>
+                        <th className="w-[105px] border-b border-r border-[#e4eae6] bg-[#f8f9fd] px-3 py-3 text-right">Avg. position</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {advertiserWebsites.map((website) => {
+                        const metric = website.searchConsoleMetric;
+                        const bingMetric = website.bingWebmasterMetric;
+                        const percent = (value: number) =>
+                          new Intl.NumberFormat(undefined, {
+                            style: "percent",
+                            maximumFractionDigits: 1,
+                          }).format(value);
+                        const valueClass = "px-3 py-3 text-right text-[11px] font-semibold tabular-nums text-[#203d33]";
 
-                      <div className="flex flex-1 flex-col p-5 sm:p-6">
-                        {/* Website identity */}
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-3.5">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#dcebe2] bg-[#f0f7f3] text-[14px] font-extrabold text-[#0e7a5a]">
-                              {getInitials(website.websiteName)}
-                            </div>
-
-                            <div className="min-w-0">
-                              <h3 className="truncate text-[16px] font-bold tracking-[-0.3px] text-[#203d33]">
-                                {website.websiteName}
-                              </h3>
-
-                              <a
-                                href={website.websiteUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[12px] text-[#82918b] transition-colors hover:text-[#0e7a5a]"
-                              >
-                                <span className="truncate">
-                                  {website.websiteUrl}
+                        return (
+                          <Fragment key={website.id}>
+                            <tr className="group border-b border-[#edf0ee] text-[11px] transition-colors odd:bg-white even:bg-[#fbfcfb] hover:bg-[#f1f8f4]">
+                              <td className="sticky left-0 z-10 border-r border-[#e7ece9] bg-inherit px-4 py-3">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#dcebe2] bg-[#f0f7f3] text-[11px] font-extrabold text-[#0e7a5a]">
+                                    {getInitials(website.websiteName)}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <a
+                                      href={website.websiteUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="block max-w-[175px] truncate text-[12px] font-bold text-[#203d33] hover:text-[#0e7a5a]"
+                                      title={website.websiteUrl}
+                                    >
+                                      {website.websiteName}
+                                    </a>
+                                    <p className="mt-0.5 max-w-[175px] truncate text-[10px] text-[#82918b]" title={website.websiteDescription}>
+                                      {website.websiteNiche || website.websiteDescription || website.websiteUrl}
+                                    </p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="border-r border-[#edf0ee] px-3 py-3 text-center">
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#eaf6f0] px-2 py-1 text-[9px] font-bold text-[#0a6149]">
+                                  <CheckCircle2 size={11} /> Approved
                                 </span>
-                                <ExternalLink size={11} className="shrink-0" />
-                              </a>
-                            </div>
-                          </div>
+                              </td>
+                              <td className="border-r border-[#edf0ee] bg-[#fffdf8] px-3 py-3 text-center text-[11px] font-medium text-[#52645d]">{website.websiteLanguage || "—"}<span className="mt-1 block text-[8px] font-medium text-[#b18445]">Publisher</span></td>
+                              <td className="border-r border-[#edf0ee] bg-[#fffdf8] px-3 py-3 text-center text-[11px] font-medium text-[#52645d]">{website.targetAudienceCountry || "—"}<span className="mt-1 block text-[8px] font-medium text-[#b18445]">Publisher</span></td>
+                              <td className={`${valueClass} bg-[#fffdf8]`}>{formatNumber(website.monthlyTraffic)}<span className="mt-1 block text-right text-[8px] font-medium text-[#b18445]">Self-claimed</span></td>
+                              <td className={`${valueClass} bg-[#fffdf8]`}>{website.domainRating ?? "—"}<span className="mt-1 block text-right text-[8px] font-medium text-[#b18445]">Self-claimed</span></td>
+                              <td className={`${valueClass} bg-[#fffdf8]`}>{website.domainAuthority ?? "—"}<span className="mt-1 block text-right text-[8px] font-medium text-[#b18445]">Self-claimed</span></td>
+                              <td className="border-r border-[#edf0ee] bg-[#fffdf8] px-3 py-3 text-center"><span className="inline-flex min-w-7 items-center justify-center rounded-md bg-[#f0f7f3] px-2 py-1 text-[10px] font-bold text-[#0e7a5a]">{website.services.length}</span><span className="mt-1 block text-[8px] font-medium text-[#82918b]">On LinkLedger</span></td>
+                              <td className={valueClass}>—</td>
+                              <td className={valueClass}>—</td>
+                              <td className={valueClass}>—</td>
+                              <td className={valueClass}>—</td>
+                              <td className={valueClass}>—</td>
+                              <td className={valueClass}>—</td>
+                              <td className={`${valueClass} bg-[#fbfdfb]`}>{metric ? formatNumber(metric.clicks) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fbfdfb]`}>{metric ? formatNumber(metric.impressions) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fbfdfb]`}>{metric ? percent(metric.clickThroughRate) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fbfdfb]`}>{metric ? metric.averagePosition.toFixed(1) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fafbff]`}>{bingMetric ? formatNumber(bingMetric.clicks) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fafbff]`}>{bingMetric ? formatNumber(bingMetric.impressions) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fafbff]`}>{bingMetric ? percent(bingMetric.clickThroughRate) : "—"}</td>
+                              <td className={`${valueClass} bg-[#fafbff]`}>{bingMetric ? bingMetric.averagePosition.toFixed(1) : "—"}</td>
+                              <td className="px-3 py-3 text-center">
+                                <a
+                                  href="/advertiser/marketplace"
+                                  className="inline-flex items-center gap-1 rounded-md bg-[#f09a19] px-3 py-2 text-[10px] font-bold text-white transition-colors hover:bg-[#dc8610]"
+                                >
+                                  See offers <ArrowUpRight size={12} />
+                                </a>
+                              </td>
+                            </tr>
 
-                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#cce9dc] bg-[#eaf6f0] px-2.5 py-1.5 text-[10px] font-bold text-[#0a6149]">
-                            <CheckCircle2 size={12} />
-                            Approved
-                          </span>
-                        </div>
+                            <tr className="border-b border-[#e7ece9] bg-[#fcfdfc]">
+                              <td colSpan={23} className="px-4 py-2.5">
+                                <details className="group/details">
+                                  <summary className="flex cursor-pointer list-none items-center gap-2 text-[10px] font-semibold text-[#0e7a5a] marker:hidden">
+                                    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-[#dcebe2] bg-white transition-transform group-open/details:rotate-90">
+                                      <ArrowRight size={11} />
+                                    </span>
+                                    View Google & Bing detailed reports
+                                    <span className="font-normal text-[#9aa59f]">
+                                      · Google {metric ? "connected" : "not connected"} · Bing {bingMetric ? "connected" : "not connected"}
+                                    </span>
+                                  </summary>
 
-                        {/* Niche and description */}
-                        <div className="mt-4">
-                          <span className="inline-flex rounded-full bg-[#f3f6f4] px-2.5 py-1 text-[11px] font-semibold text-[#5f6f69]">
-                            {website.websiteNiche}
-                          </span>
-
-                          <p className="mt-3 text-[13px] leading-6 text-[#718078]">
-                            {website.websiteDescription}
-                          </p>
-                        </div>
-
-                        {/* Website metrics */}
-                        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                          {[
-                            {
-                              label: "Monthly traffic",
-                              value: formatNumber(website.monthlyTraffic),
-                              hint: "Publisher-claimed",
-                            },
-                            {
-                              label: "Domain Rating",
-                              value: website.domainRating ?? "N/A",
-                              hint: "Publisher-claimed",
-                            },
-                            {
-                              label: "Domain Authority",
-                              value: website.domainAuthority ?? "N/A",
-                              hint: "Publisher-claimed",
-                            },
-                            {
-                              label: "Language",
-                              value: website.websiteLanguage,
-                            },
-                            {
-                              label: "Target audience",
-                              value: website.targetAudienceCountry,
-                            },
-                            {
-                              label: "Active services",
-                              value: String(website.services.length),
-                            },
-                          ].map((item) => (
-                            <div
-                              key={item.label}
-                              className="min-w-0 rounded-xl bg-[#f6f9f7] p-3"
-                            >
-                              <p className="text-[10px] font-semibold text-[#82918b]">
-                                {item.label}
-                              </p>
-                              <p className="mt-1 truncate text-[15px] font-bold text-[#203d33]">
-                                {item.value}
-                              </p>
-                              {item.hint && (
-                                <p className="mt-0.5 text-[10px] text-[#9aa59f]">
-                                  {item.hint}
-                                </p>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Search Console */}
-                        <div className="mt-5 flex-1 rounded-2xl border border-[#e0e7e3] bg-white p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]">
-                                <Clock3 size={16} />
-                              </span>
-
-                              <h4 className="text-[12px] font-bold text-[#203d33]">
-                                Google Search Console
-                              </h4>
-                            </div>
-
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[10px] font-bold ${
-                                metric
-                                  ? "text-[#0e7a5a]"
-                                  : "text-[#82918b]"
-                              }`}
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  metric ? "bg-[#0e7a5a]" : "bg-[#b6c0bb]"
-                                }`}
-                              />
-                              {metric ? "Connected data" : "Not connected"}
-                            </span>
-                          </div>
-
-                          {metric ? (
-                            <>
-                              <p className="mt-3 text-[10px] text-[#82918b]">
-                                Last 28 complete days · Synced{" "}
-                                {metric.lastSyncedAt.toLocaleDateString()}
-                              </p>
-
-                              <div className="mt-4 grid grid-cols-2 gap-3">
-                                {[
-                                  {
-                                    label: "Clicks",
-                                    value: formatNumber(metric.clicks),
-                                  },
-                                  {
-                                    label: "Impressions",
-                                    value: formatNumber(metric.impressions),
-                                  },
-                                  {
-                                    label: "Click-through rate",
-                                    value: new Intl.NumberFormat(undefined, {
-                                      style: "percent",
-                                      maximumFractionDigits: 1,
-                                    }).format(metric.clickThroughRate),
-                                  },
-                                  {
-                                    label: "Average position",
-                                    value: metric.averagePosition.toFixed(1),
-                                  },
-                                ].map((item) => (
-                                  <div
-                                    key={item.label}
-                                    className="border-t border-[#edf0ee] pt-3"
-                                  >
-                                    <p className="text-[10px] font-medium text-[#82918b]">
-                                      {item.label}
-                                    </p>
-                                    <p className="mt-1 text-[20px] font-bold tracking-tight text-[#203d33] tabular-nums">
-                                      {item.value}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#edf0ee] pt-3 sm:grid-cols-3">
-                                {[
-                                  ["Daily trend", metric.dailyTrend.length],
-                                  ["Search queries", metric.topQueries.length],
-                                  ["Top pages", metric.topPages.length],
-                                  ["Countries", metric.countries.length],
-                                  ["Devices", metric.devices.length],
-                                  ["Search appearances", metric.searchAppearances.length],
-                                ].map(([label, count]) => (
-                                  <div key={String(label)} className="rounded-lg bg-[#f8faf9] px-2.5 py-2">
-                                    <p className="text-[8px] font-semibold text-[#82918b]">{String(label)}</p>
-                                    <p className={`mt-1 text-[11px] font-bold ${Number(count) > 0 ? "text-[#0e7a5a]" : "text-[#9a6a32]"}`}>
-                                      {Number(count) > 0 ? `${count} available` : "No data returned"}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              {metric.clicks === 0 && metric.impressions === 0 ? (
-                                <div className="mt-5 border-t border-[#edf0ee] pt-4">
-                                  <p className="text-[11px] font-bold text-[#203d33]">No search traffic in this period</p>
-                                  <p className="mt-1.5 text-[10px] leading-5 text-[#82918b]">
-                                    Google returned no clicks or impressions. Confirm that this property is verified, indexed, and has received Google Search traffic in the last 28 complete days.
-                                  </p>
-                                </div>
-                              ) : metric.dailyTrend.length > 0 && (
-                                <div className="mt-5 border-t border-[#edf0ee] pt-4">
-                                  <div className="flex items-center justify-between">
-                                    <p className="text-[11px] font-bold text-[#203d33]">Daily performance</p>
-                                    <p className="text-[10px] text-[#82918b]">Last 28 days</p>
-                                  </div>
-                                  <svg
-                                    viewBox="0 0 240 72"
-                                    role="img"
-                                    aria-label="Daily clicks and impressions trend"
-                                    className="mt-3 h-20 w-full overflow-visible"
-                                  >
-                                    <polyline
-                                      fill="none"
-                                      stroke="#a8d9c3"
-                                      strokeWidth="2"
-                                      points={getSparklinePoints(metric.dailyTrend.map((point) => point.impressions))}
-                                    />
-                                    <polyline
-                                      fill="none"
-                                      stroke="#0e7a5a"
-                                      strokeWidth="2.5"
-                                      points={getSparklinePoints(metric.dailyTrend.map((point) => point.clicks))}
-                                    />
-                                  </svg>
-                                  <div className="mt-1 flex gap-4 text-[10px] text-[#82918b]">
-                                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#0e7a5a]" />Clicks</span>
-                                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#a8d9c3]" />Impressions</span>
-                                  </div>
-                                </div>
-                              )}
-
-                              {metric.topQueries.length > 0 && (
-                                <div className="mt-5 border-t border-[#edf0ee] pt-4">
-                                  <p className="text-[11px] font-bold text-[#203d33]">Top search queries</p>
-                                  <div className="mt-2 space-y-2">
-                                    {metric.topQueries.slice(0, 8).map((row) => (
-                                      <div key={row.name} className="rounded-lg bg-[#f8faf9] px-3 py-2">
-                                        <div className="flex items-center justify-between gap-3 text-[10px]"><span className="truncate font-semibold text-[#52645d]" title={row.name}>{row.name}</span><span className="font-bold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span></div>
-                                        <div className="mt-1.5 grid grid-cols-3 gap-2 text-[9px] text-[#82918b]"><span>{formatNumber(row.impressions)} impr.</span><span>{new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(row.clickThroughRate)} CTR</span><span>Pos {row.position.toFixed(1)}</span></div>
+                                  <div className="mt-3 grid gap-3 xl:grid-cols-2">
+                                    <div className="rounded-lg border border-[#dcebe2] bg-white p-3">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h4 className="text-[11px] font-bold text-[#203d33]">Google Search Console</h4>
+                                        <span className={`text-[9px] font-semibold ${metric ? "text-[#0e7a5a]" : "text-[#82918b]"}`}>
+                                          {metric ? `Synced ${metric.lastSyncedAt.toLocaleDateString()}` : "Not connected"}
+                                        </span>
                                       </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {metric.topPages.length > 0 && (
-                                <div className="mt-5 border-t border-[#edf0ee] pt-4">
-                                  <p className="text-[11px] font-bold text-[#203d33]">Top pages</p>
-                                  <div className="mt-2 space-y-2">
-                                    {metric.topPages.slice(0, 8).map((row) => (
-                                      <div key={row.name} className="rounded-lg bg-[#f8faf9] px-3 py-2">
-                                        <div className="flex items-center justify-between gap-3 text-[10px]"><a href={row.name} target="_blank" rel="noreferrer" className="truncate font-semibold text-[#52645d] hover:text-[#0e7a5a]" title={row.name}>{row.name}</a><span className="shrink-0 font-bold text-[#203d33]">{formatNumber(row.clicks)}</span></div>
-                                        <div className="mt-1.5 grid grid-cols-3 gap-2 text-[9px] text-[#82918b]"><span>{formatNumber(row.impressions)} impr.</span><span>{new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(row.clickThroughRate)} CTR</span><span>Pos {row.position.toFixed(1)}</span></div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {(metric.countries.length > 0 || metric.devices.length > 0) && (
-                                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#edf0ee] pt-4">
-                                  {metric.countries.length > 0 && (
-                                    <div>
-                                      <p className="text-[11px] font-bold text-[#203d33]">Countries</p>
-                                      <div className="mt-2 space-y-1.5">
-                                        {metric.countries.slice(0, 5).map((row) => (
-                                          <div key={row.name} className="flex items-center justify-between gap-2 text-[10px]">
-                                            <span className="uppercase text-[#52645d]">{row.name}</span>
-                                            <span className="font-bold text-[#203d33]">{formatNumber(row.clicks)}</span>
+                                      {metric ? (
+                                        <div className="mt-3 grid gap-3 md:grid-cols-2">
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Daily trend · last 28 days</p>
+                                            {metric.dailyTrend.length ? (
+                                              <>
+                                                <svg viewBox="0 0 240 64" role="img" aria-label="Google clicks and impressions daily trend" className="mt-2 h-16 w-full">
+                                                  <polyline fill="none" stroke="#a8d9c3" strokeWidth="2" points={getSparklinePoints(metric.dailyTrend.map((point) => point.impressions), 240, 64)} />
+                                                  <polyline fill="none" stroke="#0e7a5a" strokeWidth="2.5" points={getSparklinePoints(metric.dailyTrend.map((point) => point.clicks), 240, 64)} />
+                                                </svg>
+                                                <p className="mt-1 text-[9px] text-[#82918b]">Clicks and impressions trend</p>
+                                              </>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No daily trend data returned.</p>}
                                           </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
-                                  {metric.devices.length > 0 && (
-                                    <div>
-                                      <p className="text-[11px] font-bold text-[#203d33]">Devices</p>
-                                      <div className="mt-2 space-y-1.5">
-                                        {metric.devices.slice(0, 5).map((row) => (
-                                          <div key={row.name} className="flex items-center justify-between gap-2 text-[10px]">
-                                            <span className="capitalize text-[#52645d]">{row.name}</span>
-                                            <span className="font-bold text-[#203d33]">{formatNumber(row.clicks)}</span>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Top search queries</p>
+                                            {metric.topQueries.length ? (
+                                              <div className="mt-2 space-y-1.5">
+                                                {metric.topQueries.slice(0, 5).map((row) => (
+                                                  <div key={row.name} className="flex items-center justify-between gap-3 text-[9px]">
+                                                    <span className="truncate text-[#52645d]" title={row.name}>{row.name}</span>
+                                                    <span className="shrink-0 font-semibold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No query data returned.</p>}
                                           </div>
-                                        ))}
-                                      </div>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Top pages</p>
+                                            {metric.topPages.length ? (
+                                              <div className="mt-2 space-y-1.5">
+                                                {metric.topPages.slice(0, 5).map((row) => (
+                                                  <a key={row.name} href={row.name} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 text-[9px] hover:text-[#0e7a5a]">
+                                                    <span className="truncate text-[#52645d]" title={row.name}>{row.name}</span>
+                                                    <span className="shrink-0 font-semibold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span>
+                                                  </a>
+                                                ))}
+                                              </div>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No page data returned.</p>}
+                                          </div>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Countries</p>
+                                            {metric.countries.length ? (
+                                              <div className="mt-2 space-y-1.5">
+                                                {metric.countries.slice(0, 5).map((row) => (
+                                                  <div key={row.name} className="flex items-center justify-between gap-3 text-[9px]">
+                                                    <span className="uppercase text-[#52645d]">{row.name}</span>
+                                                    <span className="font-semibold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No country data returned.</p>}
+                                          </div>
+                                        </div>
+                                      ) : <p className="mt-2 text-[10px] text-[#82918b]">This publisher has not shared Google Search Console data.</p>}
                                     </div>
-                                  )}
-                                </div>
-                              )}
 
-                              {metric.searchAppearances.length > 0 && (
-                                <div className="mt-5 border-t border-[#edf0ee] pt-4">
-                                  <p className="text-[11px] font-bold text-[#203d33]">Search appearances</p>
-                                  <div className="mt-2 flex flex-wrap gap-2">
-                                    {metric.searchAppearances.slice(0, 8).map((row) => (
-                                      <span key={row.name} className="rounded-full bg-[#f3f6f4] px-2.5 py-1 text-[10px] font-semibold text-[#52645d]">
-                                        {row.name} · {formatNumber(row.clicks)}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <p className="mt-3 text-[12px] leading-6 text-[#82918b]">
-                              This publisher has not shared Search Console
-                              metrics for this website.
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Microsoft Bing Webmaster */}
-                        <div className="mt-4 rounded-2xl border border-[#e0e7e3] bg-white p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eef1fb] text-[#4f63a5]">B</span>
-                              <h4 className="text-[12px] font-bold text-[#203d33]">Microsoft Bing Webmaster</h4>
-                            </div>
-                            <span className={`text-[10px] font-bold ${bingMetric ? "text-[#4f63a5]" : "text-[#82918b]"}`}>
-                              {bingMetric ? "Connected data" : "Not connected"}
-                            </span>
-                          </div>
-                          {bingMetric ? (
-                            <>
-                              <p className="mt-3 text-[10px] text-[#82918b]">Synced {bingMetric.lastSyncedAt.toLocaleDateString()}</p>
-                              <div className="mt-4 grid grid-cols-2 gap-3">
-                                {[
-                                  ["Clicks", formatNumber(bingMetric.clicks)],
-                                  ["Impressions", formatNumber(bingMetric.impressions)],
-                                  ["Click-through rate", new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(bingMetric.clickThroughRate)],
-                                  ["Average position", bingMetric.averagePosition.toFixed(1)],
-                                ].map(([label, value]) => (
-                                  <div key={label} className="border-t border-[#edf0ee] pt-3">
-                                    <p className="text-[10px] font-medium text-[#82918b]">{label}</p>
-                                    <p className="mt-1 text-[18px] font-bold tracking-tight text-[#203d33] tabular-nums">{value}</p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#edf0ee] pt-3 sm:grid-cols-3">
-                                {[
-                                  ["Daily trend", bingMetric.dailyTrend.length],
-                                  ["Top queries", bingMetric.topQueries.length],
-                                  ["Top pages", bingMetric.topPages.length],
-                                  ["Crawl stats", bingMetric.crawlStats.length],
-                                  ["Crawl issues", bingMetric.crawlIssues.length],
-                                  ["Inbound links", bingMetric.inboundLinks.length],
-                                ].map(([label, count]) => (
-                                  <div key={String(label)} className="rounded-lg bg-[#f8f9fd] px-2.5 py-2">
-                                    <p className="text-[8px] font-semibold text-[#82918b]">{String(label)}</p>
-                                    <p className={`mt-1 text-[11px] font-bold ${Number(count) > 0 ? "text-[#4f63a5]" : "text-[#9a6a32]"}`}>
-                                      {Number(count) > 0 ? `${count} available` : "No data returned"}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              {bingMetric.topQueries.length > 0 && (
-                                <div className="mt-4 border-t border-[#edf0ee] pt-3">
-                                  <p className="text-[10px] font-bold text-[#203d33]">Top Bing queries</p>
-                                  <div className="mt-2 space-y-1.5">
-                                    {bingMetric.topQueries.slice(0, 8).map((row) => (
-                                      <div key={row.name} className="rounded-md bg-[#f8f9fd] px-2.5 py-2">
-                                        <div className="flex items-center justify-between gap-3 text-[10px]"><span className="truncate font-semibold text-[#52645d]">{row.name}</span><span className="font-bold text-[#203d33]">{formatNumber(row.clicks)} clicks</span></div>
-                                        <div className="mt-1 grid grid-cols-3 gap-1 text-[8px] text-[#82918b]"><span>{formatNumber(row.impressions)} impr.</span><span>{new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(row.clickThroughRate)} CTR</span><span>Pos {row.position.toFixed(1)}</span></div>
+                                    <div className="rounded-lg border border-[#dfe3f0] bg-white p-3">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h4 className="text-[11px] font-bold text-[#203d33]">Microsoft Bing Webmaster</h4>
+                                        <span className={`text-[9px] font-semibold ${bingMetric ? "text-[#4f63a5]" : "text-[#82918b]"}`}>
+                                          {bingMetric ? `Synced ${bingMetric.lastSyncedAt.toLocaleDateString()}` : "Not connected"}
+                                        </span>
                                       </div>
-                                    ))}
+                                      {bingMetric ? (
+                                        <div className="mt-3 grid gap-3 md:grid-cols-2">
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Daily trend · last 28 days</p>
+                                            {bingMetric.dailyTrend.length ? (
+                                              <svg viewBox="0 0 240 64" role="img" aria-label="Bing clicks and impressions daily trend" className="mt-2 h-16 w-full">
+                                                <polyline fill="none" stroke="#aab6e3" strokeWidth="2" points={getSparklinePoints(bingMetric.dailyTrend.map((point) => point.impressions), 240, 64)} />
+                                                <polyline fill="none" stroke="#4f63a5" strokeWidth="2.5" points={getSparklinePoints(bingMetric.dailyTrend.map((point) => point.clicks), 240, 64)} />
+                                              </svg>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No daily trend data returned.</p>}
+                                          </div>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Top Bing queries</p>
+                                            {bingMetric.topQueries.length ? (
+                                              <div className="mt-2 space-y-1.5">
+                                                {bingMetric.topQueries.slice(0, 5).map((row) => (
+                                                  <div key={row.name} className="flex items-center justify-between gap-3 text-[9px]">
+                                                    <span className="truncate text-[#52645d]" title={row.name}>{row.name}</span>
+                                                    <span className="shrink-0 font-semibold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No query data returned.</p>}
+                                          </div>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Top Bing pages</p>
+                                            {bingMetric.topPages.length ? (
+                                              <div className="mt-2 space-y-1.5">
+                                                {bingMetric.topPages.slice(0, 5).map((row) => (
+                                                  <div key={row.name} className="flex items-center justify-between gap-3 text-[9px]">
+                                                    <span className="truncate text-[#52645d]" title={row.name}>{row.name}</span>
+                                                    <span className="shrink-0 font-semibold tabular-nums text-[#203d33]">{formatNumber(row.clicks)} clicks</span>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            ) : <p className="mt-2 text-[10px] text-[#9aa59f]">No page data returned.</p>}
+                                          </div>
+                                          <div>
+                                            <p className="text-[10px] font-bold text-[#52645d]">Crawl & link reports</p>
+                                            <div className="mt-2 flex flex-wrap gap-2 text-[9px]">
+                                              <span className="rounded bg-[#f5f6fb] px-2 py-1 text-[#4f63a5]">Crawl stats: {bingMetric.crawlStats.length}</span>
+                                              <span className="rounded bg-[#f5f6fb] px-2 py-1 text-[#4f63a5]">Crawl issues: {bingMetric.crawlIssues.length}</span>
+                                              <span className="rounded bg-[#f5f6fb] px-2 py-1 text-[#4f63a5]">Inbound links: {bingMetric.inboundLinks.length}</span>
+                                            </div>
+                                            {[
+                                              { label: "Crawl stats", rows: bingMetric.crawlStats },
+                                              { label: "Crawl issues", rows: bingMetric.crawlIssues },
+                                              { label: "Inbound links", rows: bingMetric.inboundLinks },
+                                            ].map(({ label, rows }) => (
+                                              <div key={label} className="mt-2">
+                                                <p className="text-[9px] font-semibold text-[#82918b]">{label}</p>
+                                                {rows.slice(0, 2).map((row, index) => (
+                                                  <p key={index} className="mt-1 break-words text-[9px] text-[#52645d]">
+                                                    {reportRecordEntries(row).map(([key, value]) => `${key}: ${value}`).join(" · ")}
+                                                  </p>
+                                                ))}
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      ) : <p className="mt-2 text-[10px] text-[#82918b]">This publisher has not shared Bing Webmaster data.</p>}
+                                    </div>
                                   </div>
-                                </div>
-                              )}
-                              {bingMetric.topPages.length > 0 && (
-                                <div className="mt-4 border-t border-[#edf0ee] pt-3">
-                                  <p className="text-[10px] font-bold text-[#203d33]">Top Bing pages</p>
-                                  <div className="mt-2 space-y-1.5">
-                                    {bingMetric.topPages.slice(0, 8).map((row) => (
-                                      <div key={row.name} className="rounded-md bg-[#f8f9fd] px-2.5 py-2">
-                                        <div className="flex items-center justify-between gap-3 text-[10px]"><span className="truncate font-semibold text-[#52645d]">{row.name}</span><span className="shrink-0 font-bold text-[#203d33]">{formatNumber(row.clicks)}</span></div>
-                                        <div className="mt-1.5 grid grid-cols-3 gap-1 text-[8px] text-[#82918b]"><span>{formatNumber(row.impressions)} impr.</span><span>{new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 }).format(row.clickThroughRate)} CTR</span><span>Pos {row.position.toFixed(1)}</span></div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                              {(bingMetric.crawlStats.length > 0 || bingMetric.crawlIssues.length > 0 || bingMetric.inboundLinks.length > 0) && (
-                                <div className="mt-4 border-t border-[#edf0ee] pt-3">
-                                  <p className="text-[10px] font-bold text-[#203d33]">Crawl & link health</p>
-                                  {bingMetric.crawlStats.length > 0 && <div className="mt-2"><p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[#82918b]">Crawl stats</p>{bingMetric.crawlStats.slice(0, 3).map((row, index) => <div key={index} className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-[#52645d]">{reportRecordEntries(row).map(([key, value]) => <span key={key}><b>{key}:</b> {value}</span>)}</div>)}</div>}
-                                  {bingMetric.crawlIssues.length > 0 && <div className="mt-2"><p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[#82918b]">Crawl issues</p>{bingMetric.crawlIssues.slice(0, 5).map((row, index) => <div key={index} className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-[#52645d]">{reportRecordEntries(row).map(([key, value]) => <span key={key}><b>{key}:</b> {value}</span>)}</div>)}</div>}
-                                  {bingMetric.inboundLinks.length > 0 && <div className="mt-2"><p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[#82918b]">Inbound links</p>{bingMetric.inboundLinks.slice(0, 5).map((row, index) => <div key={index} className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-[#52645d]">{reportRecordEntries(row).map(([key, value]) => <span key={key}><b>{key}:</b> {value}</span>)}</div>)}</div>}
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <p className="mt-3 text-[12px] leading-6 text-[#82918b]">
-                              This publisher has not shared Bing Webmaster metrics for this website.
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Card footer */}
-                        <div className="mt-5 flex items-center justify-between border-t border-[#edf0ee] pt-4">
-                          <span className="text-[11px] text-[#9aa59f]">
-                            Publisher listing
-                          </span>
-
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0e7a5a]">
-                            <ShieldCheck size={13} />
-                            Verified listing status
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                                </details>
+                              </td>
+                            </tr>
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e7ece9] bg-[#fbfcfb] px-4 py-2.5 text-[10px] text-[#82918b]">
+                  <span>Publisher-submitted fields (language, target audience, monthly traffic, DR and DA) are self-claimed. Google and Bing figures come from their respective connected webmaster integrations.</span>
+                  <span>— means data is not available in the current integration.</span>
+                </div>
               </div>
             ) : (
               <div className="rounded-3xl border border-dashed border-[#c5d9ce] bg-white px-6 py-14 text-center">

@@ -94,6 +94,32 @@ enum PaymentProvider {
   STRIPE
 }
 
+enum WalletTransactionType {
+  ORDER_EARNING
+  PAYOUT_REQUEST
+  PAYOUT_COMPLETED
+  PAYOUT_FAILED
+  REFUND_DEDUCTION
+  ADMIN_ADJUSTMENT
+}
+
+enum WalletTransactionStatus {
+  COMPLETED
+  PENDING
+  PROCESSING
+  FAILED
+  ON_HOLD
+}
+
+enum PayoutRequestStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  ON_HOLD
+  REJECTED
+}
+
 model User {
   id                    String                  @id @default(cuid()) @db.VarChar(191)
   fullName              String                  @db.VarChar(191)
@@ -113,6 +139,10 @@ model User {
   orders                Order[]
   cartItems             AdvertiserCartItem[]
   fulfillmentEvents     OrderFulfillmentEvent[] @relation("FulfillmentEventActor")
+  publisherWallets      PublisherWallet[]
+  walletTransactions    WalletTransaction[]     @relation("WalletTransactionPublisher")
+  payoutRequests        PayoutRequest[]
+  stripeAccount         StripeAccount?
 
   @@map("users")
 }
@@ -342,6 +372,7 @@ model Order {
   customRequest                  CollaborationRequest?   @relation(fields: [customRequestId], references: [id], onDelete: SetNull)
   paymentAttempts                PaymentAttempt[]
   fulfillmentEvents              OrderFulfillmentEvent[]
+  walletTransactions             WalletTransaction[]
 
   @@index([advertiserId, createdAt])
   @@index([publisherWebsiteId, status, createdAt])
@@ -350,6 +381,100 @@ model Order {
   @@index([paymentStatus, createdAt])
   @@index([razorpayPaymentId])
   @@map("orders")
+}
+
+model PublisherWallet {
+  id               String             @id @default(cuid()) @db.VarChar(191)
+  publisherId      String             @db.VarChar(191)
+  currency         String             @db.Char(3)
+  availableBalance Decimal            @default(0) @db.Decimal(18, 3)
+  pendingBalance   Decimal            @default(0) @db.Decimal(18, 3)
+  onHoldBalance    Decimal            @default(0) @db.Decimal(18, 3)
+  totalEarned      Decimal            @default(0) @db.Decimal(18, 3)
+  totalWithdrawn   Decimal            @default(0) @db.Decimal(18, 3)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  publisher        User               @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  transactions     WalletTransaction[]
+  payoutRequests   PayoutRequest[]
+
+  @@unique([publisherId, currency])
+  @@index([publisherId, updatedAt])
+  @@map("publisher_wallets")
+}
+
+model WalletTransaction {
+  id              String                  @id @default(cuid()) @db.VarChar(191)
+  walletId        String                  @db.VarChar(191)
+  publisherId     String                  @db.VarChar(191)
+  orderId         String?                 @db.VarChar(191)
+  paymentAttemptId String?                @db.VarChar(191)
+  payoutRequestId String?                 @db.VarChar(191)
+  type            WalletTransactionType
+  status          WalletTransactionStatus @default(PENDING)
+  amount          Decimal                 @db.Decimal(18, 3)
+  currency        String                  @db.Char(3)
+  description     String                  @db.VarChar(512)
+  referenceId     String?                 @unique @db.VarChar(191)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  wallet          PublisherWallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  publisher       User                    @relation("WalletTransactionPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  order           Order?                  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  paymentAttempt  PaymentAttempt?         @relation(fields: [paymentAttemptId], references: [id], onDelete: SetNull)
+  payoutRequest   PayoutRequest?          @relation(fields: [payoutRequestId], references: [id], onDelete: SetNull)
+
+  @@index([publisherId, createdAt])
+  @@index([walletId, createdAt])
+  @@index([orderId, type, status])
+  @@index([paymentAttemptId, type])
+  @@index([payoutRequestId, type])
+  @@map("wallet_transactions")
+}
+
+model PayoutRequest {
+  id               String              @id @default(cuid()) @db.VarChar(191)
+  publisherId      String              @db.VarChar(191)
+  walletId         String              @db.VarChar(191)
+  idempotencyKey   String              @unique @db.VarChar(191)
+  amount           Decimal             @db.Decimal(18, 3)
+  currency         String              @db.Char(3)
+  status           PayoutRequestStatus @default(PENDING)
+  payoutAttemptCount Int                @default(0)
+  stripeTransferId String?             @unique @db.VarChar(191)
+  stripePayoutId   String?             @unique @db.VarChar(191)
+  failureReason    String?             @db.Text
+  requestedAt      DateTime            @default(now())
+  processedAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  publisher        User                @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  wallet           PublisherWallet     @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  transactions     WalletTransaction[]
+
+  @@index([publisherId, createdAt])
+  @@index([walletId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("payout_requests")
+}
+
+model StripeAccount {
+  id                  String   @id @default(cuid()) @db.VarChar(191)
+  publisherId         String   @unique @db.VarChar(191)
+  stripeAccountId     String   @unique @db.VarChar(191)
+  country             String?  @db.Char(2)
+  defaultCurrency     String?  @db.Char(3)
+  onboardingCompleted Boolean  @default(false)
+  chargesEnabled      Boolean  @default(false)
+  stripeTransfersEnabled Boolean @default(false)
+  payoutsEnabled      Boolean  @default(false)
+  manualPayoutsEnabled Boolean  @default(false)
+  detailsSubmitted    Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  publisher           User     @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+
+  @@map("stripe_accounts")
 }
 
 model OrderFulfillmentEvent {
@@ -387,6 +512,7 @@ model PaymentAttempt {
   createdAt               DateTime             @default(now())
   updatedAt               DateTime             @updatedAt
   order                   Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  walletTransactions      WalletTransaction[]
 
   @@index([orderId, createdAt])
   @@index([status, createdAt])

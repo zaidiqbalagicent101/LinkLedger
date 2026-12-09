@@ -18,6 +18,7 @@
     "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",
     "dotenv": "18.0.10",
+    "i18n-iso-countries": "^7.14.0",
     "iron-session": "9.1.0",
     "lucide-react": "1.76.0",
     "mariadb": "3.5.5",

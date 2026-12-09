@@ -8,6 +8,7 @@ import type { OrderFulfillmentEventType, OrderStatus } from "@/generated/prisma/
 import { requirePublisherProfile, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildFulfillmentActionFilter } from "@/lib/order-fulfillment-policy";
+import { releaseCompletedPublisherEarnings } from "@/lib/publisher-wallet";
 
 export type FulfillmentActionState = {
   message?: string;
@@ -100,11 +101,15 @@ async function transitionOrder({
         select: { id: true },
       });
     }
+    if (nextStatus === "COMPLETED") {
+      await releaseCompletedPublisherEarnings(transaction, orderId);
+    }
     return true;
   });
 
   if (changed) {
     revalidatePath("/publisher/orders");
+    revalidatePath("/publisher/wallet");
     revalidatePath("/advertiser/orders");
     revalidatePath(`/publisher/orders/${orderId}`);
     revalidatePath(`/advertiser/orders/${orderId}`);

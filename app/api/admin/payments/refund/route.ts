@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getRazorpayClient, logPaymentEvent } from "@/lib/razorpay";
 import { getStripeClient } from "@/lib/stripe";
+import { recordPublisherRefundDeduction } from "@/lib/publisher-wallet";
 
 const schema = z.object({
   orderId: z.string().cuid(),
@@ -52,16 +53,25 @@ export async function POST(request: Request) {
         payment_intent: attempt.stripePaymentIntentId,
         ...(amount ? { amount } : {}),
       });
-      await prisma.$transaction([
-        prisma.order.update({
+      await prisma.$transaction(async (transaction) => {
+        await transaction.order.update({
           where: { id: order.id },
           data: { paymentStatus: "REFUNDED", stripeRefundId: refund.id, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() },
-        }),
-        prisma.paymentAttempt.update({
+        });
+        await transaction.paymentAttempt.update({
           where: { id: attempt.id },
           data: { status: "REFUNDED", lastVerifiedAt: new Date() },
-        }),
-      ]);
+        });
+        if (refund.status === "succeeded") {
+          await recordPublisherRefundDeduction(transaction, {
+            orderId: order.id,
+            paymentAttemptId: attempt.id,
+            provider: "STRIPE",
+            refundId: refund.id,
+            amountMinor: refund.amount,
+          });
+        }
+      });
       logPaymentEvent("stripe_refund_created", { orderId: order.id, paymentIntentId: attempt.stripePaymentIntentId, refundId: refund.id });
       return Response.json({ success: true, refundId: refund.id });
     } catch (error) {
@@ -80,10 +90,21 @@ export async function POST(request: Request) {
   try {
     const refund = await getRazorpayClient().payments.refund(order.razorpayPaymentId, amount ? { amount } : {});
     const refundId = String(refund.id);
-    await prisma.$transaction([
-      prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() } }),
-      prisma.paymentAttempt.updateMany({ where: { orderId: order.id, razorpayPaymentId: order.razorpayPaymentId }, data: { status: "REFUNDED", lastVerifiedAt: new Date() } }),
-    ]);
+    await prisma.$transaction(async (transaction) => {
+      await transaction.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() } });
+      await transaction.paymentAttempt.updateMany({ where: { orderId: order.id, razorpayPaymentId: order.razorpayPaymentId }, data: { status: "REFUNDED", lastVerifiedAt: new Date() } });
+      const refundStatus = String(refund.status || "").toLowerCase();
+      const refundAmount = Number(refund.amount);
+      if (["processed", "succeeded"].includes(refundStatus) && Number.isSafeInteger(refundAmount)) {
+        await recordPublisherRefundDeduction(transaction, {
+          orderId: order.id,
+          paymentAttemptId: attempt.id,
+          provider: "RAZORPAY",
+          refundId,
+          amountMinor: refundAmount,
+        });
+      }
+    });
     logPaymentEvent("razorpay_refund_created", { orderId: order.id, paymentId: order.razorpayPaymentId, refundId });
     return Response.json({ success: true, refundId });
   } catch (error) {

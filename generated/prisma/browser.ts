@@ -58,6 +58,26 @@ export type CollaborationRequest = Prisma.CollaborationRequestModel
  */
 export type Order = Prisma.OrderModel
 /**
+ * Model PublisherWallet
+ * 
+ */
+export type PublisherWallet = Prisma.PublisherWalletModel
+/**
+ * Model WalletTransaction
+ * 
+ */
+export type WalletTransaction = Prisma.WalletTransactionModel
+/**
+ * Model PayoutRequest
+ * 
+ */
+export type PayoutRequest = Prisma.PayoutRequestModel
+/**
+ * Model StripeAccount
+ * 
+ */
+export type StripeAccount = Prisma.StripeAccountModel
+/**
  * Model OrderFulfillmentEvent
  * 
  */

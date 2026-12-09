@@ -390,7 +390,7 @@ async function MarketplaceListings({
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 pt-7 sm:px-10 lg:px-14">
+      <div className="w-full px-4 pb-16 pt-7 sm:px-6 lg:px-8 2xl:px-10">
         {/* Hero */}
         <section className="relative isolate overflow-hidden rounded-3xl bg-[#0b2e24] text-white shadow-[0_22px_55px_-35px_rgba(11,46,36,0.65)]">
           <div
@@ -919,7 +919,7 @@ async function MarketplaceListings({
                   Clear all filters
                   <ArrowRight size={14} />
                 </Link>
-              </div>
+              </div>  
             </div>
           )}
 
@@ -972,3 +972,4 @@ async function MarketplaceListings({
     </main>
   );
 }
+ 
