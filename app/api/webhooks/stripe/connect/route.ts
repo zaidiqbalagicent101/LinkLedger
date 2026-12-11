@@ -42,11 +42,19 @@ export async function POST(request: Request) {
       data: { id: event.id.slice(0, 191), eventName: event.type, payloadHash },
     });
   } catch {
+    logPaymentEvent("stripe_connect_webhook_duplicate", { eventId: event.id, eventName: event.type });
     return Response.json({ received: true, duplicate: true });
   }
 
   try {
-    if (event.type === "account.updated" || event.type === "v1.account.updated" || event.type.startsWith("v2.core.account")) {
+    if (
+      event.type === "account.updated" ||
+      event.type === "v1.account.updated" ||
+      event.type.startsWith("v2.core.account") ||
+      event.type === "account.external_account.created" ||
+      event.type === "account.external_account.updated" ||
+      event.type === "account.external_account.deleted"
+    ) {
       let connectedAccountId: string | null = null;
       if (event.type === "account.updated" && "data" in event) {
         const account = event.data.object as Stripe.Account;
@@ -61,6 +69,8 @@ export async function POST(request: Request) {
         } else if ("id" in event.related_object) {
           connectedAccountId = event.related_object.id;
         }
+      } else if (event.type.startsWith("account.external_account.") && "account" in event) {
+        connectedAccountId = event.account ?? null;
       }
 
       if (connectedAccountId) {
@@ -70,10 +80,25 @@ export async function POST(request: Request) {
         });
         if (stored) await syncStripeConnectedAccount(stored.publisherId, connectedAccountId);
       }
+      logPaymentEvent("stripe_connect_account_event_processed", {
+        eventId: event.id,
+        eventName: event.type,
+        stripeAccountId: connectedAccountId,
+      });
     }
 
     if ("data" in event && ["payout.created", "payout.updated", "payout.paid", "payout.failed", "payout.canceled"].includes(event.type)) {
       const payout = event.data.object as Stripe.Payout;
+      logPaymentEvent("stripe_bank_payout_webhook_received", {
+        eventId: event.id,
+        eventName: event.type,
+        stripePayoutId: payout.id,
+        stripeAccountId: event.account,
+        payoutRequestId: payout.metadata?.payoutRequestId,
+        amount: payout.amount,
+        currency: payout.currency,
+        stripeStatus: payout.status,
+      });
       const payoutRequestId = payoutRequestIdFrom(payout);
       if (!payoutRequestId || !event.account) {
         throw new Error("Connected payout event is missing its request or account reference.");
@@ -96,9 +121,22 @@ export async function POST(request: Request) {
         payout.currency.toUpperCase() !== payoutRequest.currency ||
         payout.amount !== expectedAmount ||
         !Number.isSafeInteger(attemptNumber) ||
-        attemptNumber !== payoutRequest.payoutAttemptCount
+        attemptNumber < 1
       ) {
-        throw new Error("Connected payout event did not match the stored request amount, currency, and attempt.");
+        throw new Error("Connected payout event did not match the stored request amount, currency, and attempt metadata.");
+      }
+      if (attemptNumber < payoutRequest.payoutAttemptCount) {
+        logPaymentEvent("stripe_bank_payout_stale_attempt", {
+          eventId: event.id,
+          payoutRequestId,
+          stripePayoutId: payout.id,
+          eventAttempt: attemptNumber,
+          currentAttempt: payoutRequest.payoutAttemptCount,
+        });
+        return Response.json({ received: true, stale: true });
+      }
+      if (attemptNumber > payoutRequest.payoutAttemptCount) {
+        throw new Error("Connected payout event attempt is newer than the stored withdrawal attempt.");
       }
       if (payoutRequest.stripePayoutId && payoutRequest.stripePayoutId !== payout.id) {
         return Response.json({ received: true, stale: true });
@@ -156,13 +194,16 @@ export async function POST(request: Request) {
           });
           if (updated.count !== 1) return;
 
-          await transaction.publisherWallet.update({
-            where: { id: current.walletId },
+          const walletUpdated = await transaction.publisherWallet.updateMany({
+            where: { id: current.walletId, onHoldBalance: { gte: current.amount } },
             data: {
               onHoldBalance: { decrement: current.amount },
               totalWithdrawn: { increment: current.amount },
             },
           });
+          if (walletUpdated.count !== 1) {
+            throw new Error("Reserved wallet balance could not be reconciled for the paid bank payout.");
+          }
           await transaction.walletTransaction.updateMany({
             where: { payoutRequestId: current.id, type: "PAYOUT_REQUEST", status: { in: ["PENDING", "PROCESSING", "FAILED"] } },
             data: { status: "COMPLETED" },
@@ -180,6 +221,11 @@ export async function POST(request: Request) {
               referenceId: `payout-completed:${payout.id}`,
             },
           });
+        });
+        logPaymentEvent("stripe_bank_payout_paid", {
+          eventId: event.id,
+          payoutRequestId: payoutRequest.id,
+          stripePayoutId: payout.id,
         });
       }
 
@@ -210,13 +256,16 @@ export async function POST(request: Request) {
           if (updated.count !== 1) return;
 
           if (current.status === "COMPLETED") {
-            await transaction.publisherWallet.update({
-              where: { id: current.walletId },
+            const walletUpdated = await transaction.publisherWallet.updateMany({
+              where: { id: current.walletId, totalWithdrawn: { gte: current.amount } },
               data: {
                 totalWithdrawn: { decrement: current.amount },
                 onHoldBalance: { increment: current.amount },
               },
             });
+            if (walletUpdated.count !== 1) {
+              throw new Error("Completed wallet balance could not be reconciled for the failed payout.");
+            }
           }
           await transaction.walletTransaction.updateMany({
             where: { payoutRequestId: current.id, type: "PAYOUT_REQUEST", status: { in: ["PENDING", "PROCESSING", "COMPLETED"] } },
@@ -235,6 +284,12 @@ export async function POST(request: Request) {
               referenceId: `payout-failed:${payout.id}`,
             },
           });
+        });
+        logPaymentEvent("stripe_bank_payout_failed", {
+          eventId: event.id,
+          payoutRequestId: payoutRequest.id,
+          stripePayoutId: payout.id,
+          stripeStatus: payout.status,
         });
       }
     }

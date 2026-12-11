@@ -35,6 +35,7 @@ export async function POST(request: Request) {
       data: { id: event.id.slice(0, 191), eventName: event.type, payloadHash },
     });
   } catch {
+    logPaymentEvent("stripe_webhook_duplicate", { eventId: event.id, eventName: event.type });
     return Response.json({ received: true, duplicate: true });
   }
 
@@ -183,6 +184,28 @@ export async function POST(request: Request) {
       }
     }
 
+    if (event.type === "charge.dispute.created") {
+      const dispute = event.data.object as Stripe.Dispute;
+      const intentId = paymentIntentId(dispute.payment_intent);
+      const attempt = intentId
+        ? await prisma.paymentAttempt.findUnique({
+            where: { stripePaymentIntentId: intentId },
+            select: { orderId: true, id: true },
+          })
+        : null;
+      logPaymentEvent("stripe_charge_dispute_created", {
+        eventId: event.id,
+        disputeId: dispute.id,
+        paymentIntentId: intentId,
+        paymentAttemptId: attempt?.id,
+        orderId: attempt?.orderId,
+        amount: dispute.amount,
+        currency: dispute.currency,
+        reason: dispute.reason,
+        disputeStatus: dispute.status,
+      });
+    }
+
     if (event.type === "transfer.created") {
       const transfer = event.data.object as Stripe.Transfer;
       const payoutRequestId = transfer.metadata?.payoutRequestId;
@@ -190,43 +213,75 @@ export async function POST(request: Request) {
         ? transfer.destination
         : transfer.destination?.id;
 
-      if (payoutRequestId && destinationId) {
+      logPaymentEvent("stripe_transfer_webhook_received", {
+        eventId: event.id,
+        stripeTransferId: transfer.id,
+        payoutRequestId,
+        destinationId,
+        amount: transfer.amount,
+        currency: transfer.currency,
+      });
+
+      if (payoutRequestId) {
+        if (!destinationId) throw new Error("Stripe transfer event is missing its destination account.");
         const payoutRequest = await prisma.payoutRequest.findUnique({
           where: { id: payoutRequestId },
           include: { publisher: { select: { stripeAccount: { select: { stripeAccountId: true } } } } },
         });
         if (
-          payoutRequest &&
-          payoutRequest.publisher.stripeAccount?.stripeAccountId === destinationId &&
-          payoutRequest.publisherId === transfer.metadata?.publisherId &&
-          payoutRequest.currency === transfer.currency.toUpperCase() &&
-          toMinorUnitsExact(payoutRequest.amount, payoutRequest.currency) === transfer.amount
+          !payoutRequest ||
+          payoutRequest.publisher.stripeAccount?.stripeAccountId !== destinationId ||
+          payoutRequest.publisherId !== transfer.metadata?.publisherId ||
+          payoutRequest.currency !== transfer.currency.toUpperCase() ||
+          toMinorUnitsExact(payoutRequest.amount, payoutRequest.currency) !== transfer.amount
         ) {
-          await prisma.$transaction(async (transaction) => {
-            await transaction.payoutRequest.updateMany({
-              where: {
-                id: payoutRequest.id,
-                status: { in: ["PENDING", "PROCESSING"] },
-                OR: [{ stripeTransferId: null }, { stripeTransferId: transfer.id }],
-              },
-              data: { stripeTransferId: transfer.id, status: "PROCESSING", failureReason: null },
-            });
-            await transaction.walletTransaction.updateMany({
-              where: {
-                payoutRequestId: payoutRequest.id,
-                type: "PAYOUT_REQUEST",
-                status: { in: ["PENDING", "PROCESSING"] },
-              },
-              data: { status: "PROCESSING" },
-            });
-          });
+          throw new Error("Stripe transfer event did not match the stored withdrawal and connected account.");
         }
+
+        await prisma.$transaction(async (transaction) => {
+          const updated = await transaction.payoutRequest.updateMany({
+            where: {
+              id: payoutRequest.id,
+              status: { in: ["PENDING", "PROCESSING"] },
+              OR: [{ stripeTransferId: null }, { stripeTransferId: transfer.id }],
+            },
+            data: { stripeTransferId: transfer.id, status: "PROCESSING", failureReason: null },
+          });
+          if (updated.count !== 1) {
+            const current = await transaction.payoutRequest.findUnique({
+              where: { id: payoutRequest.id },
+              select: { stripeTransferId: true },
+            });
+            if (current?.stripeTransferId !== transfer.id) {
+              throw new Error("Stripe transfer event conflicts with the stored withdrawal state.");
+            }
+          }
+          await transaction.walletTransaction.updateMany({
+            where: {
+              payoutRequestId: payoutRequest.id,
+              type: "PAYOUT_REQUEST",
+              status: { in: ["PENDING", "PROCESSING"] },
+            },
+            data: { status: "PROCESSING" },
+          });
+        });
+        logPaymentEvent("stripe_transfer_webhook_processed", {
+          eventId: event.id,
+          payoutRequestId,
+          stripeTransferId: transfer.id,
+        });
       }
     }
 
     if (event.type === "transfer.reversed") {
       const transfer = event.data.object as Stripe.Transfer;
       const payoutRequestId = transfer.metadata?.payoutRequestId;
+      logPaymentEvent("stripe_transfer_reversal_webhook_received", {
+        eventId: event.id,
+        stripeTransferId: transfer.id,
+        payoutRequestId,
+        amountReversed: transfer.amount_reversed,
+      });
       if (payoutRequestId) {
         await prisma.$transaction(async (transaction) => {
           const payoutRequest = await transaction.payoutRequest.findFirst({
@@ -273,13 +328,16 @@ export async function POST(request: Request) {
           });
           if (changed.count !== 1) return;
 
-          await transaction.publisherWallet.update({
-            where: { id: payoutRequest.walletId },
+          const walletUpdated = await transaction.publisherWallet.updateMany({
+            where: { id: payoutRequest.walletId, onHoldBalance: { gte: payoutRequest.amount } },
             data: {
               availableBalance: { increment: payoutRequest.amount },
               onHoldBalance: { decrement: payoutRequest.amount },
             },
           });
+          if (walletUpdated.count !== 1) {
+            throw new Error("Reserved wallet balance could not be released after transfer reversal.");
+          }
           await transaction.walletTransaction.updateMany({
             where: { payoutRequestId: payoutRequest.id, type: "PAYOUT_REQUEST", status: { in: ["PENDING", "PROCESSING", "FAILED"] } },
             data: { status: "FAILED" },
@@ -297,6 +355,12 @@ export async function POST(request: Request) {
               referenceId: `payout-transfer-reversed:${transfer.id}`,
             },
           });
+        });
+        logPaymentEvent("stripe_transfer_reversal_processed", {
+          eventId: event.id,
+          payoutRequestId,
+          stripeTransferId: transfer.id,
+          amountReversed: transfer.amount_reversed,
         });
       }
     }

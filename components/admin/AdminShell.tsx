@@ -14,6 +14,7 @@ import {
   XCircle,
   ShieldCheck,
   CreditCard,
+  Wallet,
   LogOut,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
@@ -21,6 +22,7 @@ import { logoutAction } from "@/lib/auth-actions";
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/payouts", label: "Payout requests", icon: Wallet },
   { href: "/admin/users", label: "Manage users", icon: Users },
   {
     href: "/admin/users?role=PUBLISHER",

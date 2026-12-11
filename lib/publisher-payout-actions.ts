@@ -5,9 +5,10 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
-import { requirePublisherProfile } from "@/lib/auth";
+import { requirePublisherProfile, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getStripeClient } from "@/lib/stripe";
+import { logPaymentEvent } from "@/lib/razorpay";
 import {
   assertStripePayoutCurrencySupported,
   getMinimumWithdrawalAmount,
@@ -26,6 +27,11 @@ const withdrawalSchema = z.object({
   currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
   amount: z.string().trim().regex(/^\d{1,12}(?:\.\d{1,3})?$/),
   idempotencyKey: z.string().uuid(),
+});
+
+const payoutReviewSchema = z.object({
+  payoutRequestId: z.string().cuid(),
+  decision: z.enum(["APPROVE", "REJECT"]),
 });
 
 function safeErrorMessage(error: unknown) {
@@ -57,12 +63,6 @@ async function getPublisherStripeAccount(publisherId: string, currency: string) 
   }
   await assertStripePayoutCurrencySupported(refreshed.country, currency);
   return refreshed;
-}
-
-async function getPlatformCardBalance(currency: string) {
-  const balance = await getStripeClient().balance.retrieve();
-  const available = balance.available.find((entry) => entry.currency.toUpperCase() === currency);
-  return available?.source_types?.card ?? 0;
 }
 
 async function setPayoutProcessing(payoutRequestId: string, message: string) {
@@ -143,13 +143,14 @@ async function releaseUntransferredReservation(payoutRequestId: string, reason: 
     });
     if (changed.count !== 1) return;
 
-    await transaction.publisherWallet.update({
-      where: { id: request.walletId },
+    const released = await transaction.publisherWallet.updateMany({
+      where: { id: request.walletId, onHoldBalance: { gte: request.amount } },
       data: {
         availableBalance: { increment: request.amount },
         onHoldBalance: { decrement: request.amount },
       },
     });
+    if (released.count !== 1) throw new Error("Reserved wallet balance could not be released safely.");
     await transaction.walletTransaction.updateMany({
       where: { payoutRequestId, type: "PAYOUT_REQUEST", status: { in: ["PENDING", "PROCESSING"] } },
       data: { status: "FAILED" },
@@ -190,6 +191,24 @@ async function createConnectedBankPayout(payoutRequestId: string) {
   const stripe = getStripeClient();
 
   try {
+    const externalAccounts = await stripe.accounts.listExternalAccounts(
+      stripeAccount.stripeAccountId,
+      { object: "bank_account", limit: 100 },
+    );
+    const hasUsableBankAccount = externalAccounts.data.some((externalAccount) =>
+      externalAccount.object === "bank_account" &&
+      !["errored", "verification_failed"].includes(externalAccount.status ?? ""),
+    );
+    if (!hasUsableBankAccount) {
+      const message = "No external bank account is linked to this Stripe account. Add a bank account before retrying.";
+      await setPayoutProcessing(payoutRequestId, message);
+      logPaymentEvent("stripe_bank_payout_missing_external_account", {
+        payoutRequestId,
+        stripeAccountId: stripeAccount.stripeAccountId,
+      });
+      return { message };
+    }
+
     const connectedBalance = await stripe.balance.retrieve({}, {
       stripeAccount: stripeAccount.stripeAccountId,
     });
@@ -198,6 +217,13 @@ async function createConnectedBankPayout(payoutRequestId: string) {
     )?.source_types?.card ?? 0;
     if (availableCardBalance < amountMinor) {
       const message = "Transfer has been made. Stripe is still settling funds before the bank payout can be created.";
+      logPaymentEvent("stripe_connected_balance_insufficient", {
+        payoutRequestId,
+        stripeAccountId: stripeAccount.stripeAccountId,
+        availableAmount: availableCardBalance,
+        requestedAmount: amountMinor,
+        currency: request.currency,
+      });
       await setPayoutProcessing(payoutRequestId, message);
       return { success: true, message };
     }
@@ -265,12 +291,28 @@ async function createConnectedBankPayout(payoutRequestId: string) {
       });
     });
 
+    logPaymentEvent("stripe_bank_payout_created", {
+      payoutRequestId: request.id,
+      stripePayoutId: payout.id,
+      stripeAccountId: stripeAccount.stripeAccountId,
+      amount: amountMinor,
+      currency: request.currency,
+      attemptNumber: attemptCount,
+    });
+
     return {
       success: true,
       message: "Withdrawal submitted to Stripe. It will be marked complete after Stripe confirms the bank payout.",
     };
   } catch (error) {
     const message = safeErrorMessage(error).slice(0, 1500);
+    logPaymentEvent("stripe_bank_payout_creation_failed", {
+      payoutRequestId,
+      stripePayoutId: request.stripePayoutId,
+      attemptNumber: request.payoutAttemptCount || 1,
+      definitive: hasDefinitiveStripeFailure(error),
+      error: message,
+    });
     if (hasDefinitiveStripeFailure(error)) {
       await markConnectedBankPayoutFailure(payoutRequestId, request.payoutAttemptCount || 1, message);
       return {
@@ -342,8 +384,20 @@ async function processPayoutRequest(payoutRequestId: string) {
           data: { status: "PROCESSING" },
         });
       });
+      logPaymentEvent("stripe_transfer_created", {
+        payoutRequestId: request.id,
+        stripeTransferId: transfer.id,
+        stripeAccountId: request.publisher.stripeAccount.stripeAccountId,
+        amount: amountMinor,
+        currency: request.currency,
+      });
     } catch (error) {
       const message = safeErrorMessage(error).slice(0, 1500);
+      logPaymentEvent("stripe_transfer_creation_failed", {
+        payoutRequestId: request.id,
+        definitive: hasDefinitiveStripeFailure(error),
+        error: message,
+      });
       if (hasDefinitiveStripeFailure(error)) {
         await releaseUntransferredReservation(request.id, message);
         revalidatePath("/publisher/wallet");
@@ -381,20 +435,28 @@ export async function requestPublisherWithdrawalAction(
   const { currency, amount: rawAmount, walletId, idempotencyKey } = parsed.data;
   const existingRequest = await prisma.payoutRequest.findUnique({
     where: { idempotencyKey },
-    select: { id: true, publisherId: true },
+    select: { id: true, publisherId: true, status: true },
   });
   if (existingRequest) {
     if (existingRequest.publisherId !== publisher.id) return { message: "This withdrawal request is not available." };
-    return processPayoutRequest(existingRequest.id);
+    return {
+      success: ["PENDING", "PROCESSING", "COMPLETED"].includes(existingRequest.status),
+      message: existingRequest.status === "PENDING"
+        ? "Your withdrawal request is awaiting admin review."
+        : existingRequest.status === "COMPLETED"
+          ? "This withdrawal has already reached the bank."
+          : existingRequest.status === "PROCESSING"
+            ? "This withdrawal is already being processed."
+            : "This withdrawal request is no longer active. Submit a new request if its funds are available.",
+    };
   }
 
   let amount: Prisma.Decimal;
   let minimumAmount: Prisma.Decimal;
-  let amountMinor: number;
   try {
     amount = new Prisma.Decimal(rawAmount);
     minimumAmount = getMinimumWithdrawalAmount(currency);
-    amountMinor = toMinorUnitsExact(amount, currency);
+    toMinorUnitsExact(amount, currency);
   } catch (error) {
     return { message: safeErrorMessage(error) };
   }
@@ -413,16 +475,6 @@ export async function requestPublisherWithdrawalAction(
     await getPublisherStripeAccount(publisher.id, currency);
   } catch (error) {
     return { message: safeErrorMessage(error) };
-  }
-
-  let platformCardBalance: number;
-  try {
-    platformCardBalance = await getPlatformCardBalance(currency);
-  } catch {
-    return { message: "Stripe could not verify the platform's available balance. No funds were reserved." };
-  }
-  if (platformCardBalance < amountMinor) {
-    return { message: "The platform does not currently have enough available Stripe balance for this transfer." };
   }
 
   let payoutRequestId: string;
@@ -479,7 +531,113 @@ export async function requestPublisherWithdrawalAction(
     return { message: safeErrorMessage(error) };
   }
 
+  logPaymentEvent("publisher_withdrawal_requested", {
+    payoutRequestId,
+    publisherId: publisher.id,
+    amount: amount.toString(),
+    currency,
+  });
+  revalidatePath("/publisher/wallet");
+  revalidatePath("/admin/payouts");
+  return { success: true, message: "Your withdrawal request is awaiting admin review." };
+}
+
+export async function reviewPublisherPayoutAction(
+  _previousState: PublisherPayoutActionState | undefined,
+  formData: FormData,
+): Promise<PublisherPayoutActionState> {
+  const admin = await requireRole("ADMIN");
+  const parsed = payoutReviewSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { message: "Withdrawal request not found." };
+
+  const { payoutRequestId, decision } = parsed.data;
+  if (decision === "REJECT") {
+    try {
+      const rejected = await prisma.$transaction(async (transaction) => {
+        const request = await transaction.payoutRequest.findFirst({
+          where: { id: payoutRequestId, status: "PENDING", stripeTransferId: null, stripePayoutId: null },
+          select: { id: true, walletId: true, amount: true },
+        });
+        if (!request) return false;
+
+        const changed = await transaction.payoutRequest.updateMany({
+          where: { id: request.id, status: "PENDING", stripeTransferId: null, stripePayoutId: null },
+          data: { status: "REJECTED", failureReason: "Rejected by administrator.", processedAt: new Date() },
+        });
+        if (changed.count !== 1) return false;
+
+        const released = await transaction.publisherWallet.updateMany({
+          where: { id: request.walletId, onHoldBalance: { gte: request.amount } },
+          data: {
+            availableBalance: { increment: request.amount },
+            onHoldBalance: { decrement: request.amount },
+          },
+        });
+        if (released.count !== 1) throw new Error("Reserved wallet balance could not be released safely.");
+
+        await transaction.walletTransaction.updateMany({
+          where: { payoutRequestId: request.id, type: "PAYOUT_REQUEST", status: "PENDING" },
+          data: { status: "FAILED", description: "Withdrawal request rejected by administrator." },
+        });
+        return true;
+      });
+
+      if (!rejected) return { message: "This request has already been reviewed or processing has started." };
+      logPaymentEvent("publisher_withdrawal_rejected", { payoutRequestId, adminId: admin.id });
+      revalidatePath("/admin/payouts");
+      revalidatePath("/publisher/wallet");
+      return { success: true, message: "Withdrawal rejected and reserved funds returned to the publisher wallet." };
+    } catch (error) {
+      return { message: safeErrorMessage(error) };
+    }
+  }
+
+  const request = await prisma.payoutRequest.findUnique({
+    where: { id: payoutRequestId },
+    select: { status: true, stripeTransferId: true, stripePayoutId: true, failureReason: true },
+  });
+  if (!request) return { message: "Withdrawal request not found." };
+
+  const isApproval = request.status === "PENDING" && !request.stripeTransferId && !request.stripePayoutId;
+  const isTransferRetry = request.status === "PROCESSING" && !request.stripeTransferId && !request.stripePayoutId;
+  if (!isApproval && !isTransferRetry) {
+    return { message: "This request has already been reviewed or a Stripe movement has started." };
+  }
+
+  const claimed = await prisma.$transaction(async (transaction) => {
+    const changed = await transaction.payoutRequest.updateMany({
+      where: isApproval
+        ? { id: payoutRequestId, status: "PENDING", stripeTransferId: null, stripePayoutId: null }
+        : {
+            id: payoutRequestId,
+            status: "PROCESSING",
+            stripeTransferId: null,
+            stripePayoutId: null,
+            failureReason: request.failureReason,
+          },
+      data: {
+        status: "PROCESSING",
+        failureReason: isApproval
+          ? "Approved by administrator; starting Stripe transfer."
+          : "Administrator retrying Stripe transfer.",
+      },
+    });
+    if (changed.count !== 1) return false;
+
+    await transaction.walletTransaction.updateMany({
+      where: { payoutRequestId, type: "PAYOUT_REQUEST", status: { in: ["PENDING", "PROCESSING"] } },
+      data: { status: "PROCESSING" },
+    });
+    return true;
+  });
+  if (!claimed) return { message: "This request is already being reviewed or retried." };
+
+  logPaymentEvent(isApproval ? "publisher_withdrawal_approved" : "publisher_withdrawal_transfer_retry", {
+    payoutRequestId,
+    adminId: admin.id,
+  });
   const result = await processPayoutRequest(payoutRequestId);
+  revalidatePath("/admin/payouts");
   revalidatePath("/publisher/wallet");
   return result;
 }

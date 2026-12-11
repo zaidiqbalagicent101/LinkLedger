@@ -54,8 +54,32 @@ function statusStyle(status: string) {
     PROCESSING: "bg-[#eaf0f6] text-[#446783]",
     FAILED: "bg-[#fae9e5] text-[#a34a3d]",
     ON_HOLD: "bg-[#f1edf7] text-[#64547e]",
+    REJECTED: "bg-[#fae9e5] text-[#a34a3d]",
   };
   return styles[status] ?? "bg-[#edf0ee] text-[#65726d]";
+}
+
+function payoutStatusLabel(payoutRequest: {
+  status: string;
+  stripeTransferId: string | null;
+  stripePayoutId: string | null;
+  failureReason: string | null;
+}) {
+  if (payoutRequest.status === "PENDING") return "Awaiting admin approval";
+  if (payoutRequest.status === "PROCESSING") {
+    if (payoutRequest.stripePayoutId) return "Bank payout processing";
+    if (payoutRequest.stripeTransferId) return "Funds transferred; bank payout pending";
+    return "Approved; Stripe transfer processing";
+  }
+  if (payoutRequest.status === "COMPLETED") return "Paid to bank";
+  if (payoutRequest.status === "REJECTED") return "Rejected by admin";
+  if (payoutRequest.status === "FAILED") {
+    const reason = payoutRequest.failureReason?.toLowerCase() ?? "";
+    if (reason.includes("revers")) return "Stripe transfer reversed";
+    if (reason.includes("cancel")) return "Bank payout canceled";
+    return "Payout failed";
+  }
+  return payoutRequest.status.replaceAll("_", " ").toLowerCase();
 }
 
 function WalletLoading() {
@@ -190,6 +214,8 @@ async function PublisherWalletContent({
           stripeTransferId: true,
           stripePayoutId: true,
           failureReason: true,
+          requestedAt: true,
+          processedAt: true,
         },
       },
     },
@@ -342,6 +368,10 @@ async function PublisherWalletContent({
                   {transactions.map((transaction) => {
                     const isDeduction = transaction.type === "REFUND_DEDUCTION" || transaction.type === "PAYOUT_REQUEST" || transaction.type === "PAYOUT_COMPLETED";
                     const amountPrefix = transaction.type === "PAYOUT_FAILED" ? "" : isDeduction ? "−" : "+";
+                    const rowStatus = transaction.payoutRequest?.status ?? transaction.status;
+                    const displayStatus = transaction.payoutRequest
+                      ? payoutStatusLabel(transaction.payoutRequest)
+                      : transaction.status.replaceAll("_", " ").toLowerCase();
                     const amountColor = transaction.type === "PAYOUT_FAILED"
                       ? "text-[#89651d]"
                       : isDeduction
@@ -353,15 +383,27 @@ async function PublisherWalletContent({
                         <td className="px-4 py-3 text-[10px] font-semibold tabular-nums text-[#4c6257]" title={transaction.id}>
                           TX-{transaction.id.slice(-8).toUpperCase()}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[11px] text-[#65736c]">{formatDate(transaction.createdAt)}</td>
-                        <td className="max-w-[250px] px-4 py-3 text-[11px] text-[#53645b]">{transaction.description}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[11px] text-[#65736c]">
+                          {formatDate(transaction.payoutRequest?.requestedAt ?? transaction.createdAt)}
+                          {transaction.payoutRequest?.status === "COMPLETED" && transaction.payoutRequest.processedAt && (
+                            <span className="mt-1 block text-[9px] text-[#2e7151]">Paid {formatDate(transaction.payoutRequest.processedAt)}</span>
+                          )}
+                        </td>
+                        <td className="max-w-[250px] px-4 py-3 text-[11px] text-[#53645b]">
+                          {transaction.description}
+                          {transaction.payoutRequest?.failureReason && (
+                            <span className="mt-1 block text-[9px] leading-4 text-[#89651d]" title={transaction.payoutRequest.failureReason}>
+                              {transaction.payoutRequest.failureReason.slice(0, 120)}
+                            </span>
+                          )}
+                        </td>
                         <td className="whitespace-nowrap px-4 py-3 text-[10px] font-medium text-[#65736c]">{transactionLabel(transaction.type)}</td>
                         <td className={`whitespace-nowrap px-4 py-3 text-right text-[11px] font-semibold tabular-nums ${amountColor}`}>
                           {amountPrefix}{formatCurrency(transaction.amount, transaction.currency)}
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex whitespace-nowrap px-2 py-1 text-[9px] font-bold ${statusStyle(transaction.status)}`}>
-                            {transaction.status.replaceAll("_", " ").toLowerCase()}
+                          <span className={`inline-flex whitespace-nowrap px-2 py-1 text-[9px] font-bold ${statusStyle(rowStatus)}`}>
+                            {displayStatus}
                           </span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-[10px]">
@@ -372,13 +414,15 @@ async function PublisherWalletContent({
                             </Link>
                           ) : transaction.payoutRequest ? (
                             <div className="flex flex-col items-start text-[10px] text-[#52645b]" title={transaction.payoutRequest.failureReason ?? undefined}>
-                              <span>
-                                {transaction.payoutRequest.stripePayoutId
-                                  ? transaction.payoutRequest.stripePayoutId.slice(-8).toUpperCase()
-                                  : transaction.payoutRequest.stripeTransferId
-                                    ? transaction.payoutRequest.stripeTransferId.slice(-8).toUpperCase()
-                                    : transaction.payoutRequest.id.slice(-8).toUpperCase()}
-                              </span>
+                              {transaction.payoutRequest.stripeTransferId && (
+                                <span>Transfer {transaction.payoutRequest.stripeTransferId.slice(-8).toUpperCase()}</span>
+                              )}
+                              {transaction.payoutRequest.stripePayoutId && (
+                                <span>Bank payout {transaction.payoutRequest.stripePayoutId.slice(-8).toUpperCase()}</span>
+                              )}
+                              {!transaction.payoutRequest.stripeTransferId && !transaction.payoutRequest.stripePayoutId && (
+                                <span>Request {transaction.payoutRequest.id.slice(-8).toUpperCase()}</span>
+                              )}
                               {(transaction.payoutRequest.status === "FAILED" || (transaction.payoutRequest.status === "PROCESSING" && !transaction.payoutRequest.stripePayoutId)) && transaction.payoutRequest.stripeTransferId && (
                                 <PublisherPayoutRetryForm payoutRequestId={transaction.payoutRequest.id} />
                               )}
