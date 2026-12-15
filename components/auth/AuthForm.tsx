@@ -96,16 +96,16 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
   }, [countryOpen]);
 
   return (
-    <div className="relative w-full max-w-[490px] overflow-visible rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]">
+    <div className="relative w-full max-w-[520px] overflow-visible rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]">
       {/* Decorative top accent */}
       <div className="h-[5px] w-full rounded-t-[27px] bg-gradient-to-r from-[#0b2e24] via-[#0e7a5a] to-[#56a88a]" />
 
-      <div className="p-6 sm:p-9 lg:p-10">
+      <div className="p-6 sm:p-8 lg:p-8">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-7">
           <Link
             href="/"
-            className="group mb-8 inline-flex items-center gap-2 text-[13px] font-semibold text-[#718078] transition-colors hover:text-[#0e7a5a]"
+            className="group mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-[#718078] transition-colors hover:text-[#0e7a5a]"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5eae8] bg-[#f8faf9] transition-all group-hover:border-[#b8d5c8] group-hover:bg-[#edf6f1]">
               <ArrowLeft size={15} />
@@ -480,7 +480,7 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
         </form>
 
         {!isLogin && (
-          <div className="mt-5">
+          <div className="mt-4">
             <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
               <span className="h-px flex-1 bg-[#edf0ee]" />
               or

@@ -15,9 +15,9 @@ type AuthShellProps = {
 const copy = {
   advertiser: {
     eyebrow: "For advertisers",
-    title: "Put your next story in the right place.",
-    text: "Find independent publishers with the audiences and expertise your brand needs.",
-    stat: "A better way to build reach",
+    title: "Find the right publishers for every campaign.",
+    text: "Compare websites, choose publishing opportunities, and build partnerships that help your brand reach the right audience.",
+    stat: "Marketplace access for every campaign",
     icon: ChartNoAxesCombined,
   },
   publisher: {
@@ -44,7 +44,7 @@ export function AuthShell({
   const StoryIcon = story.icon;
 
   return (
-    <main className="grid min-h-screen bg-white text-[#12211c] antialiased lg:grid-cols-2">
+    <main className="grid min-h-screen bg-[#f3f7f4] text-[#12211c] antialiased lg:grid-cols-[minmax(0,0.92fr)_minmax(520px,1.08fr)]">
 
       {/* Left Story Panel */}
       <aside className="relative hidden min-h-screen flex-col justify-between overflow-hidden border-r border-[#e5eae8] bg-[radial-gradient(circle_at_85%_75%,rgba(14,122,90,0.09),transparent_36%),linear-gradient(145deg,#f6faf8_0%,#edf6f1_100%)] px-10 py-9 lg:flex xl:px-16">
@@ -129,7 +129,7 @@ export function AuthShell({
       </aside>
 
       {/* Right Form Panel */}
-      <section className="flex min-h-screen min-w-0 flex-col justify-center bg-white px-5 py-8 sm:px-10 lg:px-12 xl:px-20">
+      <section className="flex min-h-screen min-w-0 flex-col justify-center bg-[#f8faf9] px-5 py-8 sm:px-8 lg:px-10 xl:px-14">
 
         {/* Mobile Brand */}
         <div className="mb-10 lg:hidden">
@@ -145,7 +145,7 @@ export function AuthShell({
           </Link>
         </div>
 
-        <div className="mx-auto w-full max-w-[430px]">
+        <div className="mx-auto w-full max-w-[520px]">
           {children}
         </div>
 
