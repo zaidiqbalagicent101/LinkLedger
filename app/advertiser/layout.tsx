@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { AdvertiserSidebar } from "@/components/advertiser/AdvertiserSidebar";
 import { requireRole } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export default function AdvertiserLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,6 +23,12 @@ function AdvertiserWorkspaceLoading() {
 }
 
 async function ProtectedAdvertiserLayout({ children }: { children: React.ReactNode }) {
-  await requireRole("ADVERTISER");
-  return children;
+  const user = await requireRole("ADVERTISER");
+  const cartCount = await prisma.advertiserCartItem.count({ where: { advertiserId: user.id } });
+
+  return (
+    <AdvertiserSidebar user={user} cartCount={cartCount}>
+      {children}
+    </AdvertiserSidebar>
+  );
 }

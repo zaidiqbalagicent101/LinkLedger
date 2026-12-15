@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import countries from "world-countries";
+
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,10 +11,10 @@ import {
   EyeOff,
   LoaderCircle,
   ShieldCheck,
-  Sparkles,
   UserRound,
   Store,
   CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 import {
   loginAction,
@@ -43,6 +45,22 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState("");
+  const countryRef = useRef<HTMLDivElement>(null);
+
+  const countryList = countries
+  .filter((country) => country.independent)
+  .map((country) => ({
+    name: country.name.common,
+    code: country.cca2,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+  const filteredCountries = countryList.filter((country) =>
+    country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+  );
 
   const isLogin = mode === "login";
   const isAdvertiser = role === "advertiser";
@@ -59,10 +77,28 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
   const labelClass =
     "mb-2 block text-[13px] font-semibold text-[#203d33]";
 
+  useEffect(() => {
+    if (!countryOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!countryRef.current?.contains(event.target as Node)) setCountryOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCountryOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [countryOpen]);
+
   return (
-    <div className="relative w-full max-w-[490px] overflow-hidden rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]">
+    <div className="relative w-full max-w-[490px] overflow-visible rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]">
       {/* Decorative top accent */}
-      <div className="h-[5px] w-full bg-gradient-to-r from-[#0b2e24] via-[#0e7a5a] to-[#56a88a]" />
+      <div className="h-[5px] w-full rounded-t-[27px] bg-gradient-to-r from-[#0b2e24] via-[#0e7a5a] to-[#56a88a]" />
 
       <div className="p-6 sm:p-9 lg:p-10">
         {/* Header */}
@@ -189,29 +225,77 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
                 )}
               </label>
 
-              <label className="block min-w-0">
-                <span className={labelClass}>Country</span>
-                <input
-                  name="country"
-                  type="text"
-                  autoComplete="country-name"
-                  placeholder="Your country"
-                  required
-                  className={inputClass}
-                  aria-invalid={Boolean(state?.errors?.country)}
-                  aria-describedby={
-                    state?.errors?.country ? "country-error" : undefined
-                  }
-                />
-                {state?.errors?.country && (
-                  <span
-                    id="country-error"
-                    className="mt-1.5 block text-[12px] font-medium text-red-600"
-                  >
-                    {state.errors.country}
-                  </span>
-                )}
-              </label>
+             
+<label className="block min-w-0">
+  <span className={labelClass}>Country</span>
+
+  <div ref={countryRef} className="relative">
+    <input type="hidden" name="country" value={selectedCountry} />
+    <button
+      type="button"
+      onClick={() => {
+        setCountryOpen((open) => !open);
+        setCountrySearch("");
+      }}
+      aria-haspopup="listbox"
+      aria-expanded={countryOpen}
+      className={`${inputClass} flex h-[50px] items-center justify-between text-left ${selectedCountry ? "text-[#12211c]" : "font-normal text-[#82918b]"}`}
+    >
+      <span className="truncate">{selectedCountry || "Select your country"}</span>
+      <ChevronDown
+        size={17}
+        strokeWidth={1.8}
+        className={`ml-3 shrink-0 text-[#82918b] transition-transform ${countryOpen ? "rotate-180" : ""}`}
+      />
+    </button>
+
+    {countryOpen && (
+      <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full rounded-xl border border-[#dfe7e2] bg-white p-2 shadow-[0_16px_40px_-12px_rgba(18,55,40,0.28)]">
+        <input
+          type="search"
+          value={countrySearch}
+          onChange={(event) => setCountrySearch(event.target.value)}
+          placeholder="Search country..."
+          autoFocus
+          className="mb-2 h-10 w-full rounded-lg border border-[#e5eae8] bg-[#fbfcfb] px-3 text-[13px] font-medium text-[#12211c] outline-none placeholder:text-[#9aa59f] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
+        />
+        <div role="listbox" aria-label="Countries" className="max-h-52 overflow-y-auto overscroll-contain py-1">
+          {filteredCountries.length > 0
+            ? filteredCountries.map((country) => (
+                <button
+                  key={country.code}
+                  type="button"
+                  role="option"
+                  aria-selected={selectedCountry === country.name}
+                  onClick={() => {
+                    setSelectedCountry(country.name);
+                    setCountryOpen(false);
+                    setCountrySearch("");
+                  }}
+                  className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[13px] font-medium transition-colors ${selectedCountry === country.name ? "bg-[#eaf5ef] text-[#0a6149]" : "text-[#203d33] hover:bg-[#f3f8f5]"}`}
+                >
+                  <span>{country.name}</span>
+                  {selectedCountry === country.name && <CheckCircle2 size={15} />}
+                </button>
+              ))
+            : (
+                <p className="px-3 py-3 text-[13px] text-[#82918b]">No countries found</p>
+              )}
+        </div>
+      </div>
+    )}
+  </div>
+
+  {state?.errors?.country && (
+    <span
+      id="country-error"
+      className="mt-1.5 block text-[12px] font-medium text-red-600"
+    >
+      {state.errors.country}
+    </span>
+  )}
+</label>
+
             </div>
           )}
 
@@ -410,7 +494,9 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
               Sign up with Google
             </a>
             <p className="mt-2 text-center text-[11px] leading-5 text-[#82918b]">
-              Google authorization includes read-only Search Console access for publisher reports.
+              {isAdvertiser
+                ? "Google authorization provides secure account sign-in."
+                : "For the smoothest setup, use the Google account that owns or has verified access to your website in Google Search Console."}
             </p>
           </div>
         )}

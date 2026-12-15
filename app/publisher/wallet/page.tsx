@@ -1,7 +1,8 @@
+
 import Link from "next/link";
 import { Suspense } from "react";
 import { randomUUID } from "node:crypto";
-import { ArrowLeft, ArrowRight, Wallet } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
 import { StripeConnectPanel } from "@/components/publisher/StripeConnectPanel";
 import { PublisherWithdrawalForm } from "@/components/publisher/PublisherWithdrawalForm";
@@ -20,10 +21,10 @@ const PAGE_SIZE = 10;
 
 function formatCurrency(amount: { toString(): string }, currency: string) {
   const value = Number(amount.toString());
+
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
-    currencyDisplay: "code",
   }).format(value);
 }
 
@@ -44,19 +45,56 @@ function transactionLabel(type: string) {
     REFUND_DEDUCTION: "Refund deduction",
     ADMIN_ADJUSTMENT: "Admin adjustment",
   };
+
   return labels[type] ?? type.replaceAll("_", " ").toLowerCase();
 }
 
-function statusStyle(status: string) {
-  const styles: Record<string, string> = {
-    COMPLETED: "bg-[#e8f4ec] text-[#2e7151]",
-    PENDING: "bg-[#fff4df] text-[#89651d]",
-    PROCESSING: "bg-[#eaf0f6] text-[#446783]",
-    FAILED: "bg-[#fae9e5] text-[#a34a3d]",
-    ON_HOLD: "bg-[#f1edf7] text-[#64547e]",
-    REJECTED: "bg-[#fae9e5] text-[#a34a3d]",
-  };
-  return styles[status] ?? "bg-[#edf0ee] text-[#65726d]";
+function StatusBadge({
+  status,
+  label,
+}: {
+  status: string;
+  label: string;
+}) {
+  const s = status.toUpperCase();
+
+  if (s === "PENDING" || s === "ON_HOLD") {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#f0dfb9] bg-[#fff8e9] px-2 py-1 text-[11px] font-semibold text-[#936313]">
+        {label}
+      </span>
+    );
+  }
+
+  if (s === "COMPLETED" || s === "PAID") {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#cce9dc] bg-[#eaf6f0] px-2 py-1 text-[11px] font-semibold text-[#0a6149]">
+        {label}
+      </span>
+    );
+  }
+
+  if (s === "PROCESSING") {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#cfe0f5] bg-[#eef5ff] px-2 py-1 text-[11px] font-semibold text-[#2f5f9e]">
+        {label}
+      </span>
+    );
+  }
+
+  if (s === "FAILED" || s === "REJECTED") {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#f0d2d2] bg-[#fff0f0] px-2 py-1 text-[11px] font-semibold text-[#a33d3d]">
+        {label}
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#e5eae8] bg-[#f6f8f7] px-2 py-1 text-[11px] font-semibold text-[#5f6f69]">
+      {label}
+    </span>
+  );
 }
 
 function payoutStatusLabel(payoutRequest: {
@@ -65,29 +103,34 @@ function payoutStatusLabel(payoutRequest: {
   stripePayoutId: string | null;
   failureReason: string | null;
 }) {
-  if (payoutRequest.status === "PENDING") return "Awaiting admin approval";
+  if (payoutRequest.status === "PENDING") return "Pending";
+
   if (payoutRequest.status === "PROCESSING") {
     if (payoutRequest.stripePayoutId) return "Bank payout processing";
-    if (payoutRequest.stripeTransferId) return "Funds transferred; bank payout pending";
-    return "Approved; Stripe transfer processing";
+    if (payoutRequest.stripeTransferId) return "Funds transferred";
+    return "Processing";
   }
+
   if (payoutRequest.status === "COMPLETED") return "Paid to bank";
-  if (payoutRequest.status === "REJECTED") return "Rejected by admin";
-  if (payoutRequest.status === "FAILED") {
-    const reason = payoutRequest.failureReason?.toLowerCase() ?? "";
-    if (reason.includes("revers")) return "Stripe transfer reversed";
-    if (reason.includes("cancel")) return "Bank payout canceled";
-    return "Payout failed";
-  }
-  return payoutRequest.status.replaceAll("_", " ").toLowerCase();
+  if (payoutRequest.status === "REJECTED") return "Rejected";
+  if (payoutRequest.status === "FAILED") return "Payout failed";
+
+  return payoutRequest.status.replaceAll("_", " ");
 }
 
 function WalletLoading() {
   return (
-    <main className="min-h-screen animate-pulse bg-[#f6f8f7]" aria-busy="true">
-      <div className="h-[72px] border-b border-[#e5eae8] bg-white" />
-    <div className="mx-6 mt-10 h-48 bg-white sm:mx-8 lg:mx-12 xl:mx-16" />
-    <div className="mx-6 mt-6 h-80 bg-white sm:mx-8 lg:mx-12 xl:mx-16" />
+    <main
+      className="min-h-screen w-full animate-pulse bg-[#f3f6f4]"
+      aria-busy="true"
+    >
+      <div className="h-14 border-b border-[#e0e7e3] bg-white lg:h-16" />
+
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="h-8 w-40 rounded-lg bg-[#e5ebe8]" />
+        <div className="mt-6 h-44 rounded-xl border border-[#e0e7e3] bg-white" />
+        <div className="mt-6 h-72 rounded-xl border border-[#e0e7e3] bg-white" />
+      </div>
     </main>
   );
 }
@@ -113,14 +156,18 @@ async function PublisherWalletContent({
     requirePublisherProfile(),
     searchParams,
   ]);
+
   const parsedPage = Number.parseInt(params.page ?? "1", 10);
-  const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const requestedPage =
+    Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
   const [publisherProfile, initialStripeAccount] = await Promise.all([
     prisma.publisherProfile.findUnique({
       where: { userId: publisher.id },
       select: { country: true },
     }),
+
     prisma.stripeAccount.findUnique({
       where: { publisherId: publisher.id },
       select: {
@@ -138,9 +185,13 @@ async function PublisherWalletContent({
   ]);
 
   let stripeAccount = initialStripeAccount;
+
   if (params.connect === "return" && initialStripeAccount) {
     try {
-      stripeAccount = await syncStripeConnectedAccount(publisher.id, initialStripeAccount.stripeAccountId);
+      stripeAccount = await syncStripeConnectedAccount(
+        publisher.id,
+        initialStripeAccount.stripeAccountId,
+      );
     } catch (error) {
       console.error("stripe_connect_return_refresh_failed", {
         publisherId: publisher.id,
@@ -151,24 +202,38 @@ async function PublisherWalletContent({
 
   let connectConfigurationReady = false;
   let connectConfigurationMessage = "";
+
   try {
     const platformCountry = getStripeConnectPlatformCountry();
-    if (!publisherProfile || publisherCountryCode(publisherProfile.country) !== platformCountry) {
+
+    if (
+      !publisherProfile ||
+      publisherCountryCode(publisherProfile.country) !== platformCountry
+    ) {
       connectConfigurationMessage = `Stripe Connect is limited to ${platformCountry} publishers on this platform.`;
     } else {
       connectConfigurationReady = true;
     }
   } catch {
-    connectConfigurationMessage = "Set STRIPE_CONNECT_PLATFORM_COUNTRY to an eligible ISO country code to enable Connect.";
+    connectConfigurationMessage =
+      "Set STRIPE_CONNECT_PLATFORM_COUNTRY to an eligible ISO country code to enable Connect.";
   }
 
   let minimumWithdrawalAmount: string | null = null;
   let minimumWithdrawalStep = "0.01";
+
   if (stripeAccount?.defaultCurrency) {
     try {
-      const exponent = getCurrencyMinorUnitExponent(stripeAccount.defaultCurrency);
-      minimumWithdrawalStep = exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`;
-      minimumWithdrawalAmount = getMinimumWithdrawalAmount(stripeAccount.defaultCurrency).toFixed(exponent);
+      const exponent = getCurrencyMinorUnitExponent(
+        stripeAccount.defaultCurrency,
+      );
+
+      minimumWithdrawalStep =
+        exponent === 0 ? "1" : `0.${"0".repeat(exponent - 1)}1`;
+
+      minimumWithdrawalAmount = getMinimumWithdrawalAmount(
+        stripeAccount.defaultCurrency,
+      ).toFixed(exponent);
     } catch {
       minimumWithdrawalAmount = null;
     }
@@ -188,11 +253,15 @@ async function PublisherWalletContent({
         totalWithdrawn: true,
       },
     }),
-    prisma.walletTransaction.count({ where: { publisherId: publisher.id } }),
+
+    prisma.walletTransaction.count({
+      where: { publisherId: publisher.id },
+    }),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(transactionCount / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
+
   const transactions = await prisma.walletTransaction.findMany({
     where: { publisherId: publisher.id },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -229,241 +298,476 @@ async function PublisherWalletContent({
       stripeAccount.manualPayoutsEnabled,
   );
 
+  const primaryWallet = wallets[0];
+
   return (
-    <main className="min-h-screen bg-[#f6f8f7] text-[#12211c] antialiased">
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/90 backdrop-blur-md">
-        <div className="flex h-[72px] items-center justify-between px-6 sm:px-10 lg:px-14">
-          <Link href="/" aria-label="LinkLedger home" className="inline-flex items-center gap-2.5 text-[19px] font-bold text-[#18372e]">
-            <span className="grid size-8 place-items-center rounded-[4px] bg-[#0e7a5a] text-[17px] text-white">L</span>
-            LinkLedger
-          </Link>
-          <PublisherAccountMenu />
-        </div>
-      </header>
+    <main className="min-h-screen w-full bg-[#f3f6f4] text-[#12211c]">
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* Page heading */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-[26px] font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+                Wallet
+              </h1>
 
-      <div className="w-full max-w-none px-5 pb-12 pt-8 sm:px-8 lg:px-12 xl:px-16 sm:pt-10">
-        <Link
-          href="/publisher/dashboard"
-          className="mb-5 inline-flex items-center gap-2 text-[12px] font-medium text-[#748179] transition-colors hover:text-[#0e7a5a]"
-        >
-          <ArrowLeft size={14} />
-          Publisher dashboard
-        </Link>
-
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dfe7e2] pb-6">
-          <div> 
-            <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase text-[#39705e]">
-              <Wallet size={14} />
-              Publisher finances
+              <span
+                className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-[11px] font-semibold ${
+                  eligibleForPayout
+                    ? "border-[#cce9dc] bg-[#eaf6f0] text-[#0a6149]"
+                    : "border-[#e5eae8] bg-white text-[#6b7c75]"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    eligibleForPayout ? "bg-[#0e7a5a]" : "bg-[#9aa7a1]"
+                  }`}
+                />
+                {eligibleForPayout
+                  ? "Stripe payouts enabled"
+                  : "Stripe setup required"}
+              </span>
             </div>
-            <h1 className="text-[32px] font-semibold leading-tight text-[#18372e] sm:text-[38px]">
-              Wallet
-            </h1>
-            <p className="mt-2 max-w-[620px] text-[13px] leading-6 text-[#748179]">
-              Track order earnings as they move from pending to available after advertiser approval.
+
+            <p className="mt-1.5 text-[13px] leading-5 text-[#6b7c75]">
+              Track your earnings, available balance and payout activity.
             </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <span className="text-[12px] text-[#82918b]">
+              Publisher account
+            </span>
+            <PublisherAccountMenu />
           </div>
         </div>
 
-        <section className="mt-6">
+        {/* Stripe Connect */}
+        <section className="mb-6">
           <StripeConnectPanel
             account={stripeAccount}
-            currencies={wallets.map((wallet) => wallet.currency)}
+            currencies={wallets.map((w) => w.currency)}
             configurationReady={connectConfigurationReady}
             configurationMessage={connectConfigurationMessage}
           />
         </section>
 
-        <section className="mt-7" aria-labelledby="wallet-balances-title">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="wallet-balances-title" className="text-[15px] font-semibold text-[#29463a]">
-              Balances by currency
-            </h2>
-          </div>
+        {/* Wallet balance */}
+        {primaryWallet ? (
+          <section className="mb-8 overflow-hidden rounded-xl border border-[#e0e7e3] bg-white shadow-[0_1px_3px_rgba(18,33,28,0.035)]">
+            <div className="flex flex-col gap-3 border-b border-[#edf0ee] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[15px] font-bold text-[#12211c]">
+                  Wallet overview
+                </h2>
 
-          {wallets.length ? (
-            <div className="space-y-4">
-              {wallets.map((wallet) => (
-                <div key={wallet.id} className="overflow-hidden rounded-[4px] border border-[#dfe5e1] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#e7ece9] px-4 py-3 sm:px-5">
-                    <span className="text-[11px] font-bold text-[#3d6652]">{wallet.currency}</span>
-                    <span className="text-[10px] text-[#87928b]">Wallet balance</span>
-                  </div>
-                  <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-                    {[
-                      ["Available balance", wallet.availableBalance],
-                      ["Total earnings", wallet.totalEarned],
-                      ["Pending balance", wallet.pendingBalance],
-                      ["On-hold balance", wallet.onHoldBalance],
-                      ["Total withdrawn", wallet.totalWithdrawn],
-                    ].map(([label, amount], index) => (
-                      <div
-                        key={label as string}
-                        className={`min-w-0 px-4 py-4 sm:px-5 ${index > 0 ? "border-l border-[#edf1ee]" : ""} ${index >= 2 ? "border-t border-[#edf1ee] lg:border-t-0" : ""}`}
-                      >
-                        <dt className="text-[10px] font-medium text-[#78857e]">{label as string}</dt>
-                        <dd className={`mt-2 break-words text-[16px] font-semibold tabular-nums ${index === 0 ? "text-[#176b50]" : "text-[#243c32]"}`}>
-                          {formatCurrency(amount as { toString(): string }, wallet.currency)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {eligibleForPayout && stripeAccount?.defaultCurrency === wallet.currency && minimumWithdrawalAmount && (
-                    <div className="px-4 pb-4 sm:px-5">
+                <span className="rounded-md border border-[#e5eae8] bg-[#f6f8f7] px-2 py-0.5 text-[11px] font-semibold text-[#5f6f69]">
+                  {primaryWallet.currency}
+                </span>
+              </div>
+
+              <Link
+                href="/publisher/wallet?connect=manage"
+                className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-[#e0e7e3] bg-white px-3 text-[12px] font-semibold text-[#52645c] transition hover:border-[#bfd9cc] hover:bg-[#f6faf7] hover:text-[#0e7a5a] sm:self-auto"
+              >
+                Manage Stripe Connect
+                <ArrowRight size={13} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 lg:p-5">
+              <div className="rounded-lg border border-[#dcebe2] bg-[#f0f8f3] p-4">
+                <p className="text-[12px] font-medium text-[#5f6f69]">
+                  Available to withdraw
+                </p>
+
+                <p className="mt-2 text-[22px] font-bold tracking-tight text-[#0a6149] tabular-nums">
+                  {formatCurrency(
+                    primaryWallet.availableBalance,
+                    primaryWallet.currency,
+                  )}
+                </p>
+
+                <p className="mt-1 text-[11px] text-[#71877c]">
+                  Ready for payout
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#e5eae8] bg-white p-4">
+                <p className="text-[12px] font-medium text-[#6b7c75]">
+                  Pending approval
+                </p>
+
+                <p className="mt-2 text-[22px] font-bold tracking-tight text-[#12211c] tabular-nums">
+                  {formatCurrency(
+                    primaryWallet.pendingBalance,
+                    primaryWallet.currency,
+                  )}
+                </p>
+
+                <p className="mt-1 text-[11px] text-[#8a9791]">
+                  Awaiting advertiser approval
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#e5eae8] bg-white p-4">
+                <p className="text-[12px] font-medium text-[#6b7c75]">
+                  Total earned
+                </p>
+
+                <p className="mt-2 text-[22px] font-bold tracking-tight text-[#12211c] tabular-nums">
+                  {formatCurrency(
+                    primaryWallet.totalEarned,
+                    primaryWallet.currency,
+                  )}
+                </p>
+
+                <p className="mt-1 text-[11px] text-[#8a9791]">
+                  Lifetime earnings
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-[#e5eae8] bg-white p-4">
+                <p className="text-[12px] font-medium text-[#6b7c75]">
+                  Total withdrawn
+                </p>
+
+                <p className="mt-2 text-[22px] font-bold tracking-tight text-[#12211c] tabular-nums">
+                  {formatCurrency(
+                    primaryWallet.totalWithdrawn,
+                    primaryWallet.currency,
+                  )}
+                </p>
+
+                <p className="mt-1 text-[11px] text-[#8a9791]">
+                  Lifetime withdrawals
+                </p>
+              </div>
+            </div>
+
+            {/* Withdrawal form */}
+            {eligibleForPayout &&
+              stripeAccount?.defaultCurrency === primaryWallet.currency &&
+              minimumWithdrawalAmount && (
+                <div className="border-t border-[#edf0ee] bg-[#fafcfb] px-5 py-5">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                      <h3 className="text-[14px] font-bold text-[#12211c]">
+                        Withdraw funds
+                      </h3>
+
+                      <p className="mt-1 text-[12px] text-[#718079]">
+                        Transfer your available balance to your connected bank
+                        account.
+                      </p>
+                    </div>
+
+                    <div className="w-full lg:max-w-[340px]">
+                      <label className="mb-1.5 block text-[12px] font-semibold text-[#52645c]">
+                        Withdrawal amount ({primaryWallet.currency})
+                      </label>
+
                       <PublisherWithdrawalForm
-                        walletId={wallet.id}
-                        currency={wallet.currency}
-                        availableBalance={wallet.availableBalance.toFixed(getCurrencyMinorUnitExponent(wallet.currency))}
+                        walletId={primaryWallet.id}
+                        currency={primaryWallet.currency}
+                        availableBalance={primaryWallet.availableBalance.toFixed(
+                          getCurrencyMinorUnitExponent(primaryWallet.currency),
+                        )}
                         minimumAmount={minimumWithdrawalAmount}
                         amountStep={minimumWithdrawalStep}
                         idempotencyKey={randomUUID()}
                       />
                     </div>
-                  )}
-                  {eligibleForPayout && stripeAccount?.defaultCurrency === wallet.currency && !minimumWithdrawalAmount && (
-                    <p className="border-t border-[#e7ece9] px-4 py-3 text-[10px] text-[#89651d] sm:px-5">
-                      Withdrawal is unavailable until PUBLISHER_MINIMUM_WITHDRAWAL_AMOUNT is configured.
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="border border-dashed border-[#cbd7cf] bg-white/70 px-5 py-8 text-center">
-              <p className="text-[13px] font-semibold text-[#30483d]">No wallet balance yet</p>
-              <p className="mx-auto mt-1 max-w-[440px] text-[11px] leading-5 text-[#849088]">
-                Wallet balances appear when an order payment is captured. Earnings become available after the advertiser approves the completed order.
-              </p>
-            </div>
-          )}
-        </section>
+                  </div>
 
-        <section className="mt-9" aria-labelledby="wallet-transactions-title">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                  <p className="mt-3 text-[11px] text-[#82918b]">
+                    Minimum withdrawal{" "}
+                    {formatCurrency(
+                      { toString: () => minimumWithdrawalAmount },
+                      primaryWallet.currency,
+                    )}{" "}
+                    · Transfers to connected bank account
+                  </p>
+                </div>
+              )}
+          </section>
+        ) : (
+          <section className="mb-8 rounded-xl border border-dashed border-[#c5d9ce] bg-white px-6 py-12 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#eef6f1] text-[#0e7a5a]">
+              <span className="text-xl font-semibold">$</span>
+            </div>
+
+            <h2 className="mt-3 text-[15px] font-bold text-[#12211c]">
+              No wallet balance yet
+            </h2>
+
+            <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-5 text-[#718079]">
+              Wallet balances will appear here when an order payment is
+              captured.
+            </p>
+          </section>
+        )}
+
+        {/* Transaction history */}
+        <section>
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 id="wallet-transactions-title" className="text-[15px] font-semibold text-[#29463a]">
+              <h2 className="text-[17px] font-bold text-[#12211c]">
                 Transaction history
               </h2>
-              <p className="mt-1 text-[11px] text-[#87928b]">
-                {transactionCount.toLocaleString("en-US")} {transactionCount === 1 ? "transaction" : "transactions"}
+
+              <p className="mt-1 text-[12px] text-[#82918b]">
+                Your earnings, withdrawals and wallet adjustments.
               </p>
             </div>
+
+            <span className="text-[12px] font-medium text-[#6b7c75]">
+              {transactionCount} transaction
+              {transactionCount === 1 ? "" : "s"}
+            </span>
           </div>
 
-          {transactions.length ? (
-            <div className="overflow-x-auto rounded-[4px] border border-[#dfe5e1] bg-white">
-              <table className="w-full min-w-[820px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-[#e3eae5] bg-[#f7f9f7] text-[9px] font-bold uppercase text-[#78857e]">
-                    <th className="px-4 py-3">Transaction ID</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Description</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Related order / payout</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transactions.map((transaction) => {
-                    const isDeduction = transaction.type === "REFUND_DEDUCTION" || transaction.type === "PAYOUT_REQUEST" || transaction.type === "PAYOUT_COMPLETED";
-                    const amountPrefix = transaction.type === "PAYOUT_FAILED" ? "" : isDeduction ? "−" : "+";
-                    const rowStatus = transaction.payoutRequest?.status ?? transaction.status;
-                    const displayStatus = transaction.payoutRequest
-                      ? payoutStatusLabel(transaction.payoutRequest)
-                      : transaction.status.replaceAll("_", " ").toLowerCase();
-                    const amountColor = transaction.type === "PAYOUT_FAILED"
-                      ? "text-[#89651d]"
-                      : isDeduction
-                        ? "text-[#a34a3d]"
-                        : "text-[#244b3b]";
+          {transactions.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#c5d9ce] bg-white px-6 py-12 text-center">
+              <h3 className="text-[14px] font-semibold text-[#12211c]">
+                No transactions yet
+              </h3>
 
-                    return (
-                      <tr key={transaction.id} className="border-b border-[#eef2ef] last:border-0">
-                        <td className="px-4 py-3 text-[10px] font-semibold tabular-nums text-[#4c6257]" title={transaction.id}>
-                          TX-{transaction.id.slice(-8).toUpperCase()}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[11px] text-[#65736c]">
-                          {formatDate(transaction.payoutRequest?.requestedAt ?? transaction.createdAt)}
-                          {transaction.payoutRequest?.status === "COMPLETED" && transaction.payoutRequest.processedAt && (
-                            <span className="mt-1 block text-[9px] text-[#2e7151]">Paid {formatDate(transaction.payoutRequest.processedAt)}</span>
-                          )}
-                        </td>
-                        <td className="max-w-[250px] px-4 py-3 text-[11px] text-[#53645b]">
-                          {transaction.description}
-                          {transaction.payoutRequest?.failureReason && (
-                            <span className="mt-1 block text-[9px] leading-4 text-[#89651d]" title={transaction.payoutRequest.failureReason}>
-                              {transaction.payoutRequest.failureReason.slice(0, 120)}
-                            </span>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[10px] font-medium text-[#65736c]">{transactionLabel(transaction.type)}</td>
-                        <td className={`whitespace-nowrap px-4 py-3 text-right text-[11px] font-semibold tabular-nums ${amountColor}`}>
-                          {amountPrefix}{formatCurrency(transaction.amount, transaction.currency)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-flex whitespace-nowrap px-2 py-1 text-[9px] font-bold ${statusStyle(rowStatus)}`}>
-                            {displayStatus}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[10px]">
-                          {transaction.orderId ? (
-                            <Link href={`/publisher/orders/${transaction.orderId}`} className="inline-flex items-center gap-1 font-semibold text-[#286d5d] hover:text-[#0e7a5a]">
-                              {transaction.orderId.slice(-8).toUpperCase()}
-                              <ArrowRight size={11} />
-                            </Link>
-                          ) : transaction.payoutRequest ? (
-                            <div className="flex flex-col items-start text-[10px] text-[#52645b]" title={transaction.payoutRequest.failureReason ?? undefined}>
-                              {transaction.payoutRequest.stripeTransferId && (
-                                <span>Transfer {transaction.payoutRequest.stripeTransferId.slice(-8).toUpperCase()}</span>
-                              )}
-                              {transaction.payoutRequest.stripePayoutId && (
-                                <span>Bank payout {transaction.payoutRequest.stripePayoutId.slice(-8).toUpperCase()}</span>
-                              )}
-                              {!transaction.payoutRequest.stripeTransferId && !transaction.payoutRequest.stripePayoutId && (
-                                <span>Request {transaction.payoutRequest.id.slice(-8).toUpperCase()}</span>
-                              )}
-                              {(transaction.payoutRequest.status === "FAILED" || (transaction.payoutRequest.status === "PROCESSING" && !transaction.payoutRequest.stripePayoutId)) && transaction.payoutRequest.stripeTransferId && (
-                                <PublisherPayoutRetryForm payoutRequestId={transaction.payoutRequest.id} />
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-[#a0aaa4]">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <p className="mt-1.5 text-[12px] text-[#718079]">
+                Order earnings and adjustments will appear here.
+              </p>
             </div>
           ) : (
-            <div className="border border-dashed border-[#cbd7cf] bg-white/70 px-5 py-8 text-center">
-              <p className="text-[13px] font-semibold text-[#30483d]">No transactions yet</p>
-              <p className="mt-1 text-[11px] text-[#849088]">Order earnings and adjustments will appear here.</p>
-            </div>
+            <>
+              {/* Desktop table */}
+              <div className="hidden overflow-hidden rounded-xl border border-[#e0e7e3] bg-white md:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[860px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#e8eeea] bg-[#f7f9f8] text-[11px] font-semibold uppercase tracking-wide text-[#718079]">
+                        <th className="px-5 py-3.5">Transaction ID</th>
+                        <th className="px-4 py-3.5">Date</th>
+                        <th className="px-4 py-3.5">Description</th>
+                        <th className="px-4 py-3.5">Type</th>
+                        <th className="px-4 py-3.5 text-right">Amount</th>
+                        <th className="px-4 py-3.5">Status</th>
+                        <th className="px-5 py-3.5">Reference</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {transactions.map((tx) => {
+                        const isDeduction =
+                          tx.type === "REFUND_DEDUCTION" ||
+                          tx.type === "PAYOUT_REQUEST" ||
+                          tx.type === "PAYOUT_COMPLETED";
+
+                        const amountPrefix = isDeduction ? "−" : "+";
+
+                        const rowStatus =
+                          tx.payoutRequest?.status ?? tx.status;
+
+                        const displayStatus = tx.payoutRequest
+                          ? payoutStatusLabel(tx.payoutRequest)
+                          : tx.status.replaceAll("_", " ");
+
+                        const amountColor = isDeduction
+                          ? "text-[#a33d3d]"
+                          : "text-[#0a6149]";
+
+                        return (
+                          <tr
+                            key={tx.id}
+                            className="border-t border-[#edf0ee] transition-colors hover:bg-[#fafcfb]"
+                          >
+                            <td className="whitespace-nowrap px-5 py-4 text-[12px] font-semibold tabular-nums text-[#52645c]">
+                              TX-{tx.id.slice(-8).toUpperCase()}
+                            </td>
+
+                            <td className="whitespace-nowrap px-4 py-4 text-[12px] text-[#718079]">
+                              {formatDate(
+                                tx.payoutRequest?.requestedAt ??
+                                  tx.createdAt,
+                              )}
+                            </td>
+
+                            <td className="max-w-[240px] px-4 py-4 text-[13px] text-[#12211c]">
+                              <span className="line-clamp-2">
+                                {tx.description}
+                              </span>
+                            </td>
+
+                            <td className="whitespace-nowrap px-4 py-4 text-[12px] text-[#718079]">
+                              {transactionLabel(tx.type)}
+                            </td>
+
+                            <td
+                              className={`whitespace-nowrap px-4 py-4 text-right text-[13px] font-semibold tabular-nums ${amountColor}`}
+                            >
+                              {amountPrefix}
+                              {formatCurrency(tx.amount, tx.currency)}
+                            </td>
+
+                            <td className="px-4 py-4">
+                              <StatusBadge
+                                status={rowStatus}
+                                label={displayStatus}
+                              />
+                            </td>
+
+                            <td className="whitespace-nowrap px-5 py-4 text-[12px]">
+                              {tx.orderId ? (
+                                <Link
+                                  href={`/publisher/orders/${tx.orderId}`}
+                                  className="font-semibold text-[#0e7a5a] transition hover:text-[#0a6149]"
+                                >
+                                  ORD-{tx.orderId.slice(-4).toUpperCase()}
+                                </Link>
+                              ) : tx.payoutRequest ? (
+                                <div className="flex flex-col items-start gap-1.5">
+                                  <span className="text-[#6b7c75]">
+                                    PO-
+                                    {tx.payoutRequest.id
+                                      .slice(-4)
+                                      .toUpperCase()}
+                                  </span>
+
+                                  {(tx.payoutRequest.status === "FAILED" ||
+                                    (tx.payoutRequest.status ===
+                                      "PROCESSING" &&
+                                      !tx.payoutRequest.stripePayoutId)) &&
+                                    tx.payoutRequest.stripeTransferId && (
+                                      <PublisherPayoutRetryForm
+                                        payoutRequestId={tx.payoutRequest.id}
+                                      />
+                                    )}
+                                </div>
+                              ) : (
+                                <span className="text-[#a0aaa4]">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="space-y-3 md:hidden">
+                {transactions.map((tx) => {
+                  const isDeduction =
+                    tx.type === "REFUND_DEDUCTION" ||
+                    tx.type === "PAYOUT_REQUEST" ||
+                    tx.type === "PAYOUT_COMPLETED";
+
+                  const amountPrefix = isDeduction ? "−" : "+";
+
+                  const rowStatus =
+                    tx.payoutRequest?.status ?? tx.status;
+
+                  const displayStatus = tx.payoutRequest
+                    ? payoutStatusLabel(tx.payoutRequest)
+                    : tx.status.replaceAll("_", " ");
+
+                  const amountColor = isDeduction
+                    ? "text-[#a33d3d]"
+                    : "text-[#0a6149]";
+
+                  return (
+                    <article
+                      key={tx.id}
+                      className="rounded-xl border border-[#e0e7e3] bg-white p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-semibold text-[#12211c]">
+                            {tx.description}
+                          </p>
+
+                          <p className="mt-1 text-[12px] text-[#718079]">
+                            {formatDate(tx.createdAt)} ·{" "}
+                            {transactionLabel(tx.type)}
+                          </p>
+                        </div>
+
+                        <StatusBadge
+                          status={rowStatus}
+                          label={displayStatus}
+                        />
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-[#edf0ee] pt-3">
+                        <span
+                          className={`text-[16px] font-bold tabular-nums ${amountColor}`}
+                        >
+                          {amountPrefix}
+                          {formatCurrency(tx.amount, tx.currency)}
+                        </span>
+
+                        {tx.orderId && (
+                          <Link
+                            href={`/publisher/orders/${tx.orderId}`}
+                            className="text-[12px] font-semibold text-[#0e7a5a]"
+                          >
+                            View order →
+                          </Link>
+                        )}
+                      </div>
+
+                      {tx.payoutRequest &&
+                        (tx.payoutRequest.status === "FAILED" ||
+                          (tx.payoutRequest.status === "PROCESSING" &&
+                            !tx.payoutRequest.stripePayoutId)) &&
+                        tx.payoutRequest.stripeTransferId && (
+                          <div className="mt-3 border-t border-[#edf0ee] pt-3">
+                            <PublisherPayoutRetryForm
+                              payoutRequestId={tx.payoutRequest.id}
+                            />
+                          </div>
+                        )}
+                    </article>
+                  );
+                })}
+              </div>
+            </>
           )}
 
+          {/* Pagination */}
           {totalPages > 1 && (
-            <nav aria-label="Wallet transaction pages" className="mt-4 flex items-center justify-between gap-3">
-              <span className="text-[10px] text-[#849088]">
+            <nav className="mt-5 flex items-center justify-between border-t border-[#e0e7e3] pt-4">
+              <span className="text-[12px] text-[#718079]">
                 Page {page} of {totalPages}
               </span>
-              <div className="flex items-center gap-2">
+
+              <div className="flex gap-2">
                 {page > 1 && (
-                  <Link href={`/publisher/wallet?page=${page - 1}`} className="border border-[#d8e2dc] bg-white px-3 py-2 text-[10px] font-semibold text-[#466253] hover:border-[#9bb9a7]">
+                  <Link
+                    href={`/publisher/wallet?page=${page - 1}`}
+                    className="inline-flex h-9 items-center rounded-lg border border-[#e0e7e3] bg-white px-3.5 text-[12px] font-semibold text-[#52645c] transition hover:border-[#bfd9cc] hover:bg-[#f6faf7]"
+                  >
                     Previous
                   </Link>
                 )}
+
                 {page < totalPages && (
-                  <Link href={`/publisher/wallet?page=${page + 1}`} className="inline-flex items-center gap-1 border border-[#d8e2dc] bg-white px-3 py-2 text-[10px] font-semibold text-[#466253] hover:border-[#9bb9a7]">
-                    Next <ArrowRight size={12} />
+                  <Link
+                    href={`/publisher/wallet?page=${page + 1}`}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#e0e7e3] bg-white px-3.5 text-[12px] font-semibold text-[#52645c] transition hover:border-[#bfd9cc] hover:bg-[#f6faf7]"
+                  >
+                    Next
+                    <ArrowRight size={13} />
                   </Link>
                 )}
               </div>
             </nav>
           )}
         </section>
+
+        <footer className="mt-10 border-t border-[#e0e7e3] pt-5 text-center text-[11px] text-[#8a9791]">
+          © 2026 LinkLedger
+        </footer>
       </div>
     </main>
   );

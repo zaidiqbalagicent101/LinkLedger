@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -5,7 +6,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Globe2,
   ShieldCheck,
+  ChartNoAxesCombined,
+  Users,
 } from "lucide-react";
 import { PublisherWebsiteForm } from "@/components/publisher/PublisherWebsiteForm";
 import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
@@ -46,169 +50,198 @@ export default async function EditPublisherWebsitePage({
 
   if (!website) notFound();
 
-  const monogram = website.websiteName.trim().charAt(0).toUpperCase() || "L";
+  const stats = [
+    {
+      label: "Monthly traffic",
+      value: website.monthlyTraffic.toLocaleString(),
+      description: "Reported monthly visitors",
+      icon: Users,
+    },
+    {
+      label: "Domain Rating",
+      value: website.domainRating ?? "—",
+      description: "Out of 100",
+      icon: ChartNoAxesCombined,
+    },
+    {
+      label: "Domain Authority",
+      value: website.domainAuthority ?? "—",
+      description: "Out of 100",
+      icon: Globe2,
+    },
+  ];
 
   return (
-    <main className="min-h-screen w-full bg-[#f6f8f7] text-[#12211c] antialiased">
+    <main className="min-h-screen w-full bg-[#f3f6f4] text-[#12211c] antialiased">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/80 backdrop-blur-md">
-        <div className="flex h-[72px] w-full items-center justify-between px-6 sm:px-10 lg:px-14">
+      {/* <header className="sticky top-0 z-40 w-full border-b border-[#e0e7e3] bg-white/90 backdrop-blur-xl">
+        <div className="flex min-h-[68px] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             aria-label="LinkLedger home"
-            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
+            className="group flex items-center gap-2.5"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[17px] text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0e7a5a] text-lg font-bold text-white shadow-[0_4px_12px_-4px_rgba(14,122,90,0.4)] transition-colors group-hover:bg-[#0a6149]">
               L
             </span>
-            LinkLedger
+
+            <span className="text-[19px] font-extrabold tracking-[-0.7px] text-[#12211c]">
+              LinkLedger
+            </span>
           </Link>
 
-          <PublisherAccountMenu />
-        </div>
-      </header>
-
-      {/* One continuous full-width page */}
-      <section className="w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[#82918b]"
-        >
-          <Link
-            href="/publisher/websites"
-            className="rounded-md transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-          >
-            My websites
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-medium text-[#12211c]">Edit website</span>
-        </nav>
-
-        {/* Hero banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#0b2e24] bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[length:22px_22px] px-7 py-9 text-white sm:px-10 sm:py-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-[#0e7a5a]/30 blur-3xl"
-          />
-
-          <div className="relative flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex min-w-0 items-start gap-5">
-              <span
-                aria-hidden="true"
-                className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#0e7a5a] text-3xl font-semibold text-white ring-1 ring-emerald-300/40 sm:size-20 sm:text-4xl"
-              >
-                {monogram}
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-full border border-[#dcebe2] bg-white px-3 py-1.5 lg:flex">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0e7a5a] opacity-40" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0e7a5a]" />
               </span>
 
-              <div className="min-w-0">
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
-                  <span className="size-1.5 rounded-full bg-emerald-300" />
-                  Publisher workspace
-                </div>
+              <span className="text-[12px] font-medium text-[#0a6149]">
+                Publisher workspace
+              </span>
+            </div>
 
-                <h1 className="break-words text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[46px]">
-                  Edit {website.websiteName}
-                </h1>
+            <PublisherAccountMenu />
+          </div>
+        </div>
+      </header> */}
 
-                <a
-                  href={website.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex max-w-full items-center gap-1 break-all text-[14px] font-medium text-emerald-100/80 transition-colors hover:text-white"
+      {/* Page content */}
+      <section className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-none">
+
+          {/* Page header */}
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="break-words text-[26px] font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+                Edit website
+              </h1>
+
+              <p className="mt-1 max-w-xl text-[13px] leading-5 text-[#6b7c75]">
+                Update your publication information, audience details
+                and website metrics for potential advertisers.
+              </p>
+
+              <a
+                href={website.websiteUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-[12px] font-semibold text-[#0e7a5a] transition-colors hover:text-[#0a6149]"
+              >
+                {website.websiteName}
+                <ArrowUpRight size={13} className="shrink-0" />
+              </a>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#dcebe2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0a6149]">
+              <ShieldCheck size={14} />
+              Approval protected
+            </div>
+          </div>
+
+          {/* Website statistics */}
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {stats.map((stat) => {
+              const Icon = stat.icon;
+
+              return (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]"
                 >
-                  {website.websiteUrl}
-                  <ArrowUpRight size={14} className="shrink-0" />
-                </a>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-medium text-[#6b7c75]">
+                      {stat.label}
+                    </span>
 
-                <p className="mt-3 max-w-[560px] text-[15px] leading-relaxed text-emerald-50/75">
-                  Update your website information and keep your publication
-                  details accurate for potential advertisers.
-                </p>
+                    <Icon size={18} className="text-[#0e7a5a]" />
+                  </div>
+
+                  <div className="mt-3 break-words text-[28px] font-bold tracking-tight tabular-nums text-[#12211c]">
+                    {stat.value}
+                  </div>
+
+                  <div className="mt-1 text-[12px] text-[#6b7c75]">
+                    {stat.description}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Approval notice */}
+          <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6f0] text-[#0e7a5a]">
+              <ShieldCheck size={19} />
+            </span>
+
+            <div className="min-w-0">
+              <h3 className="text-[13px] font-bold text-[#203d33]">
+                Website approval status is protected
+              </h3>
+
+              <p className="mt-1 text-[12px] leading-5 text-[#6b7c75]">
+                You can update your submitted website details.
+                Only an administrator can change its approval status.
+              </p>
+            </div>
+          </div>
+
+          {/* Website form */}
+          <div className="w-full overflow-hidden rounded-2xl border border-[#e0e7e3] bg-white shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
+            <div className="border-b border-[#edf0ee] px-5 py-5 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf6f0] text-[#0e7a5a]">
+                  <Globe2 size={19} />
+                </span>
+
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-bold text-[#12211c]">
+                    Website information
+                  </h2>
+
+                  <p className="mt-1 text-[12px] text-[#6b7c75]">
+                    Make changes to your submitted publication details.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <dl className="grid shrink-0 grid-cols-3 gap-3 xl:w-[540px]">
-              <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
-                <dt className="text-xs text-emerald-100/70">Monthly traffic</dt>
-                <dd className="mt-1 break-words text-2xl font-semibold tabular-nums">
-                  {website.monthlyTraffic.toLocaleString()}
-                </dd>
-              </div>
-              <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
-                <dt className="text-xs text-emerald-100/70">Domain Rating</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                  {website.domainRating ?? "Not provided"}
-                </dd>
-              </div>
-              <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
-                <dt className="text-xs text-emerald-100/70">Domain Authority</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                  {website.domainAuthority ?? "Not provided"}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-
-        {/* Review Notice */}
-        <div className="mt-5 flex items-start gap-4 rounded-2xl border border-[#dcebe3] bg-[#edf6f1] px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#0e7a5a]">
-            <ShieldCheck size={19} />
-          </span>
-
-          <div>
-            <p className="text-sm font-semibold text-[#12211c]">
-              Approval status is protected
-            </p>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#5f6f69]">
-              You can update your submitted website details. Only an
-              administrator can change its approval status.
-            </p>
-          </div>
-        </div>
-
-        {/* Website Form */}
-        <div className="mt-5 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)] sm:p-8 xl:p-10">
-          <div className="mb-8 border-b border-[#e5eae8] pb-5">
-            <h2 className="text-[22px] font-semibold tracking-tight">
-              Website information
-            </h2>
-            <p className="mt-1.5 text-sm text-[#5f6f69]">
-              Make changes to your submitted publication details below.
-            </p>
+            <div className="w-full p-4 sm:p-6 lg:p-7">
+              <PublisherWebsiteForm website={website} />
+            </div>
           </div>
 
-          <PublisherWebsiteForm website={website} />
-        </div>
-
-        {/* Back Link */}
-        <Link
-          href="/publisher/websites"
-          className="group mt-6 inline-flex items-center gap-2 rounded-md text-sm font-semibold text-[#5f6f69] transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-        >
-          <ArrowLeft
-            size={15}
-            className="transition-transform duration-200 group-hover:-translate-x-0.5"
-          />
-          Back to my websites
-        </Link>
-      </section>
-
-      {/* Footer */}
-      <footer className="mt-6 border-t border-[#e5eae8] bg-white">
-        <div className="flex w-full flex-col justify-between gap-2 px-6 py-6 text-[13px] text-[#82918b] sm:flex-row sm:px-10 lg:px-14">
-          <span>© 2026 LinkLedger</span>
-
+          {/* Back link */}
           <Link
             href="/publisher/websites"
-            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-[#0e7a5a]"
+            className="group mt-6 inline-flex items-center gap-2 rounded-lg text-[13px] font-semibold text-[#5f6f69] transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0e7a5a]"
           >
-            My websites
-            <ArrowRight size={13} />
+            <ArrowLeft
+              size={15}
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
+            />
+
+            Back to my websites
           </Link>
+
+          {/* Footer */}
+          <footer className="mt-8 flex flex-col gap-2 border-t border-[#e0e7e3] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] text-[#8a9791]">
+              © 2026 LinkLedger. All rights reserved.
+            </p>
+
+            <Link
+              href="/publisher/websites"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#82918b] transition-colors hover:text-[#0e7a5a]"
+            >
+              My websites
+              <ArrowRight size={13} />
+            </Link>
+          </footer>
         </div>
-      </footer>
+      </section>
     </main>
   );
 }

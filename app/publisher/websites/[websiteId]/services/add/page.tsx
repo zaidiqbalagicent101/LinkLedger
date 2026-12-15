@@ -9,7 +9,6 @@ import {
   Globe2,
   Wallet,
   FileText,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -49,16 +48,16 @@ export default async function AddWebsiteServicePage({
   const servicesUrl = `/publisher/websites/${website.id}/services`;
 
   return (
-    <main className="min-h-screen w-full bg-[#f6f8f7] text-[#12211c] antialiased">
+    <main className="min-h-screen w-full bg-[#f3f6f4] text-[#12211c] antialiased">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/80 backdrop-blur-md">
-        <div className="flex h-[72px] w-full items-center justify-between px-6 sm:px-10 lg:px-14">
+      {/* <header className="sticky top-0 z-30 border-b border-[#e0e7e3] bg-white">
+        <div className="flex h-14 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             aria-label="LinkLedger home"
-            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
+            className="inline-flex items-center gap-2.5 text-[17px] font-bold tracking-tight text-[#12211c]"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[17px] text-white">
+            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[16px] text-white">
               L
             </span>
             LinkLedger
@@ -66,15 +65,18 @@ export default async function AddWebsiteServicePage({
 
           <PublisherAccountMenu />
         </div>
-      </header>
+      </header> */}
 
-      {/* Main Content */}
-      <section className="w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
+      {/* Page content */}
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* Breadcrumb */}
-        <div className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[#82918b]">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-5 flex flex-wrap items-center gap-2 text-[12px] sm:text-[13px]"
+        >
           <Link
             href={`/publisher/websites/${website.id}`}
-            className="rounded-sm transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+            className="text-[#718079] transition-colors hover:text-[#0e7a5a]"
           >
             My websites
           </Link>
@@ -83,284 +85,242 @@ export default async function AddWebsiteServicePage({
 
           <Link
             href={servicesUrl}
-            className="rounded-sm transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+            className="text-[#718079] transition-colors hover:text-[#0e7a5a]"
           >
             Services &amp; pricing
           </Link>
 
           <span className="text-[#c1cbc6]">/</span>
 
-          <span className="font-medium text-[#12211c]">
+          <span className="font-semibold text-[#263b32]">
             Add service
           </span>
-        </div>
+        </nav>
 
-        {/* Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#0b2e24] bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[length:22px_22px] px-7 py-9 text-white sm:px-10 sm:py-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-[#0e7a5a]/30 blur-3xl"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -bottom-32 size-72 rounded-full bg-emerald-400/10 blur-3xl"
-          />
-
-          <div className="relative flex flex-col justify-between gap-8 xl:flex-row xl:items-center">
-            <div className="min-w-0 max-w-3xl">
-              <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
-                <BriefcaseBusiness size={14} className="shrink-0" />
-                <span className="truncate">{website.websiteName}</span>
-              </div>
-
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                Services &amp; pricing
-              </p>
-
-              <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[46px]">
-                Create a new service
+        {/* Page heading */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[25px] font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+                Add new service
               </h1>
 
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-emerald-50/75 sm:text-[15px]">
-                Create a named offer with clear pricing and publishing terms.
-                Give advertisers a straightforward understanding of what your
-                publication offers.
-              </p>
-            </div>
-
-            <div className="grid shrink-0 grid-cols-2 gap-3 sm:min-w-[340px]">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-5">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-emerald-200">
-                  <Globe2 size={18} />
-                </span>
-
-                <p className="mt-4 text-xs text-emerald-100/70">
-                  Website
-                </p>
-
-                <p className="mt-1 break-words text-lg font-semibold">
-                  {website.websiteName}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-5">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-emerald-200">
-                  <Sparkles size={18} />
-                </span>
-
-                <p className="mt-4 text-xs text-emerald-100/70">
-                  New listing
-                </p>
-
-                <p className="mt-1 text-lg font-semibold">
-                  Add service
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Information Notice */}
-        <div className="mt-5 flex items-start gap-4 rounded-2xl border border-[#dcebe3] bg-[#edf6f1] px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#0e7a5a]">
-            <ShieldCheck size={19} />
-          </span>
-
-          <div>
-            <p className="text-[13px] font-semibold text-[#203d33]">
-              Keep your offers clear and transparent
-            </p>
-
-            <p className="mt-1 text-[12px] leading-relaxed text-[#5f6f69]">
-              Provide accurate pricing, delivery timelines and publishing
-              terms so advertisers can understand exactly what each service
-              includes.
-            </p>
-          </div>
-        </div>
-
-        {/* Service Overview Cards */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <InfoCard
-            icon={<Wallet size={18} />}
-            title="Set your pricing"
-            description="Define a clear price and choose the currency for your offer."
-          />
-
-          <InfoCard
-            icon={<FileText size={18} />}
-            title="Define service terms"
-            description="Specify content requirements, link options and publishing guidelines."
-          />
-
-          <InfoCard
-            icon={<Globe2 size={18} />}
-            title="Showcase your offer"
-            description="Help advertisers understand what your website can provide."
-          />
-        </div>
-
-        {/* Form and Sidebar */}
-        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-          {/* Main Form */}
-          <section className="min-w-0 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)] sm:p-8">
-            <div className="mb-7 flex flex-col justify-between gap-4 border-b border-[#eef2f0] pb-6 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-                  <BriefcaseBusiness size={19} />
-                </span>
-
-                <div>
-                  <h2 className="text-[18px] font-semibold text-[#12211c]">
-                    Service information
-                  </h2>
-
-                  <p className="mt-1 text-sm text-[#82918b]">
-                    Enter the offer details, pricing and publishing terms.
-                  </p>
-                </div>
-              </div>
-
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#dcebe3] bg-[#eaf5ef] px-3 py-1.5 text-xs font-semibold text-[#0a6149]">
-                <Sparkles size={13} />
-                New service
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#dcebe2] bg-[#eaf6f0] px-2.5 py-1 text-[11px] font-semibold text-[#0a6149]">
+                <BriefcaseBusiness size={12} />
+                New listing
               </span>
             </div>
 
-            <PublisherServiceForm
-              websiteId={website.id}
-              currencyOptions={currencyOptions}
-            />
+            <p className="mt-1.5 text-[13px] leading-5 text-[#6b7c75]">
+              Create a service offer and define its pricing and publishing
+              terms.
+            </p>
+          </div>
+
+          <Link
+            href={servicesUrl}
+            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-[#dfe7e2] bg-white px-3.5 text-[12px] font-semibold text-[#52645c] transition hover:border-[#bfd9cc] hover:bg-[#f8fbf9] hover:text-[#0e7a5a] sm:self-auto"
+          >
+            <ArrowLeft size={14} />
+            Back to services
+          </Link>
+        </div>
+
+        {/* Website context */}
+        <section className="mb-6 flex flex-col gap-3 rounded-xl border border-[#e0e7e3] bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#eaf6f0] text-[#0e7a5a]">
+              <Globe2 size={19} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#82918b]">
+                Adding service for
+              </p>
+
+              <p className="mt-0.5 truncate text-[15px] font-semibold text-[#12211c]">
+                {website.websiteName}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href={`/publisher/websites/${website.id}`}
+            className="inline-flex items-center gap-1.5 self-start text-[12px] font-semibold text-[#0e7a5a] transition hover:text-[#0a6149] sm:self-center"
+          >
+            View website
+            <ArrowRight size={13} />
+          </Link>
+        </section>
+
+        {/* Information notice */}
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-[#dcebe3] bg-[#edf6f1] px-4 py-3.5">
+          <ShieldCheck
+            size={18}
+            className="mt-0.5 shrink-0 text-[#0e7a5a]"
+          />
+
+          <div>
+            <p className="text-[13px] font-semibold text-[#244537]">
+              Keep your service details accurate
+            </p>
+
+            <p className="mt-1 text-[12px] leading-5 text-[#60776a]">
+              Clear pricing, delivery timelines and publishing requirements
+              help advertisers understand exactly what they are purchasing.
+            </p>
+          </div>
+        </div>
+
+        {/* Main content */}
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_290px]">
+          {/* Service form */}
+          <section className="min-w-0 overflow-hidden rounded-xl border border-[#e0e7e3] bg-white shadow-[0_1px_3px_rgba(18,33,28,0.035)]">
+            <div className="border-b border-[#edf0ee] px-5 py-5 sm:px-6">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#eaf6f0] text-[#0e7a5a]">
+                  <BriefcaseBusiness size={19} />
+                </div>
+
+                <div>
+                  <h2 className="text-[17px] font-bold text-[#12211c]">
+                    Service information
+                  </h2>
+
+                  <p className="mt-1 text-[13px] leading-5 text-[#718079]">
+                    Enter the details of the service you want to offer.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6">
+              <PublisherServiceForm
+                websiteId={website.id}
+                currencyOptions={currencyOptions}
+              />
+            </div>
           </section>
 
           {/* Sidebar */}
           <aside className="space-y-5">
-            <div className="rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)]">
+            {/* Publishing checklist */}
+            <section className="rounded-xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.035)]">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-                  <ShieldCheck size={18} />
-                </span>
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#eaf6f0] text-[#0e7a5a]">
+                  <CheckCircle2 size={18} />
+                </div>
 
-                <h3 className="text-sm font-semibold text-[#12211c]">
-                  Before you publish
+                <h3 className="text-[14px] font-bold text-[#12211c]">
+                  Publishing checklist
                 </h3>
               </div>
 
-              <p className="mt-4 text-[13px] leading-relaxed text-[#5f6f69]">
-                Review these important details when creating your service
-                listing.
+              <p className="mt-3 text-[12px] leading-5 text-[#718079]">
+                Review these details before creating your listing.
               </p>
 
               <div className="mt-5 space-y-4">
-                <ChecklistItem label="Use a clear service name" />
-                <ChecklistItem label="Set accurate pricing" />
-                <ChecklistItem label="Define delivery time" />
-                <ChecklistItem label="Specify link options" />
-                <ChecklistItem label="Add publishing guidelines" />
+                <ChecklistItem label="Clear service name" />
+                <ChecklistItem label="Accurate pricing and currency" />
+                <ChecklistItem label="Defined delivery timeline" />
+                <ChecklistItem label="Link placement options" />
+                <ChecklistItem label="Publishing requirements" />
               </div>
-            </div>
+            </section>
 
-            <div className="rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)]">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-                <Globe2 size={18} />
-              </span>
+            {/* Pricing information */}
+            <section className="rounded-xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.035)]">
+              <div className="flex items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#f0f5f2] text-[#526b5e]">
+                  <Wallet size={18} />
+                </div>
 
-              <h3 className="mt-4 text-sm font-semibold text-[#12211c]">
-                Multiple service offers
-              </h3>
+                <h3 className="text-[14px] font-bold text-[#12211c]">
+                  Pricing details
+                </h3>
+              </div>
 
-              <p className="mt-2 text-[13px] leading-relaxed text-[#5f6f69]">
-                You can create multiple offers for the same website, each
-                with its own pricing, delivery time and publishing terms.
+              <p className="mt-3 text-[12px] leading-5 text-[#718079]">
+                Set a price that accurately reflects the work, placement
+                and publishing value included in your offer.
               </p>
-            </div>
+            </section>
 
+            {/* Service guidelines */}
+            <section className="rounded-xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.035)]">
+              <div className="flex items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#f0f5f2] text-[#526b5e]">
+                  <FileText size={18} />
+                </div>
+
+                <h3 className="text-[14px] font-bold text-[#12211c]">
+                  Service guidelines
+                </h3>
+              </div>
+
+              <p className="mt-3 text-[12px] leading-5 text-[#718079]">
+                You can create multiple offers for the same website. Each
+                offer can have different pricing, delivery times and
+                publishing requirements.
+              </p>
+            </section>
+
+            {/* Back link */}
             <Link
               href={servicesUrl}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dcebe3] bg-[#eaf5ef] px-4 text-sm font-semibold text-[#0a6149] transition-colors hover:bg-[#dcefe4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#dfe7e2] bg-white px-4 text-[13px] font-semibold text-[#52645c] transition hover:border-[#bfd9cc] hover:bg-[#f8fbf9] hover:text-[#0e7a5a]"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft size={14} />
               Back to services
             </Link>
           </aside>
         </div>
 
-        {/* Bottom Navigation */}
-        <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#e5eae8] bg-white p-5 sm:flex-row sm:items-center sm:px-6">
+        {/* Bottom navigation */}
+        <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[#e0e7e3] bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <p className="text-sm font-semibold text-[#12211c]">
-              Managing another website?
+            <p className="text-[13px] font-semibold text-[#12211c]">
+              Manage your existing offers
             </p>
 
-            <p className="mt-1 text-xs text-[#82918b]">
-              Return to your website services to manage your other offers.
+            <p className="mt-1 text-[12px] text-[#82918b]">
+              View and update services listed for this website.
             </p>
           </div>
 
           <Link
             href={servicesUrl}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0e7a5a] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#0e7a5a] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0a6149]"
           >
-            All services
-            <ArrowRight size={15} />
+            View all services
+            <ArrowRight size={14} />
           </Link>
         </div>
-      </section>
+      </div>
 
       {/* Footer */}
-      <footer className="mt-6 border-t border-[#e5eae8] bg-white">
-        <div className="flex w-full flex-col justify-between gap-3 px-6 py-6 text-[13px] text-[#82918b] sm:flex-row sm:items-center sm:px-10 lg:px-14">
+      <footer className="border-t border-[#e0e7e3] bg-white">
+        <div className="flex w-full flex-col gap-2 px-4 py-5 text-[12px] text-[#82918b] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>© 2026 LinkLedger</span>
 
-          <Link
-            href={servicesUrl}
-            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-[#0e7a5a]"
-          >
-            Services &amp; pricing
-            <ArrowRight size={13} />
-          </Link>
+          <span>Publisher workspace</span>
         </div>
       </footer>
     </main>
   );
 }
 
-function InfoCard({
-  icon,
-  title,
-  description,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex min-w-0 items-start gap-4 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-25px_rgba(14,122,90,0.2)]">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-        {icon}
-      </span>
-
-      <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-[#12211c]">
-          {title}
-        </h3>
-
-        <p className="mt-1 text-xs leading-relaxed text-[#82918b]">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function ChecklistItem({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-2.5 text-[13px] text-[#5f6f69]">
-      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#eaf5ef] text-[#0e7a5a]">
-        <CheckCircle2 size={13} />
+    <div className="flex items-center gap-2.5">
+      <span className="flex size-[19px] shrink-0 items-center justify-center rounded-full bg-[#eaf6f0] text-[#0e7a5a]">
+        <CheckCircle2 size={12} />
       </span>
-      {label}
+
+      <span className="text-[12px] font-medium text-[#52645c]">
+        {label}
+      </span>
     </div>
   );
 }

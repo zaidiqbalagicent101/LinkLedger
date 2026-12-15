@@ -35,7 +35,7 @@ const copy = {
     icon: Globe2,
   },
 };
-
+  
 export function AuthShell({
   children,
   role = "login",

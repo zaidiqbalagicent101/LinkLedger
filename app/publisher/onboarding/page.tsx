@@ -9,8 +9,9 @@ import {
   ShieldCheck,
   Globe2,
   Building2,
-  Sparkles,
   CircleCheck,
+  FileText,
+  Image as ImageIcon,
 } from "lucide-react";
 
 import { PublisherProfileForm } from "@/components/publisher/PublisherProfileForm";
@@ -23,7 +24,7 @@ export default function PublisherOnboardingPage() {
     <Suspense
       fallback={
         <main
-          className="min-h-screen w-full animate-pulse bg-[#f6f8f7]"
+          className="min-h-screen w-full bg-[#f3f6f4]"
           aria-busy="true"
         />
       }
@@ -53,16 +54,17 @@ async function PublisherOnboardingContent() {
   const isEditing = Boolean(profile);
 
   return (
-    <main className="min-h-screen w-full bg-[#f6f8f7] text-[#12211c] antialiased">
+    <main className="min-h-screen w-full bg-[#f3f6f4] text-[#12211c] antialiased">
+
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/80 backdrop-blur-md">
-        <div className="flex h-[72px] w-full items-center justify-between px-6 sm:px-10 lg:px-14">
+      <header className="sticky top-0 z-30 border-b border-[#e0e7e3] bg-white/90 backdrop-blur-xl">
+        <div className="flex h-[68px] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
           <Link
             href="/"
             aria-label="LinkLedger home"
-            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
+            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight text-[#12211c]"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[17px] text-white">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#0e7a5a] text-lg text-white">
               L
             </span>
             LinkLedger
@@ -73,148 +75,133 @@ async function PublisherOnboardingContent() {
       </header>
 
       {/* Main Content */}
-      <section className="w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
+      <section className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
+
         {/* Breadcrumb */}
-        <div className="mb-5 flex items-center gap-2 text-[13px] text-[#82918b]">
+        <div className="mb-5 flex items-center gap-2 text-[12px] text-[#82918b]">
           <Link
             href="/publisher/dashboard"
-            className="rounded-sm transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+            className="transition-colors hover:text-[#0e7a5a]"
           >
             Dashboard
           </Link>
-          <span className="text-[#c1cbc6]">/</span>
+          <span>/</span>
           <span className="font-medium text-[#12211c]">
             Publisher profile
           </span>
         </div>
 
-        {/* Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#0b2e24] bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[length:22px_22px] px-7 py-9 text-white sm:px-10 sm:py-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-[#0e7a5a]/30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -bottom-32 size-72 rounded-full bg-emerald-400/10 blur-3xl"
-          />
+        {/* Page Heading */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 className="text-[26px] font-bold tracking-[-0.8px] text-[#12211c] sm:text-[28px]">
+              {isEditing ? "Publisher profile" : "Create your profile"}
+            </h1>
 
-          <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="min-w-0 max-w-3xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
-                <UserRound size={14} />
-                Publisher workspace
-              </div>
-
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
-                {isEditing ? "Manage your account" : "Get started"}
-              </p>
-
-              <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[46px]">
-                {isEditing
-                  ? "Your publisher profile"
-                  : "Build your publisher presence"}
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-emerald-50/75 sm:text-[15px]">
-                {isEditing
-                  ? "Keep your publisher information accurate and up to date. A well-maintained profile helps advertisers understand your publication and partnership opportunities."
-                  : "Introduce your publication, showcase your business and tell advertisers about the audience you reach. Complete your profile to establish your publisher presence on LinkLedger."}
-              </p>
-            </div>
-
-            <div className="grid shrink-0 grid-cols-2 gap-3 sm:min-w-[340px]">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-5">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-emerald-200">
-                  <Globe2 size={18} />
-                </span>
-                <p className="mt-4 text-xs text-emerald-100/70">
-                  Your publication
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {isEditing ? "Manage details" : "Get discovered"}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-5">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 text-emerald-200">
-                  <ShieldCheck size={18} />
-                </span>
-                <p className="mt-4 text-xs text-emerald-100/70">
-                  Profile status
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {isEditing ? "Existing profile" : "Setup required"}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Information Notice */}
-        <div className="mt-5 flex items-start gap-4 rounded-2xl border border-[#dcebe3] bg-[#edf6f1] px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#0e7a5a]">
-            <ShieldCheck size={19} />
-          </span>
-
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-[#203d33]">
+            <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[#718078]">
               {isEditing
-                ? "Keep your publisher profile up to date"
-                : "Make a strong first impression"}
+                ? "Manage your publisher information, business details and public profile."
+                : "Set up your publisher identity and introduce your business to potential advertisers."}
             </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-[#5f6f69]">
-              Accurate publisher details help advertisers understand your
-              publication, evaluate your audience and make better partnership
-              decisions.
+          </div>
+
+          <Link
+            href="/publisher/dashboard"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#dce5df] bg-white px-4 text-[13px] font-semibold text-[#52665b] transition-all hover:border-[#c5d9ce] hover:bg-[#f8fbf9] hover:text-[#0e7a5a]"
+          >
+            <ArrowLeft size={15} />
+            Back to dashboard
+          </Link>
+        </div>
+
+        {/* Overview Cards */}
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.08)]">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#5f6f69]">
+                Publisher identity
+              </span>
+              <UserRound size={18} className="text-[#0e7a5a]" />
+            </div>
+
+            <p className="text-[18px] font-bold tracking-tight text-[#12211c]">
+              {profile?.publisherName || "Not provided"}
+            </p>
+
+            <p className="mt-1 truncate text-[12px] text-[#82918b]">
+              Public publisher name
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.08)]">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#5f6f69]">
+                Business information
+              </span>
+              <Building2 size={18} className="text-[#0e7a5a]" />
+            </div>
+
+            <p className="text-[18px] font-bold tracking-tight text-[#12211c]">
+              {profile?.businessName || "Not provided"}
+            </p>
+
+            <p className="mt-1 truncate text-[12px] text-[#82918b]">
+              Business or organization
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.08)]">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[13px] font-medium text-[#5f6f69]">
+                Profile status
+              </span>
+              <ShieldCheck size={18} className="text-[#0e7a5a]" />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className={`size-2 rounded-full ${isEditing ? "bg-[#0e7a5a]" : "bg-[#d69a35]"}`} />
+
+              <p className="text-[18px] font-bold tracking-tight text-[#12211c]">
+                {isEditing ? "Profile created" : "Setup required"}
+              </p>
+            </div>
+
+            <p className="mt-1 text-[12px] text-[#82918b]">
+              {isEditing
+                ? "Keep your details up to date"
+                : "Complete your publisher details"}
             </p>
           </div>
         </div>
 
-        {/* Profile Overview */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <InfoCard
-            icon={<UserRound size={18} />}
-            title="Publisher identity"
-            description="Your public publisher name and profile information."
-          />
+        {/* Profile Content */}
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
 
-          <InfoCard
-            icon={<Building2 size={18} />}
-            title="Business details"
-            description="Your business identity and contact information."
-          />
+          {/* Main Form */}
+          <section className="min-w-0 rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.06)] sm:p-7 lg:p-8">
 
-          <InfoCard
-            icon={<Globe2 size={18} />}
-            title="Publication presence"
-            description="Tell advertisers about your publication and audience."
-          />
-        </div>
-
-        {/* Form Layout */}
-        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-          {/* Main Form Card */}
-          <section className="min-w-0 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)] sm:p-8">
-            <div className="mb-7 flex flex-col justify-between gap-4 border-b border-[#eef2f0] pb-6 sm:flex-row sm:items-center">
+            {/* Form Header */}
+            <div className="mb-7 flex flex-col justify-between gap-4 border-b border-[#edf0ee] pb-6 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]">
                   <UserRound size={19} />
                 </span>
 
                 <div>
-                  <h2 className="text-[18px] font-semibold text-[#12211c]">
+                  <h2 className="text-[17px] font-bold text-[#12211c]">
                     Profile information
                   </h2>
-                  <p className="mt-1 text-sm text-[#82918b]">
+
+                  <p className="mt-1 text-[12px] text-[#82918b]">
                     {isEditing
                       ? "Update your publisher account details."
-                      : "Enter your details to set up your publisher account."}
+                      : "Enter your information to create your publisher profile."}
                   </p>
                 </div>
               </div>
 
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#dcebe3] bg-[#eaf5ef] px-3 py-1.5 text-xs font-semibold text-[#0a6149]">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#f0f7f3] px-3 py-1.5 text-[11px] font-semibold text-[#28634d]">
                 {isEditing ? (
                   <>
                     <CircleCheck size={13} />
@@ -222,119 +209,135 @@ async function PublisherOnboardingContent() {
                   </>
                 ) : (
                   <>
-                    <Sparkles size={13} />
+                    <UserRound size={13} />
                     New profile
                   </>
                 )}
               </span>
             </div>
 
+            {/* Existing Form Component */}
             <PublisherProfileForm profile={profile} />
+
           </section>
 
-          {/* Sidebar */}
-          <aside className="space-y-5">
-            <div className="rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)]">
+          {/* Right Sidebar */}
+          <aside className="space-y-4">
+
+            {/* Profile Guidance */}
+            <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.06)]">
+
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
+                <span className="grid size-10 place-items-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]">
                   <ShieldCheck size={18} />
                 </span>
-                <h3 className="text-sm font-semibold text-[#12211c]">
-                  Profile checklist
+
+                <h3 className="text-[14px] font-bold text-[#12211c]">
+                  Profile guidelines
                 </h3>
               </div>
 
-              <p className="mt-4 text-[13px] leading-relaxed text-[#5f6f69]">
-                Make sure your information accurately represents your
-                publication and business.
+              <p className="mt-3 text-[12px] leading-5 text-[#718078]">
+                Provide accurate information so advertisers can understand
+                your business and publication.
               </p>
 
               <div className="mt-5 space-y-4">
-                <ChecklistItem label="Publisher name" />
-                <ChecklistItem label="Business information" />
-                <ChecklistItem label="Contact details" />
-                <ChecklistItem label="Publisher description" />
-                <ChecklistItem label="Profile image" />
+                <GuidelineItem
+                  icon={<UserRound size={15} />}
+                  label="Publisher name"
+                  description="Use your professional identity."
+                />
+
+                <GuidelineItem
+                  icon={<Building2 size={15} />}
+                  label="Business details"
+                  description="Add your business information."
+                />
+
+                <GuidelineItem
+                  icon={<Globe2 size={15} />}
+                  label="Country and contact"
+                  description="Provide accurate contact details."
+                />
+
+                <GuidelineItem
+                  icon={<FileText size={15} />}
+                  label="Description"
+                  description="Explain your publication and audience."
+                />
+
+                <GuidelineItem
+                  icon={<ImageIcon size={15} />}
+                  label="Profile image"
+                  description="Use a recognizable profile image."
+                />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)]">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
+            {/* Why Profile Matters */}
+            <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_2px_8px_-4px_rgba(18,33,28,0.06)]">
+
+              <span className="grid size-10 place-items-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]">
                 <Globe2 size={18} />
               </span>
 
-              <h3 className="mt-4 text-sm font-semibold text-[#12211c]">
-                Why your profile matters
+              <h3 className="mt-4 text-[14px] font-bold text-[#12211c]">
+                Build advertiser trust
               </h3>
 
-              <p className="mt-2 text-[13px] leading-relaxed text-[#5f6f69]">
-                Advertisers use publisher information to understand your
-                business, publication niche and potential audience before
-                choosing a partnership.
+              <p className="mt-2 text-[12px] leading-5 text-[#718078]">
+                A clear publisher profile helps advertisers evaluate your
+                business and understand the publication opportunities
+                you offer.
               </p>
             </div>
 
+            {/* Dashboard Link */}
             <Link
               href="/publisher/dashboard"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dcebe3] bg-[#eaf5ef] px-4 text-sm font-semibold text-[#0a6149] transition-colors hover:bg-[#dcefe4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+              className="flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#dce5df] bg-white px-4 text-[13px] font-semibold text-[#52665b] transition-all hover:border-[#c5d9ce] hover:bg-[#f0f7f3] hover:text-[#0e7a5a]"
             >
-              <ArrowLeft size={15} />
-              Back to dashboard
+              Publisher dashboard
+              <ArrowRight size={15} />
             </Link>
+
           </aside>
         </div>
+
+        {/* Footer */}
+        <p className="mt-10 pb-4 text-center text-[11px] text-[#a0aaa5]">
+          © {new Date().getFullYear()} LinkLedger
+        </p>
+
       </section>
-
-      {/* Footer */}
-      <footer className="mt-6 border-t border-[#e5eae8] bg-white">
-        <div className="flex w-full flex-col justify-between gap-3 px-6 py-6 text-[13px] text-[#82918b] sm:flex-row sm:items-center sm:px-10 lg:px-14">
-          <span>© 2026 LinkLedger</span>
-
-          <Link
-            href="/publisher/dashboard"
-            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-[#0e7a5a]"
-          >
-            Publisher dashboard
-            <ArrowRight size={13} />
-          </Link>
-        </div>
-      </footer>
     </main>
   );
 }
 
-function InfoCard({
+function GuidelineItem({
   icon,
-  title,
+  label,
   description,
 }: {
   icon: React.ReactNode;
-  title: string;
+  label: string;
   description: string;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-4 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-25px_rgba(14,122,90,0.2)]">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
+    <div className="flex items-start gap-3">
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f0f7f3] text-[#0e7a5a]">
         {icon}
       </span>
 
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-[#12211c]">{title}</h3>
-        <p className="mt-1 text-xs leading-relaxed text-[#82918b]">
+        <p className="text-[12px] font-semibold text-[#203d33]">
+          {label}
+        </p>
+        <p className="mt-0.5 text-[11px] leading-4 text-[#82918b]">
           {description}
         </p>
       </div>
-    </div>
-  );
-}
-
-function ChecklistItem({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-2.5 text-[13px] text-[#5f6f69]">
-      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#eaf5ef] text-[#0e7a5a]">
-        <CircleCheck size={13} />
-      </span>
-      {label}
     </div>
   );
 }

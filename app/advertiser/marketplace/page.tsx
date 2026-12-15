@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { BuyNowButton } from "@/components/advertiser/BuyNowButton";
 import { AddToCartButton } from "@/components/advertiser/CartActions";
-import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { MarketplaceFilterCheckbox } from "@/components/advertiser/MarketplaceFilterCheckbox";
 import { MarketplaceWebsitePreview } from "@/components/advertiser/MarketplaceWebsitePreview";
 import { requireRole } from "@/lib/auth";
@@ -351,135 +350,25 @@ async function MarketplaceListings({
   const selectCls = `${inputCls} cursor-pointer appearance-none pr-10`;
 
   return (
-    <main className="min-h-screen bg-[#f6f8f7] text-[#12211c] antialiased">
-      {/* Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/85 backdrop-blur-xl">
-        <div className="flex h-[72px] w-full items-center justify-between px-6 sm:px-10 lg:px-14">
-          <Link
-            href="/"
-            aria-label="LinkLedger home"
-            className="group inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
-          >
-            <span className="grid size-9 place-items-center rounded-xl bg-[#0e7a5a] text-[18px] text-white shadow-[0_4px_12px_rgba(14,122,90,0.2)] transition-transform duration-200 group-hover:rotate-[-5deg]">
-              L
-            </span>
-            <span>LinkLedger</span>
+    <main className="h-full w-full overflow-y-auto bg-[#f3f7f4] text-[#12211c] antialiased">
+      <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-10 lg:px-10">
+        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0e7a5a]">Advertiser marketplace</p>
+            <h1 className="mt-2 text-[30px] font-bold leading-tight tracking-[-1px] text-[#12211c] sm:text-[40px]">Find a publisher</h1>
+            <p className="mt-2 max-w-[620px] text-sm leading-6 text-[#718078]">Discover approved websites, compare publishing opportunities and find the right fit for your campaign.</p>
+          </div>
+          <Link href="/advertiser/cart" className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dcebe2] bg-white px-4 text-sm font-semibold text-[#203d33] shadow-sm hover:bg-[#f3f8f5]">
+            <ShoppingCart size={16} className="text-[#0e7a5a]" /> Cart ({cartItems.length})
           </Link>
-
-          <div className="flex items-center gap-4">
-            <Link
-              href="/advertiser/cart"
-              aria-label={`Cart, ${cartItems.length} ${cartItems.length === 1 ? "item" : "items"}`}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dcebe2] px-3 text-[13px] font-semibold text-[#52665b] transition-colors hover:bg-[#f1f7f2] hover:text-[#0e7a5a]"
-            >
-              <ShoppingCart size={16} />
-              <span>Cart</span>
-              <span className="grid min-w-5 place-items-center rounded-full bg-[#e8f3ed] px-1.5 py-0.5 text-[11px] font-bold text-[#0e7a5a]">
-                {cartItems.length}
-              </span>
-            </Link>
-            <Link
-              href="/advertiser/orders"
-              className="hidden items-center gap-2 text-[13px] font-semibold text-[#65766e] transition-colors hover:text-[#0e7a5a] sm:inline-flex"
-            >
-              <CalendarDays size={15} />
-              My orders
-            </Link>
-            <AdvertiserAccountMenu />
-          </div>
         </div>
-      </header>
 
-      <div className="w-full px-4 pb-16 pt-7 sm:px-6 lg:px-8 2xl:px-10">
-        {/* Hero */}
-        <section className="relative isolate overflow-hidden rounded-3xl bg-[#0b2e24] text-white shadow-[0_22px_55px_-35px_rgba(11,46,36,0.65)]">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.075)_1px,transparent_0)] bg-[length:22px_22px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -right-24 -top-36 -z-10 size-[440px] rounded-full bg-[#0e7a5a]/30 blur-[90px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-40 left-[35%] -z-10 size-[300px] rounded-full bg-emerald-400/10 blur-[85px]"
-          />
-
-          <div className="relative grid gap-10 px-7 py-9 sm:px-10 sm:py-11 lg:grid-cols-[1fr_auto] lg:items-end lg:px-12 lg:py-12">
-            <div className="max-w-[680px]">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-100/15 bg-white/[0.08] px-3.5 py-2 text-[11px] font-semibold tracking-wide text-emerald-100">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300 opacity-50" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-300" />
-                </span>
-                ADVERTISER WORKSPACE
-              </div>
-
-              <h1 className="max-w-[620px] text-[36px] font-semibold leading-[1.08] tracking-[-0.045em] sm:text-[48px] lg:text-[56px]">
-                Find the right
-                <span className="block text-emerald-300">
-                  place to publish.
-                </span>
-              </h1>
-
-              <p className="mt-5 max-w-[540px] text-[14px] leading-7 text-emerald-50/70 sm:text-[15px]">
-                Discover quality publishers, compare website metrics and find
-                publishing opportunities that fit your campaign.
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#marketplace-results"
-                  className="group inline-flex min-h-11 items-center gap-2 rounded-xl  px-5 text-[13px] font-bold text-[#0b2e24] shadow-sm transition-all duration-200 hover:-translate-y-0.5  hover:shadow-lg"
-                >
-                  Explore publishers
-                  <ArrowRight
-                    size={16}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </a>
-                <span className="inline-flex items-center gap-2 px-2 text-[12px] font-medium text-emerald-100/65">
-                  <BadgeCheck size={15} className="text-emerald-300" />
-                  Approved websites only
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 lg:min-w-[300px]">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-5 backdrop-blur-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-emerald-100/65">
-                    Matching services 
-                  </span>
-                  {/* <Globe2 size={16} className="text-emerald-300" /> */}
-                </div>
-                <p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">
-                  {total.toLocaleString()}
-                </p>
-           
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-5 backdrop-blur-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-emerald-100/65">
-                    Available niches
-                  </span>
-                </div>
-                <p className="mt-3 text-[32px] font-semibold tracking-tight tabular-nums">
-                  {niches.length.toLocaleString()}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/[0.10] px-7 py-3.5 text-[11px] text-emerald-50/60 sm:px-10 lg:px-12">
-            <span className="inline-flex items-center gap-2">
-              <Sparkles size={13} className="text-emerald-300" />
-              Find publishing opportunities for your next campaign
-            </span>
-          </div>
-        </section>
+        <div className="mb-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#e0e7e3] bg-[#e7ece9] lg:grid-cols-4">
+          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Services</span><BarChart3 size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{total.toLocaleString()}</p><p className="mt-1.5 text-xs text-[#82918b]">Available opportunities</p></div>
+          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Niches</span><Sparkles size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{niches.length}</p><p className="mt-1.5 text-xs text-[#82918b]">Website categories</p></div>
+          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Cart</span><ShoppingCart size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{cartItems.length}</p><p className="mt-1.5 text-xs text-[#82918b]">Items saved</p></div>
+          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Page</span><CalendarDays size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{page}/{totalPages}</p><p className="mt-1.5 text-xs text-[#82918b]">Marketplace results</p></div>
+        </div>
 
         <div className="mt-7 grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)] xl:gap-8">
           <aside className="relative z-10 lg:sticky lg:top-24">
@@ -913,7 +802,7 @@ async function MarketplaceListings({
 
                 <Link
                   href="/advertiser/marketplace"
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[12px] font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-md"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[12px] font-bold !text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-md"
                 >
                   <X size={14} />
                   Clear all filters

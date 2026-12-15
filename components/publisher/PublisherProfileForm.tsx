@@ -1,7 +1,15 @@
+
 "use client";
 
-import { useActionState } from "react";
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import countries from "world-countries";
+import {
+  ArrowRight,
+  LoaderCircle,
+  ChevronDown,
+  CheckCircle2,
+} from "lucide-react";
+
 import {
   savePublisherProfileAction,
   type PublisherActionState,
@@ -16,56 +24,341 @@ export type PublisherProfileValues = {
   profileImage: string | null;
 };
 
+const inputClass =
+  "mt-2 w-full min-h-[48px] rounded-xl border border-[#dce5df] bg-white px-4 py-3 text-base font-medium text-[#12211c] placeholder:text-[#9aa69f] outline-none transition focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10";
+
+const labelClass =
+  "block text-[15px] font-semibold text-[#203d33]";
+
+const helperClass =
+  "ml-2 text-[13px] font-normal text-[#82918b]";
+
+const countryList = countries
+  .filter((country) => country.independent)
+  .map((country) => ({
+    name: country.name.common,
+    code: country.cca2,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
 export function PublisherProfileForm({
   profile,
 }: {
   profile: PublisherProfileValues | null;
 }) {
-  const [state, action, pending] = useActionState<PublisherActionState | undefined, FormData>(
-    savePublisherProfileAction,
-    undefined,
+  const [state, action, pending] = useActionState<
+    PublisherActionState | undefined,
+    FormData
+  >(savePublisherProfileAction, undefined);
+
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState(
+    profile?.country ?? "",
   );
 
+  const countryRef = useRef<HTMLDivElement>(null);
+
+  const filteredCountries = countryList.filter((country) =>
+    country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+  );
+
+  useEffect(() => {
+    if (!countryOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!countryRef.current?.contains(event.target as Node)) {
+        setCountryOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCountryOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [countryOpen]);
+
   return (
-    <form className="workspace-form" action={action}>
-      {state?.message && <p className="form-error form-error--summary" role="alert">{state.message}</p>}
-      <label className="field">
-        <span>Publisher name <b>Required</b></span>
-        <input name="publisherName" defaultValue={profile?.publisherName ?? ""} required maxLength={191} />
-        {state?.errors?.publisherName && <span className="form-error">{state.errors.publisherName}</span>}
+    <form className="workspace-form space-y-6" action={action}>
+      {state?.message && (
+        <p
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          role="alert"
+        >
+          {state.message}
+        </p>
+      )}
+
+      {/* Publisher Name */}
+      <label className="block">
+        <span className={labelClass}>
+          Publisher name
+          <b className="ml-1 text-xs font-semibold text-red-600">
+            Required
+          </b>
+        </span>
+
+        <input
+          className={inputClass}
+          name="publisherName"
+          defaultValue={profile?.publisherName ?? ""}
+          required
+          maxLength={191}
+          placeholder="Enter publisher name"
+        />
+
+        {state?.errors?.publisherName && (
+          <span className="mt-1 block text-sm text-red-600">
+            {state.errors.publisherName}
+          </span>
+        )}
       </label>
-      <label className="field">
-        <span>Business name <small>Optional</small></span>
-        <input name="businessName" defaultValue={profile?.businessName ?? ""} maxLength={191} />
-        {state?.errors?.businessName && <span className="form-error">{state.errors.businessName}</span>}
+
+      {/* Business Name */}
+      <label className="block">
+        <span className={labelClass}>
+          Business name
+          <small className={helperClass}>Optional</small>
+        </span>
+
+        <input
+          className={inputClass}
+          name="businessName"
+          defaultValue={profile?.businessName ?? ""}
+          maxLength={191}
+          placeholder="Enter business or organization name"
+        />
+
+        {state?.errors?.businessName && (
+          <span className="mt-1 block text-sm text-red-600">
+            {state.errors.businessName}
+          </span>
+        )}
       </label>
-      <div className="field-row">
-        <label className="field">
-          <span>Country <b>Required</b></span>
-          <input name="country" defaultValue={profile?.country ?? ""} required maxLength={100} />
-          {state?.errors?.country && <span className="form-error">{state.errors.country}</span>}
+
+      {/* Country and Contact Number */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+        {/* Searchable Country Dropdown */}
+        <label className="block min-w-0">
+          <span className={labelClass}>
+            Country
+            <b className="ml-1 text-xs font-semibold text-red-600">
+              Required
+            </b>
+          </span>
+
+          <div ref={countryRef} className="relative">
+            <input
+              type="hidden"
+              name="country"
+              value={selectedCountry}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                setCountryOpen((open) => !open);
+                setCountrySearch("");
+              }}
+              aria-haspopup="listbox"
+              aria-expanded={countryOpen}
+              className={`${inputClass} flex items-center justify-between text-left ${
+                selectedCountry
+                  ? "text-[#12211c]"
+                  : "font-normal text-[#82918b]"
+              }`}
+            >
+              <span className="truncate">
+                {selectedCountry || "Select your country"}
+              </span>
+
+              <ChevronDown
+                size={18}
+                strokeWidth={1.8}
+                className={`ml-3 shrink-0 text-[#82918b] transition-transform ${
+                  countryOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {countryOpen && (
+              <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full rounded-xl border border-[#dfe7e2] bg-white p-2 shadow-[0_16px_40px_-12px_rgba(18,55,40,0.28)]">
+
+                {/* Country Search */}
+                <input
+                  type="search"
+                  value={countrySearch}
+                  onChange={(event) =>
+                    setCountrySearch(event.target.value)
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                    }
+                  }}
+                  placeholder="Search country..."
+                  autoFocus
+                  className="mb-2 h-11 w-full rounded-lg border border-[#e5eae8] bg-[#fbfcfb] px-3 text-base font-medium text-[#12211c] outline-none placeholder:text-[#9aa59f] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
+                />
+
+                {/* Country Options */}
+                <div
+                  role="listbox"
+                  aria-label="Countries"
+                  className="max-h-56 overflow-y-auto overscroll-contain py-1"
+                >
+                  {filteredCountries.length > 0 ? (
+                    filteredCountries.map((country) => (
+                      <button
+                        key={country.code}
+                        type="button"
+                        role="option"
+                        aria-selected={
+                          selectedCountry === country.name
+                        }
+                        onClick={() => {
+                          setSelectedCountry(country.name);
+                          setCountryOpen(false);
+                          setCountrySearch("");
+                        }}
+                        className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] font-medium transition-colors ${
+                          selectedCountry === country.name
+                            ? "bg-[#eaf5ef] text-[#0a6149]"
+                            : "text-[#203d33] hover:bg-[#f3f8f5]"
+                        }`}
+                      >
+                        <span>{country.name}</span>
+
+                        {selectedCountry === country.name && (
+                          <CheckCircle2
+                            size={16}
+                            className="shrink-0"
+                          />
+                        )}
+                      </button>
+                    ))
+                  ) : (
+                    <p className="px-3 py-3 text-sm text-[#82918b]">
+                      No countries found
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {state?.errors?.country && (
+            <span className="mt-1 block text-sm text-red-600">
+              {state.errors.country}
+            </span>
+          )}
         </label>
-        <label className="field">
-          <span>Contact number <small>Optional</small></span>
-          <input name="contactNumber" type="tel" defaultValue={profile?.contactNumber ?? ""} maxLength={40} />
-          {state?.errors?.contactNumber && <span className="form-error">{state.errors.contactNumber}</span>}
+
+        {/* Contact Number */}
+        <label className="block">
+          <span className={labelClass}>
+            Contact number
+            <small className={helperClass}>Optional</small>
+          </span>
+
+          <input
+            className={inputClass}
+            name="contactNumber"
+            type="tel"
+            defaultValue={profile?.contactNumber ?? ""}
+            maxLength={40}
+            placeholder="Enter contact number"
+          />
+
+          {state?.errors?.contactNumber && (
+            <span className="mt-1 block text-sm text-red-600">
+              {state.errors.contactNumber}
+            </span>
+          )}
         </label>
       </div>
-      <label className="field">
-        <span>Publisher description <b>Required</b></span>
-        <textarea name="description" defaultValue={profile?.description ?? ""} required rows={5} maxLength={5000} />
-        {state?.errors?.description && <span className="form-error">{state.errors.description}</span>}
+
+      {/* Publisher Description */}
+      <label className="block">
+        <span className={labelClass}>
+          Publisher description
+          <b className="ml-1 text-xs font-semibold text-red-600">
+            Required
+          </b>
+        </span>
+
+        <textarea
+          className={`${inputClass} min-h-[150px] resize-y leading-7`}
+          name="description"
+          defaultValue={profile?.description ?? ""}
+          required
+          rows={5}
+          maxLength={5000}
+          placeholder="Describe your publication, niche, audience and the content you offer..."
+        />
+
+        {state?.errors?.description && (
+          <span className="mt-1 block text-sm text-red-600">
+            {state.errors.description}
+          </span>
+        )}
       </label>
-      <label className="field">
-        <span>Profile image URL <small>Optional</small></span>
-        <input name="profileImage" type="url" defaultValue={profile?.profileImage ?? ""} placeholder="https://example.com/image.jpg" />
-        {state?.errors?.profileImage && <span className="form-error">{state.errors.profileImage}</span>}
+
+      {/* Profile Image */}
+      <label className="block">
+        <span className={labelClass}>
+          Profile image URL
+          <small className={helperClass}>Optional</small>
+        </span>
+
+        <input
+          className={inputClass}
+          name="profileImage"
+          type="url"
+          defaultValue={profile?.profileImage ?? ""}
+          placeholder="https://example.com/image.jpg"
+        />
+
+        {state?.errors?.profileImage && (
+          <span className="mt-1 block text-sm text-red-600">
+            {state.errors.profileImage}
+          </span>
+        )}
       </label>
-      <div className="workspace-form__footer">
-        <p>Your profile is only visible to signed-in LinkLedger staff and relevant partners.</p>
-        <button className="primary-button" type="submit" disabled={pending}>
-          {pending ? <LoaderCircle className="spinner" size={17} /> : null}
-          <span>{pending ? "Saving..." : profile ? "Save profile" : "Complete profile"}</span>
+
+      {/* Form Footer */}
+      <div className="flex flex-col gap-4 border-t border-[#edf0ee] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-md text-sm leading-6 text-[#718078]">
+          Your profile is only visible to signed-in LinkLedger staff and relevant partners.
+        </p>
+
+        <button
+          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-6 text-[15px] font-semibold text-white transition hover:bg-[#09664b] disabled:cursor-not-allowed disabled:opacity-60"
+          type="submit"
+          disabled={pending}
+        >
+          {pending && (
+            <LoaderCircle className="animate-spin" size={17} />
+          )}
+
+          <span>
+            {pending
+              ? "Saving..."
+              : profile
+                ? "Save profile"
+                : "Complete profile"}
+          </span>
+
           {!pending && <ArrowRight size={17} />}
         </button>
       </div>

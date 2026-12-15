@@ -86,7 +86,7 @@ async function register(
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         fullName,
         email,
@@ -94,10 +94,25 @@ async function register(
         role,
         status: "ACTIVE",
         country,
-        lastLoginAt: null,
+        lastLoginAt: new Date(),
       },
       select: { id: true },
     });
+
+    const session = await getSession(true);
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const createdSession = await prisma.$transaction(async (transaction) => {
+      if (session.sessionId) {
+        await transaction.session.deleteMany({ where: { id: session.sessionId } });
+      }
+      return transaction.session.create({
+        data: { userId: user.id, expiresAt },
+        select: { id: true },
+      });
+    });
+
+    session.sessionId = createdSession.id;
+    await session.save();
   } catch (error) {
     if (
       typeof error === "object" &&
@@ -111,7 +126,7 @@ async function register(
     return { message: "We couldn't create your account right now. Please try again." };
   }
 
-  redirect(`/login?registered=${role.toLowerCase()}`);
+  redirect(role === "PUBLISHER" ? "/publisher/onboarding" : dashboardForRole(role));
 }
 
 export async function registerAdvertiserAction(

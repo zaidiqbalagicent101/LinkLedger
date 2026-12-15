@@ -1,8 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Instrument_Sans } from "next/font/google";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 const font = Instrument_Sans({ subsets: ["latin"], display: "swap" });
+
+const GlobalReachGlobe = dynamic(() => import("@/components/GlobalReachGlobe"), {
+  ssr: false,
+  loading: () => <div className="mx-auto h-[390px] w-full max-w-[620px] animate-pulse rounded-full bg-[#edf6f1] sm:h-[470px] lg:h-[520px]" />,
+});
 
 const listings = [
   { name: "Stackline", niche: "Tech & SaaS", dr: 81, traffic: "520K", price: "$690" },
@@ -70,6 +78,22 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+    
+<section className="overflow-hidden border-t border-[#e5eae8] px-5 py-[72px] text-center max-[720px]:py-14">
+  <div className="mx-auto w-full max-w-[1040px]">
+    <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#0e7a5a]">
+      Connecting publishers worldwide
+    </p>
+    <h2 className="mt-3 text-[44px] leading-[1.08] font-semibold tracking-[-1.5px] max-[480px]:text-[32px]">
+      Build Connections Across Borders
+    </h2>
+    <p className="mx-auto mt-5 max-w-[620px] text-[17px] leading-relaxed text-[#6b7c75]">
+      Discover publishing opportunities across global markets. Connect with relevant publishers, reach new audiences, and grow your brand through quality content partnerships.
+    </p>
+    <GlobalReachGlobe />
+  </div>
+</section>
 
       <section className="border-t border-[#e5eae8] px-5 py-[72px] max-[720px]:py-14" id="how-it-works">
         <div className="mx-auto w-full max-w-[1040px]">

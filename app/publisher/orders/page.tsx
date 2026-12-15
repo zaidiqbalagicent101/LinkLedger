@@ -2,19 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
-  ArrowLeft,
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
+  Clock3,
   FileText,
-  Globe2,
   Inbox,
-  UserRound,
 } from "lucide-react";
 
 import type { OrderStatus, PublisherServiceType } from "@/generated/prisma/enums";
-import { OrderStatusBadge } from "@/components/advertiser/OrderStatusBadge";
-import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
 import { formatServiceType } from "@/components/publisher/service-options";
 import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -25,6 +20,13 @@ function formatDate(date: Date) {
     month: "short",
     year: "numeric",
   });
+}
+
+function formatPrice(amount: number | string | { toString(): string }, currency: string) {
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency: currency || "USD",
+  }).format(Number(amount));
 }
 
 type PublisherOrdersSearchParams = {
@@ -46,17 +48,43 @@ function parseDate(value?: string, endOfDay = false) {
   return date;
 }
 
+function StatusBadge({ status }: { status: string }) {
+  const s = status.toLowerCase();
+  if (s === "pending") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-[#f0dfb9] bg-[#fff8e9] px-2.5 py-1 text-[11px] font-semibold text-[#936313]">
+        Pending
+      </span>
+    );
+  }
+  if (s === "confirmed") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-[#cfe0f5] bg-[#eef5ff] px-2.5 py-1 text-[11px] font-semibold text-[#2f5f9e]">
+        Confirmed
+      </span>
+    );
+  }
+  if (s === "completed") {
+    return (
+      <span className="inline-flex items-center rounded-full border border-[#cce9dc] bg-[#eaf6f0] px-2.5 py-1 text-[11px] font-semibold text-[#0a6149]">
+        Completed
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full border border-[#e5eae8] bg-[#f6f8f7] px-2.5 py-1 text-[11px] font-semibold text-[#5f6f69]">
+      {status.replaceAll("_", " ")}
+    </span>
+  );
+}
+
 export default function PublisherOrdersPage({
   searchParams,
 }: {
   searchParams: Promise<PublisherOrdersSearchParams>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-[#f6f8f7]" aria-busy="true" />
-      }
-    >
+    <Suspense fallback={<main className="min-h-screen bg-[#f3f6f4]" aria-busy="true" />}>
       <PublisherOrdersContent searchParams={searchParams} />
     </Suspense>
   );
@@ -85,9 +113,7 @@ async function PublisherOrdersContent({
     },
   };
 
-  // Build filter values from all orders belonging to this publisher.
-  // Payment status is intentionally not restricted: CONFIRMED orders can still be PENDING payment.
-  const [availableStatuses, availableServiceTypes] = await Promise.all([
+  const [availableStatuses, availableServiceTypes, allOrdersForStats] = await Promise.all([
     prisma.order.findMany({
       where: ownershipWhere,
       distinct: ["status"],
@@ -97,6 +123,19 @@ async function PublisherOrdersContent({
       where: ownershipWhere,
       distinct: ["serviceTypeSnapshot"],
       select: { serviceTypeSnapshot: true },
+    }),
+    // Unfiltered for top-level stats
+    prisma.order.findMany({
+      where: ownershipWhere,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        agreedPrice: true,
+        agreedCurrency: true,
+        websiteNameSnapshot: true,
+      },
     }),
   ]);
 
@@ -119,12 +158,15 @@ async function PublisherOrdersContent({
     filters.status = statusFilter as OrderStatus;
   }
 
-  if (serviceTypeFilter && validServiceTypes.includes(serviceTypeFilter as PublisherServiceType)) {
+  if (
+    serviceTypeFilter &&
+    validServiceTypes.includes(serviceTypeFilter as PublisherServiceType)
+  ) {
     filters.serviceTypeSnapshot = serviceTypeFilter as PublisherServiceType;
   }
 
   const hasActiveFilters = Boolean(
-    fromDate || toDateExclusive || filters.status || filters.serviceTypeSnapshot
+    fromDate || toDateExclusive || filters.status || filters.serviceTypeSnapshot,
   );
 
   const orders = await prisma.order.findMany({
@@ -132,9 +174,7 @@ async function PublisherOrdersContent({
       ...ownershipWhere,
       ...filters,
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: "desc" },
     select: {
       id: true,
       websiteNameSnapshot: true,
@@ -155,335 +195,345 @@ async function PublisherOrdersContent({
     },
   });
 
-  const orderCount = orders.length;
-  const latestOrder = orders[0];
+  // Stats from unfiltered set
+  const totalOrders = allOrdersForStats.length;
+  const awaitingAction = allOrdersForStats.filter(
+    (o) => o.status.toLowerCase() === "pending",
+  ).length;
+  const latestOrder = allOrdersForStats[0];
+
+  // Status counts for the pill filters (based on current filtered result or all)
+  const statusCounts = {
+    all: orders.length,
+    pending: orders.filter((o) => o.status.toLowerCase() === "pending").length,
+    confirmed: orders.filter((o) => o.status.toLowerCase() === "confirmed").length,
+    completed: orders.filter((o) => o.status.toLowerCase() === "completed").length,
+  };
+
+  const currentStatus = statusFilter.toLowerCase() || "all";
 
   return (
-    <main className="min-h-screen w-full bg-[#f6f8f7] text-[#12211c] antialiased">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/80 backdrop-blur-md">
-        <div className="flex h-[72px] w-full items-center justify-between px-6 sm:px-10 lg:px-14">
-          <Link
-            href="/"
-            aria-label="LinkLedger home"
-            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
-          >
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[17px] text-white">
-              L
-            </span>
-            LinkLedger
-          </Link>
+    <main className="h-full w-full overflow-y-auto bg-[#f3f6f4] text-[#12211c]">
+        <div className="mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {/* Page header */}
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h1 className="text-[26px] font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+                  Incoming orders
+                </h1>
+                <p className="mt-1 max-w-xl text-[13px] leading-5 text-[#6b7c75]">
+                  Review purchases placed for your websites, including orders with pending payment.
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#dcebe2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0a6149]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0e7a5a] opacity-40" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0e7a5a]" />
+                </span>
+                All orders synced
+              </div>
+            </div>
 
-          <PublisherAccountMenu />
-        </div>
-      </header>
-
-      {/* One continuous full-width page */}
-      <section className="w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-14">
-        <Link
-          href="/publisher/dashboard"
-          className="mb-5 inline-flex items-center gap-2 rounded-md text-[13px] font-medium text-[#82918b] transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-        >
-          <ArrowLeft size={15} />
-          Publisher dashboard
-        </Link>
-
-        {/* Hero banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#0b2e24] bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[length:22px_22px] px-7 py-9 text-white sm:px-10 sm:py-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-[#0e7a5a]/30 blur-3xl"
-          />
-
-          <div className="relative flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
-            <div className="min-w-0">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
-                <span className="size-1.5 rounded-full bg-emerald-300" />
-                Publisher workspace
+            {/* Stats row */}
+            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-medium text-[#6b7c75]">Orders received</span>
+                  <FileText size={18} className="text-[#0e7a5a]" />
+                </div>
+                <div className="mt-3 text-[28px] font-bold tracking-tight tabular-nums">
+                  {totalOrders}
+                </div>
+                <div className="mt-1 text-[12px] text-[#6b7c75]">
+                  {orders.length} shown from current filters
+                </div>
               </div>
 
-              <h1 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[50px]">
-                Incoming orders
-              </h1>
-
-              <p className="mt-3 max-w-[560px] text-[16px] leading-relaxed text-emerald-50/75">
-                Review confirmed purchases made for your websites and manage
-                your incoming orders.
-              </p>
-            </div>
-
-            {latestOrder && (
-              <dl className="grid shrink-0 grid-cols-2 gap-3 xl:w-[440px]">
-                <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
-                  <dt className="text-xs text-emerald-100/70">Orders received</dt>
-                  <dd className="mt-1 text-2xl font-semibold tabular-nums">
-                    {orderCount}
-                  </dd>
+              <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-medium text-[#6b7c75]">Awaiting action</span>
+                  <Clock3 size={18} className="text-[#0e7a5a]" />
                 </div>
-                <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
-                  <dt className="text-xs text-emerald-100/70">Latest order</dt>
-                  <dd className="mt-1 text-2xl font-semibold">
-                    {formatDate(latestOrder.createdAt)}
-                  </dd>
+                <div className="mt-3 text-[28px] font-bold tracking-tight tabular-nums">
+                  {awaitingAction}
                 </div>
-              </dl>
-            )}
-          </div>
-        </div>
+                <div className="mt-1 text-[12px] text-[#6b7c75]">
+                  Pending review or fulfillment
+                </div>
+              </div>
 
-        {/* Notice */}
-        <div className="mt-5 flex items-center gap-4 rounded-2xl border border-[#dcebe3] bg-[#edf6f1] px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#0e7a5a]">
-            <CheckCircle2 size={19} />
-          </span>
-          <p className="text-[13px] leading-relaxed text-[#5f6f69]">
-            All orders placed for your websites are displayed here, including orders with pending payment.
-          </p>
-        </div>
-
-        {/* Order filters */}
-        <form
-          method="GET"
-          action="/publisher/orders"
-          className="mt-5 rounded-2xl border border-[#e5eae8] bg-white p-5 shadow-[0_12px_30px_-28px_rgba(18,33,28,0.3)]"
-        >
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[15px] font-semibold text-[#12211c]">Filter orders</h2>
-              <p className="mt-1 text-[12px] text-[#82918b]">
-                Narrow incoming orders by received date, status, or service.
-              </p>
+              <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-medium text-[#6b7c75]">Latest order</span>
+                  <CalendarDays size={18} className="text-[#0e7a5a]" />
+                </div>
+                <div className="mt-3 text-[22px] font-bold tracking-tight">
+                  {latestOrder ? formatDate(latestOrder.createdAt) : "—"}
+                </div>
+                <div className="mt-1 truncate text-[12px] text-[#6b7c75]">
+                  {latestOrder
+                    ? `${latestOrder.websiteNameSnapshot} · ${formatPrice(latestOrder.agreedPrice, latestOrder.agreedCurrency)}`
+                    : "No orders yet"}
+                </div>
+              </div>
             </div>
-            {hasActiveFilters && (
-              <Link
-                href="/publisher/orders"
-                className="text-[12px] font-semibold text-[#0e7a5a] hover:text-[#0a6149]"
-              >
-                Clear all filters
-              </Link>
-            )}
-          </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-[#5f6f69]">
-                Received from
-              </span>
-              <input
-                type="date"
-                name="from"
-                defaultValue={params.from ?? ""}
-                max={params.to || undefined}
-                className="h-11 w-full rounded-lg border border-[#dce5e0] bg-white px-3 text-[13px] text-[#12211c] outline-none focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-[#5f6f69]">
-                Received to
-              </span>
-              <input
-                type="date"
-                name="to"
-                defaultValue={params.to ?? ""}
-                min={params.from || undefined}
-                className="h-11 w-full rounded-lg border border-[#dce5e0] bg-white px-3 text-[13px] text-[#12211c] outline-none focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-[#5f6f69]">
-                Order status
-              </span>
-              <select
-                name="status"
-                defaultValue={filters.status ? statusFilter : ""}
-                className="h-11 w-full rounded-lg border border-[#dce5e0] bg-white px-3 text-[13px] text-[#12211c] outline-none focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-              >
-                <option value="">All statuses</option>
-                {validStatuses.map((status) => (
-                  <option key={status} value={status}>
-                    {status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-[#5f6f69]">
-                Service type
-              </span>
-              <select
-                name="serviceType"
-                defaultValue={filters.serviceTypeSnapshot ? serviceTypeFilter : ""}
-                className="h-11 w-full rounded-lg border border-[#dce5e0] bg-white px-3 text-[13px] text-[#12211c] outline-none focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-              >
-                <option value="">All services</option>
-                {validServiceTypes.map((serviceType) => (
-                  <option key={serviceType} value={serviceType}>
-                    {formatServiceType(serviceType)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0e7a5a] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-            >
-              Apply filters
-            </button>
-            <span className="text-[12px] text-[#82918b]">
-              {orderCount} {orderCount === 1 ? "order" : "orders"} found
-            </span>
-          </div>
-        </form>
-
-        {/* Orders table */}
-        <div className="mt-5">
-          {orderCount ? (
-            <div className="overflow-x-auto rounded-2xl border border-[#e5eae8] bg-white shadow-[0_18px_40px_-30px_rgba(18,33,28,0.3)]">
-              <table className="w-full min-w-[980px] border-collapse text-left text-[13px]">
-                <thead>
-                  <tr className="bg-[#f3f8f5] text-[12px] font-semibold text-[#5f6f69]">
-                    <th className="whitespace-nowrap px-6 py-4">Website &amp; service</th>
-                    <th className="whitespace-nowrap px-4 py-4">Advertiser</th>
-                    <th className="whitespace-nowrap px-4 py-4">Purchase requirements</th>
-                    <th className="whitespace-nowrap px-4 py-4">Price</th>
-                    <th className="whitespace-nowrap px-4 py-4">Status</th>
-                    <th className="whitespace-nowrap px-4 py-4">Received</th>
-                    <th className="px-6 py-4">
-                      <span className="sr-only">Open order</span>
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {orders.map((order) => (
-                    <tr
-                      key={order.id}
-                      className="group border-t border-[#eef2f0] transition-colors hover:bg-[#fafcfb]"
-                    >
-                      {/* Website and service */}
-                      <td className="px-6 py-5 align-middle">
-                        <span className="flex items-center gap-2 break-words text-[14px] font-semibold text-[#12211c]">
-                          <Globe2 size={14} className="shrink-0 text-[#0e7a5a]" />
-                          {order.websiteNameSnapshot}
-                        </span>
-                        <span className="mt-1 block break-words text-[12px] text-[#5f6f69]">
-                          {order.serviceNameSnapshot}
-                        </span>
-                        <span className="mt-2 inline-block rounded-full bg-[#e7f4ed] px-2.5 py-0.5 text-[11px] font-medium text-[#0a6149]">
-                          {formatServiceType(order.serviceTypeSnapshot)}
-                        </span>
-                      </td>
-
-                      {/* Advertiser */}
-                      <td className="px-4 py-5 align-middle">
-                        <span className="flex items-center gap-2 break-words text-[14px] font-semibold text-[#12211c]">
-                          <UserRound size={14} className="shrink-0 text-[#0e7a5a]" />
-                          {order.advertiser.fullName}
-                        </span>
-                        <span className="mt-1 block break-all text-[12px] text-[#5f6f69]">
-                          {order.advertiser.email}
-                        </span>
-                      </td>
-
-                      {/* Purchase requirements */}
-                      <td className="px-4 py-5 align-middle">
-                        <div className="max-w-[220px]">
-                          <span className="flex items-start gap-2 break-words text-[13px] font-semibold text-[#12211c]">
-                            <FileText size={14} className="mt-0.5 shrink-0 text-[#0e7a5a]" />
-                            {order.topic?.trim() || "No topic specified"}
-                          </span>
-                          <span className="mt-1 block break-words text-[12px] text-[#5f6f69]">
-                            {order.anchorText?.trim()
-                              ? `Anchor: ${order.anchorText}`
-                              : "No anchor text specified"}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Price */}
-                      <td className="px-4 py-5 align-middle">
-                        <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums text-[#203d33]">
-                          {new Intl.NumberFormat("en", {
-                            style: "currency",
-                            currency: order.agreedCurrency,
-                          }).format(Number(order.agreedPrice))}
-                        </span>
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-5 align-middle">
-                        <OrderStatusBadge status={order.status} />
-                      </td>
-
-                      {/* Received */}
-                      <td className="px-4 py-5 align-middle">
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] text-[#5f6f69]">
-                          <CalendarDays size={13} className="text-[#0e7a5a]" />
-                          {formatDate(order.createdAt)}
-                        </span>
-                      </td>
-
-                      {/* Details */}
-                      <td className="px-6 py-5 text-right align-middle">
-                        <Link
-                          href={`/publisher/orders/${order.id}`}
-                          className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#0e7a5a] px-4 text-[13px] font-semibold !text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-                        >
-                          Details
-                          <ArrowRight
-                            size={14}
-                            className="transition-transform duration-200 group-hover:translate-x-0.5"
-                          />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            /* Empty state */
-            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#b8d9cb] bg-white px-6 text-center">
-              <span className="grid size-14 place-items-center rounded-2xl bg-[#e7f4ed] text-[#0e7a5a]">
-                <Inbox size={28} />
-              </span>
-
-              <h2 className="mt-5 text-[22px] font-semibold tracking-tight">
-                {hasActiveFilters ? "No matching orders" : "No incoming orders"}
-              </h2>
-
-              <p className="mt-2 max-w-[460px] text-sm leading-relaxed text-[#5f6f69]">
-                {hasActiveFilters
-                  ? "No paid orders match the selected filters. Try changing the date range, status, or service type."
-                  : "Purchases for your websites will appear here. Once an advertiser purchases one of your services, you can review the order details here."}
-              </p>
-
-              {hasActiveFilters ? (
+            {/* Filters row */}
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {/* Status pills */}
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/publisher/orders"
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#cfe2d8] px-5 text-sm font-semibold text-[#0e7a5a] transition-colors hover:bg-[#f3f8f5]"
+                  className={`inline-flex h-8 items-center rounded-full px-3.5 text-[12px] font-semibold transition ${
+                    currentStatus === "all"
+                      ? "bg-[#0e7a5a] !text-white"
+                      : "border border-[#e0e7e3] bg-white text-[#5f6f69] hover:bg-[#f3f8f5]"
+                  }`}
                 >
-                  Clear filters
+                  All ({statusCounts.all})
                 </Link>
-              ) : (
-              <Link
-                href="/publisher/websites"
-                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0e7a5a] px-5 text-sm font-semibold !text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-              >
-                Review your websites
-                <ArrowRight size={15} />
-              </Link>
-              )}
+                <Link
+                  href="/publisher/orders?status=PENDING"
+                  className={`inline-flex h-8 items-center rounded-full px-3.5 text-[12px] font-semibold transition ${
+                    currentStatus === "pending"
+                      ? "bg-[#0e7a5a] text-white"
+                      : "border border-[#e0e7e3] bg-white text-[#5f6f69] hover:bg-[#f3f8f5]"
+                  }`}
+                >
+                  Pending ({statusCounts.pending})
+                </Link>
+                <Link
+                  href="/publisher/orders?status=CONFIRMED"
+                  className={`inline-flex h-8 items-center rounded-full px-3.5 text-[12px] font-semibold transition ${
+                    currentStatus === "confirmed"
+                      ? "bg-[#0e7a5a] text-white"
+                      : "border border-[#e0e7e3] bg-white text-[#5f6f69] hover:bg-[#f3f8f5]"
+                  }`}
+                >
+                  Confirmed ({statusCounts.confirmed})
+                </Link>
+                <Link
+                  href="/publisher/orders?status=COMPLETED"
+                  className={`inline-flex h-8 items-center rounded-full px-3.5 text-[12px] font-semibold transition ${
+                    currentStatus === "completed"
+                      ? "bg-[#0e7a5a] text-white"
+                      : "border border-[#e0e7e3] bg-white text-[#5f6f69] hover:bg-[#f3f8f5]"
+                  }`}
+                >
+                  Completed ({statusCounts.completed})
+                </Link>
+              </div>
+
+              {/* Service + date filters (simple) */}
+              <form method="GET" action="/publisher/orders" className="flex flex-wrap items-center gap-2">
+                {statusFilter && (
+                  <input type="hidden" name="status" value={statusFilter} />
+                )}
+                <select
+                  name="serviceType"
+                  defaultValue={serviceTypeFilter}
+                  className="h-8 rounded-full border border-[#e0e7e3] bg-white px-3 text-[12px] font-medium text-[#5f6f69] outline-none focus:border-[#0e7a5a]"
+                >
+                  <option value="">All services</option>
+                  {validServiceTypes.map((st) => (
+                    <option key={st} value={st}>
+                      {formatServiceType(st)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  name="from"
+                  defaultValue={params.from ?? ""}
+                  className="h-8 rounded-full border border-[#e0e7e3] bg-white px-3 text-[12px] font-medium text-[#5f6f69] outline-none focus:border-[#0e7a5a]"
+                >
+                  <option value="">All time</option>
+                  <option value={new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)}>
+                    Last 30 days
+                  </option>
+                  <option value={new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)}>
+                    Last 7 days
+                  </option>
+                </select>
+                <button
+                  type="submit"
+                  className="h-8 rounded-full bg-[#0e7a5a] px-3.5 text-[12px] font-semibold text-white hover:bg-[#0a6149]"
+                >
+                  Apply
+                </button>
+                {hasActiveFilters && (
+                  <Link
+                    href="/publisher/orders"
+                    className="text-[12px] font-semibold text-[#0e7a5a] hover:text-[#0a6149]"
+                  >
+                    Clear
+                  </Link>
+                )}
+              </form>
             </div>
-          )}
-        </div>
-      </section>
+
+            {/* Orders list */}
+            {orders.length === 0 ? (
+              <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#c5d9ce] bg-white/60 px-6 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf6f0] text-[#0e7a5a]">
+                  <Inbox size={28} />
+                </div>
+                <h3 className="mt-5 text-[18px] font-bold">
+                  {hasActiveFilters ? "No matching orders" : "No incoming orders"}
+                </h3>
+                <p className="mt-2 max-w-sm text-[13px] text-[#6b7c75]">
+                  {hasActiveFilters
+                    ? "Try changing the status or date range."
+                    : "Purchases for your websites will appear here once advertisers place orders."}
+                </p>
+                {hasActiveFilters && (
+                  <Link
+                    href="/publisher/orders"
+                    className="mt-5 inline-flex h-9 items-center rounded-xl border border-[#cfe2d8] px-4 text-[13px] font-semibold text-[#0e7a5a] hover:bg-[#f3f8f5]"
+                  >
+                    Clear filters
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* Desktop table */}
+                <div className="hidden overflow-hidden rounded-2xl border border-[#e0e7e3] bg-white shadow-[0_1px_3px_rgba(18,33,28,0.04)] md:block">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[900px] border-collapse text-left">
+                      <thead>
+                        <tr className="border-b border-[#edf0ee] bg-[#f8faf9] text-[11px] font-semibold uppercase tracking-wide text-[#6b7c75]">
+                          <th className="px-5 py-3.5">Website & service</th>
+                          <th className="px-4 py-3.5">Advertiser</th>
+                          <th className="px-4 py-3.5">Topic & anchor</th>
+                          <th className="px-4 py-3.5">Price</th>
+                          <th className="px-4 py-3.5">Status</th>
+                          <th className="px-4 py-3.5">Received</th>
+                          <th className="px-5 py-3.5 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {orders.map((order) => (
+                          <tr
+                            key={order.id}
+                            className="border-t border-[#edf0ee] transition-colors hover:bg-[#fafcfb]"
+                          >
+                            <td className="px-5 py-4 align-middle">
+                              <div className="text-[14px] font-semibold text-[#12211c]">
+                                {order.websiteNameSnapshot}
+                              </div>
+                              <div className="mt-0.5 text-[12px] text-[#6b7c75]">
+                                {order.serviceNameSnapshot}
+                              </div>
+                              <div className="mt-1.5 inline-block rounded-md bg-[#eaf6f0] px-2 py-0.5 text-[11px] font-medium text-[#0a6149]">
+                                {formatServiceType(order.serviceTypeSnapshot)}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4 align-middle">
+                              <div className="text-[13px] font-semibold text-[#12211c]">
+                                {order.advertiser.fullName}
+                              </div>
+                              <div className="mt-0.5 break-all text-[12px] text-[#6b7c75]">
+                                {order.advertiser.email}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4 align-middle">
+                              <div className="max-w-[220px]">
+                                <div className="text-[13px] font-medium text-[#12211c]">
+                                  {order.topic?.trim() || "—"}
+                                </div>
+                                <div className="mt-0.5 text-[12px] text-[#6b7c75]">
+                                  {order.anchorText?.trim()
+                                    ? `Anchor: ${order.anchorText}`
+                                    : "No anchor"}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-4 align-middle">
+                              <span className="text-[14px] font-semibold tabular-nums text-[#12211c]">
+                                {formatPrice(order.agreedPrice, order.agreedCurrency)}
+                              </span>
+                            </td>
+                            <td className="px-4 py-4 align-middle">
+                              <StatusBadge status={order.status} />
+                            </td>
+                            <td className="px-4 py-4 align-middle">
+                              <span className="whitespace-nowrap text-[12px] text-[#6b7c75]">
+                                {formatDate(order.createdAt)}
+                              </span>
+                            </td>
+                            <td className="px-5 py-4 text-right align-middle">
+                              <Link
+                                href={`/publisher/orders/${order.id}`}
+                                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0e7a5a] px-3.5 text-[12px] font-semibold !text-white transition hover:bg-[#0a6149]"
+                              >
+                                Details
+                                <ArrowRight size={13} />
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Mobile cards */}
+                <div className="space-y-3 md:hidden">
+                  {orders.map((order) => (
+                    <article
+                      key={order.id}
+                      className="rounded-2xl border border-[#e0e7e3] bg-white p-4 shadow-[0_1px_3px_rgba(18,33,28,0.04)]"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-bold text-[#12211c]">
+                            {order.websiteNameSnapshot}
+                          </div>
+                          <div className="mt-0.5 text-[12px] text-[#6b7c75]">
+                            {order.serviceNameSnapshot} · {order.advertiser.fullName}
+                          </div>
+                        </div>
+                        <StatusBadge status={order.status} />
+                      </div>
+
+                      <div className="mt-3 rounded-xl bg-[#f6f9f7] px-3 py-2.5">
+                        <div className="text-[13px] font-medium text-[#12211c]">
+                          {order.topic?.trim() || "No topic"}
+                        </div>
+                        <div className="mt-0.5 text-[12px] text-[#6b7c75]">
+                          {order.anchorText?.trim()
+                            ? `Anchor: ${order.anchorText}`
+                            : "No anchor"}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between">
+                        <div>
+                          <div className="text-[15px] font-bold tabular-nums">
+                            {formatPrice(order.agreedPrice, order.agreedCurrency)}
+                          </div>
+                          <div className="text-[11px] text-[#6b7c75]">
+                            {formatDate(order.createdAt)}
+                          </div>
+                        </div>
+                        <Link
+                          href={`/publisher/orders/${order.id}`}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0e7a5a] px-3.5 text-[12px] font-semibold text-white"
+                        >
+                          Details
+                          <ArrowRight size={13} />
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <p className="mt-8 text-center text-[11px] text-[#8a9791]">
+              © 2026 LinkLedger
+            </p>
+          </div>
     </main>
   );
 }
