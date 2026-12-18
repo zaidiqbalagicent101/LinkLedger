@@ -136,6 +136,7 @@ export const PublisherWebsiteScalarFieldEnum = {
   domainRating: 'domainRating',
   domainAuthority: 'domainAuthority',
   metricsVerified: 'metricsVerified',
+  shareSearchConsoleDetails: 'shareSearchConsoleDetails',
   approvalStatus: 'approvalStatus',
   rejectionReason: 'rejectionReason',
   reviewedAt: 'reviewedAt',
@@ -444,6 +445,9 @@ export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
   id: 'id',
   publisherProfileId: 'publisherProfileId',
   encryptedRefreshToken: 'encryptedRefreshToken',
+  googleAccountEmail: 'googleAccountEmail',
+  googleAccountName: 'googleAccountName',
+  discoveredProperties: 'discoveredProperties',
   connectedAt: 'connectedAt',
   lastSyncedAt: 'lastSyncedAt',
   createdAt: 'createdAt',
@@ -770,15 +774,6 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
 
 
-export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  publisherProfileId: 'publisherProfileId',
-  encryptedRefreshToken: 'encryptedRefreshToken'
-} as const
-
-export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -794,6 +789,17 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  googleAccountEmail: 'googleAccountEmail',
+  googleAccountName: 'googleAccountName'
+} as const
+
+export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
 
 
 export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {

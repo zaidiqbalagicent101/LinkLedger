@@ -45,6 +45,12 @@ function syncStatus(result: { availableProperties: number; matchedWebsites: numb
       : "connected";
 }
 
+function searchConsoleReviewUrl(requestUrl: string, status: string) {
+  const url = new URL("/publisher/search-console", requestUrl);
+  url.searchParams.set("status", status);
+  return url;
+}
+
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const session = await getSession();
@@ -193,15 +199,23 @@ export async function GET(request: Request) {
         create: {
           publisherProfileId: profile.id,
           encryptedRefreshToken,
+          googleAccountEmail: googleAccount.email_verified ? googleAccount.email : null,
+          googleAccountName: googleAccount.name?.trim() || null,
+          discoveredProperties: [],
           connectedAt: new Date(),
         },
-        update: { encryptedRefreshToken, connectedAt: new Date() },
+        update: {
+          encryptedRefreshToken,
+          googleAccountEmail: googleAccount.email_verified ? googleAccount.email : null,
+          googleAccountName: googleAccount.name?.trim() || null,
+          connectedAt: new Date(),
+        },
       });
       await session.save();
 
       try {
         const result = await syncGoogleSearchConsole(profile.id);
-        return Response.redirect(dashboardUrl(request.url, syncStatus(result), returnOrigin));
+        return Response.redirect(searchConsoleReviewUrl(request.url, syncStatus(result)));
       } catch {
         return Response.redirect(dashboardUrl(request.url, "sync-failed", returnOrigin));
       }
@@ -246,6 +260,9 @@ export async function GET(request: Request) {
       create: {
         publisherProfileId: profile.id,
         encryptedRefreshToken,
+        googleAccountEmail: null,
+        googleAccountName: null,
+        discoveredProperties: [],
         connectedAt: new Date(),
       },
       update: {
@@ -256,7 +273,7 @@ export async function GET(request: Request) {
 
     try {
       const syncResult = await syncGoogleSearchConsole(profile.id);
-      return Response.redirect(dashboardUrl(request.url, syncStatus(syncResult), returnOrigin));
+      return Response.redirect(searchConsoleReviewUrl(request.url, syncStatus(syncResult)));
     } catch {
       return Response.redirect(dashboardUrl(request.url, "sync-failed", returnOrigin));
     }

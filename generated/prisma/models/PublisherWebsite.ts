@@ -52,6 +52,7 @@ export type PublisherWebsiteMinAggregateOutputType = {
   domainRating: number | null
   domainAuthority: number | null
   metricsVerified: boolean | null
+  shareSearchConsoleDetails: boolean | null
   approvalStatus: $Enums.WebsiteApprovalStatus | null
   rejectionReason: string | null
   reviewedAt: Date | null
@@ -74,6 +75,7 @@ export type PublisherWebsiteMaxAggregateOutputType = {
   domainRating: number | null
   domainAuthority: number | null
   metricsVerified: boolean | null
+  shareSearchConsoleDetails: boolean | null
   approvalStatus: $Enums.WebsiteApprovalStatus | null
   rejectionReason: string | null
   reviewedAt: Date | null
@@ -96,6 +98,7 @@ export type PublisherWebsiteCountAggregateOutputType = {
   domainRating: number
   domainAuthority: number
   metricsVerified: number
+  shareSearchConsoleDetails: number
   approvalStatus: number
   rejectionReason: number
   reviewedAt: number
@@ -132,6 +135,7 @@ export type PublisherWebsiteMinAggregateInputType = {
   domainRating?: true
   domainAuthority?: true
   metricsVerified?: true
+  shareSearchConsoleDetails?: true
   approvalStatus?: true
   rejectionReason?: true
   reviewedAt?: true
@@ -154,6 +158,7 @@ export type PublisherWebsiteMaxAggregateInputType = {
   domainRating?: true
   domainAuthority?: true
   metricsVerified?: true
+  shareSearchConsoleDetails?: true
   approvalStatus?: true
   rejectionReason?: true
   reviewedAt?: true
@@ -176,6 +181,7 @@ export type PublisherWebsiteCountAggregateInputType = {
   domainRating?: true
   domainAuthority?: true
   metricsVerified?: true
+  shareSearchConsoleDetails?: true
   approvalStatus?: true
   rejectionReason?: true
   reviewedAt?: true
@@ -285,6 +291,7 @@ export type PublisherWebsiteGroupByOutputType = {
   domainRating: number | null
   domainAuthority: number | null
   metricsVerified: boolean
+  shareSearchConsoleDetails: boolean
   approvalStatus: $Enums.WebsiteApprovalStatus
   rejectionReason: string | null
   reviewedAt: Date | null
@@ -330,6 +337,7 @@ export type PublisherWebsiteWhereInput = {
   domainRating?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   domainAuthority?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   metricsVerified?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFilter<"PublisherWebsite"> | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.StringNullableFilter<"PublisherWebsite"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"PublisherWebsite"> | Date | string | null
@@ -360,6 +368,7 @@ export type PublisherWebsiteOrderByWithRelationInput = {
   domainRating?: Prisma.SortOrderInput | Prisma.SortOrder
   domainAuthority?: Prisma.SortOrderInput | Prisma.SortOrder
   metricsVerified?: Prisma.SortOrder
+  shareSearchConsoleDetails?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -394,6 +403,7 @@ export type PublisherWebsiteWhereUniqueInput = Prisma.AtLeast<{
   domainRating?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   domainAuthority?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   metricsVerified?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFilter<"PublisherWebsite"> | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.StringNullableFilter<"PublisherWebsite"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"PublisherWebsite"> | Date | string | null
@@ -424,6 +434,7 @@ export type PublisherWebsiteOrderByWithAggregationInput = {
   domainRating?: Prisma.SortOrderInput | Prisma.SortOrder
   domainAuthority?: Prisma.SortOrderInput | Prisma.SortOrder
   metricsVerified?: Prisma.SortOrder
+  shareSearchConsoleDetails?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -454,6 +465,7 @@ export type PublisherWebsiteScalarWhereWithAggregatesInput = {
   domainRating?: Prisma.IntNullableWithAggregatesFilter<"PublisherWebsite"> | number | null
   domainAuthority?: Prisma.IntNullableWithAggregatesFilter<"PublisherWebsite"> | number | null
   metricsVerified?: Prisma.BoolWithAggregatesFilter<"PublisherWebsite"> | boolean
+  shareSearchConsoleDetails?: Prisma.BoolWithAggregatesFilter<"PublisherWebsite"> | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusWithAggregatesFilter<"PublisherWebsite"> | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"PublisherWebsite"> | string | null
   reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PublisherWebsite"> | Date | string | null
@@ -475,6 +487,7 @@ export type PublisherWebsiteCreateInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -504,6 +517,7 @@ export type PublisherWebsiteUncheckedCreateInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -531,6 +545,7 @@ export type PublisherWebsiteUpdateInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -560,6 +575,7 @@ export type PublisherWebsiteUncheckedUpdateInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -588,6 +604,7 @@ export type PublisherWebsiteCreateManyInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -609,6 +626,7 @@ export type PublisherWebsiteUpdateManyMutationInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -630,6 +648,7 @@ export type PublisherWebsiteUncheckedUpdateManyInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -668,6 +687,7 @@ export type PublisherWebsiteCountOrderByAggregateInput = {
   domainRating?: Prisma.SortOrder
   domainAuthority?: Prisma.SortOrder
   metricsVerified?: Prisma.SortOrder
+  shareSearchConsoleDetails?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
@@ -696,6 +716,7 @@ export type PublisherWebsiteMaxOrderByAggregateInput = {
   domainRating?: Prisma.SortOrder
   domainAuthority?: Prisma.SortOrder
   metricsVerified?: Prisma.SortOrder
+  shareSearchConsoleDetails?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
@@ -718,6 +739,7 @@ export type PublisherWebsiteMinOrderByAggregateInput = {
   domainRating?: Prisma.SortOrder
   domainAuthority?: Prisma.SortOrder
   metricsVerified?: Prisma.SortOrder
+  shareSearchConsoleDetails?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
@@ -951,6 +973,7 @@ export type PublisherWebsiteCreateWithoutReviewedByInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -979,6 +1002,7 @@ export type PublisherWebsiteUncheckedCreateWithoutReviewedByInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1035,6 +1059,7 @@ export type PublisherWebsiteScalarWhereInput = {
   domainRating?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   domainAuthority?: Prisma.IntNullableFilter<"PublisherWebsite"> | number | null
   metricsVerified?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFilter<"PublisherWebsite"> | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFilter<"PublisherWebsite"> | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.StringNullableFilter<"PublisherWebsite"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"PublisherWebsite"> | Date | string | null
@@ -1056,6 +1081,7 @@ export type PublisherWebsiteCreateWithoutPublisherProfileInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1083,6 +1109,7 @@ export type PublisherWebsiteUncheckedCreateWithoutPublisherProfileInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1136,6 +1163,7 @@ export type PublisherWebsiteCreateWithoutServicesInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1164,6 +1192,7 @@ export type PublisherWebsiteUncheckedCreateWithoutServicesInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1206,6 +1235,7 @@ export type PublisherWebsiteUpdateWithoutServicesInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1234,6 +1264,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutServicesInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1260,6 +1291,7 @@ export type PublisherWebsiteCreateWithoutReviewsInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1288,6 +1320,7 @@ export type PublisherWebsiteUncheckedCreateWithoutReviewsInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1330,6 +1363,7 @@ export type PublisherWebsiteUpdateWithoutReviewsInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1358,6 +1392,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutReviewsInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1384,6 +1419,7 @@ export type PublisherWebsiteCreateWithoutCollaborationRequestsInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1412,6 +1448,7 @@ export type PublisherWebsiteUncheckedCreateWithoutCollaborationRequestsInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1454,6 +1491,7 @@ export type PublisherWebsiteUpdateWithoutCollaborationRequestsInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1482,6 +1520,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutCollaborationRequestsInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1508,6 +1547,7 @@ export type PublisherWebsiteCreateWithoutOrdersInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1536,6 +1576,7 @@ export type PublisherWebsiteUncheckedCreateWithoutOrdersInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1578,6 +1619,7 @@ export type PublisherWebsiteUpdateWithoutOrdersInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1606,6 +1648,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutOrdersInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1632,6 +1675,7 @@ export type PublisherWebsiteCreateWithoutSearchConsoleMetricInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1660,6 +1704,7 @@ export type PublisherWebsiteUncheckedCreateWithoutSearchConsoleMetricInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1702,6 +1747,7 @@ export type PublisherWebsiteUpdateWithoutSearchConsoleMetricInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1730,6 +1776,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutSearchConsoleMetricInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1756,6 +1803,7 @@ export type PublisherWebsiteCreateWithoutBingWebmasterMetricInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1784,6 +1832,7 @@ export type PublisherWebsiteUncheckedCreateWithoutBingWebmasterMetricInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1826,6 +1875,7 @@ export type PublisherWebsiteUpdateWithoutBingWebmasterMetricInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1854,6 +1904,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutBingWebmasterMetricInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1881,6 +1932,7 @@ export type PublisherWebsiteCreateManyReviewedByInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1901,6 +1953,7 @@ export type PublisherWebsiteUpdateWithoutReviewedByInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1929,6 +1982,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutReviewedByInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1956,6 +2010,7 @@ export type PublisherWebsiteUncheckedUpdateManyWithoutReviewedByInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1976,6 +2031,7 @@ export type PublisherWebsiteCreateManyPublisherProfileInput = {
   domainRating?: number | null
   domainAuthority?: number | null
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: $Enums.WebsiteApprovalStatus
   rejectionReason?: string | null
   reviewedAt?: Date | string | null
@@ -1997,6 +2053,7 @@ export type PublisherWebsiteUpdateWithoutPublisherProfileInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2024,6 +2081,7 @@ export type PublisherWebsiteUncheckedUpdateWithoutPublisherProfileInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2051,6 +2109,7 @@ export type PublisherWebsiteUncheckedUpdateManyWithoutPublisherProfileInput = {
   domainRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   domainAuthority?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   metricsVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  shareSearchConsoleDetails?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvalStatus?: Prisma.EnumWebsiteApprovalStatusFieldUpdateOperationsInput | $Enums.WebsiteApprovalStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2131,6 +2190,7 @@ export type PublisherWebsiteSelect<ExtArgs extends runtime.Types.Extensions.Inte
   domainRating?: boolean
   domainAuthority?: boolean
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: boolean
   rejectionReason?: boolean
   reviewedAt?: boolean
@@ -2164,6 +2224,7 @@ export type PublisherWebsiteSelectScalar = {
   domainRating?: boolean
   domainAuthority?: boolean
   metricsVerified?: boolean
+  shareSearchConsoleDetails?: boolean
   approvalStatus?: boolean
   rejectionReason?: boolean
   reviewedAt?: boolean
@@ -2172,7 +2233,7 @@ export type PublisherWebsiteSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PublisherWebsiteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherProfileId" | "websiteName" | "websiteUrl" | "websiteNiche" | "monthlyTraffic" | "websiteLanguage" | "targetAudienceCountry" | "websiteDescription" | "websiteLogo" | "domainRating" | "domainAuthority" | "metricsVerified" | "approvalStatus" | "rejectionReason" | "reviewedAt" | "reviewedById" | "createdAt" | "updatedAt", ExtArgs["result"]["publisherWebsite"]>
+export type PublisherWebsiteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherProfileId" | "websiteName" | "websiteUrl" | "websiteNiche" | "monthlyTraffic" | "websiteLanguage" | "targetAudienceCountry" | "websiteDescription" | "websiteLogo" | "domainRating" | "domainAuthority" | "metricsVerified" | "shareSearchConsoleDetails" | "approvalStatus" | "rejectionReason" | "reviewedAt" | "reviewedById" | "createdAt" | "updatedAt", ExtArgs["result"]["publisherWebsite"]>
 export type PublisherWebsiteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   publisherProfile?: boolean | Prisma.PublisherProfileDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.PublisherWebsite$reviewedByArgs<ExtArgs>
@@ -2211,6 +2272,7 @@ export type $PublisherWebsitePayload<ExtArgs extends runtime.Types.Extensions.In
     domainRating: number | null
     domainAuthority: number | null
     metricsVerified: boolean
+    shareSearchConsoleDetails: boolean
     approvalStatus: $Enums.WebsiteApprovalStatus
     rejectionReason: string | null
     reviewedAt: Date | null
@@ -2607,6 +2669,7 @@ export interface PublisherWebsiteFieldRefs {
   readonly domainRating: Prisma.FieldRef<"PublisherWebsite", 'Int'>
   readonly domainAuthority: Prisma.FieldRef<"PublisherWebsite", 'Int'>
   readonly metricsVerified: Prisma.FieldRef<"PublisherWebsite", 'Boolean'>
+  readonly shareSearchConsoleDetails: Prisma.FieldRef<"PublisherWebsite", 'Boolean'>
   readonly approvalStatus: Prisma.FieldRef<"PublisherWebsite", 'WebsiteApprovalStatus'>
   readonly rejectionReason: Prisma.FieldRef<"PublisherWebsite", 'String'>
   readonly reviewedAt: Prisma.FieldRef<"PublisherWebsite", 'DateTime'>

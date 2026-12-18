@@ -349,7 +349,7 @@ async function getDetailedMetrics(
 
 export async function syncGoogleSearchConsole(profileId: string) {
   const accessToken = await getGoogleAccessToken(profileId);
-  const [websiteRows, propertyResult] = await Promise.all([
+  const [websiteRows, propertyResult, googleAccount] = await Promise.all([
     prisma.publisherWebsite.findMany({
       where: { publisherProfileId: profileId },
       select: { id: true, websiteUrl: true },
@@ -358,6 +358,11 @@ export async function syncGoogleSearchConsole(profileId: string) {
       `${GOOGLE_API_ROOT}/sites`,
       accessToken,
     ),
+    getGoogleAccount(accessToken).catch(() => ({
+      email: undefined,
+      email_verified: false,
+      name: undefined,
+    })),
   ]);
   const properties = (propertyResult.siteEntry ?? []).filter(
     (property) => property.permissionLevel !== "siteUnverifiedUser",
@@ -430,7 +435,15 @@ export async function syncGoogleSearchConsole(profileId: string) {
     }),
     prisma.googleSearchConsoleIntegration.update({
       where: { publisherProfileId: profileId },
-      data: { lastSyncedAt: syncTime },
+      data: {
+        googleAccountEmail: googleAccount.email_verified ? googleAccount.email : null,
+        googleAccountName: googleAccount.name?.trim() || null,
+        discoveredProperties: properties.map((property) => ({
+          siteUrl: property.siteUrl,
+          permissionLevel: property.permissionLevel,
+        })),
+        lastSyncedAt: syncTime,
+      },
     }),
   ]);
 

@@ -28,6 +28,8 @@ export type GoogleSearchConsoleIntegrationMinAggregateOutputType = {
   id: string | null
   publisherProfileId: string | null
   encryptedRefreshToken: string | null
+  googleAccountEmail: string | null
+  googleAccountName: string | null
   connectedAt: Date | null
   lastSyncedAt: Date | null
   createdAt: Date | null
@@ -38,6 +40,8 @@ export type GoogleSearchConsoleIntegrationMaxAggregateOutputType = {
   id: string | null
   publisherProfileId: string | null
   encryptedRefreshToken: string | null
+  googleAccountEmail: string | null
+  googleAccountName: string | null
   connectedAt: Date | null
   lastSyncedAt: Date | null
   createdAt: Date | null
@@ -48,6 +52,9 @@ export type GoogleSearchConsoleIntegrationCountAggregateOutputType = {
   id: number
   publisherProfileId: number
   encryptedRefreshToken: number
+  googleAccountEmail: number
+  googleAccountName: number
+  discoveredProperties: number
   connectedAt: number
   lastSyncedAt: number
   createdAt: number
@@ -60,6 +67,8 @@ export type GoogleSearchConsoleIntegrationMinAggregateInputType = {
   id?: true
   publisherProfileId?: true
   encryptedRefreshToken?: true
+  googleAccountEmail?: true
+  googleAccountName?: true
   connectedAt?: true
   lastSyncedAt?: true
   createdAt?: true
@@ -70,6 +79,8 @@ export type GoogleSearchConsoleIntegrationMaxAggregateInputType = {
   id?: true
   publisherProfileId?: true
   encryptedRefreshToken?: true
+  googleAccountEmail?: true
+  googleAccountName?: true
   connectedAt?: true
   lastSyncedAt?: true
   createdAt?: true
@@ -80,6 +91,9 @@ export type GoogleSearchConsoleIntegrationCountAggregateInputType = {
   id?: true
   publisherProfileId?: true
   encryptedRefreshToken?: true
+  googleAccountEmail?: true
+  googleAccountName?: true
+  discoveredProperties?: true
   connectedAt?: true
   lastSyncedAt?: true
   createdAt?: true
@@ -163,6 +177,9 @@ export type GoogleSearchConsoleIntegrationGroupByOutputType = {
   id: string
   publisherProfileId: string
   encryptedRefreshToken: string
+  googleAccountEmail: string | null
+  googleAccountName: string | null
+  discoveredProperties: runtime.JsonValue
   connectedAt: Date
   lastSyncedAt: Date | null
   createdAt: Date
@@ -194,6 +211,9 @@ export type GoogleSearchConsoleIntegrationWhereInput = {
   id?: Prisma.StringFilter<"GoogleSearchConsoleIntegration"> | string
   publisherProfileId?: Prisma.StringFilter<"GoogleSearchConsoleIntegration"> | string
   encryptedRefreshToken?: Prisma.StringFilter<"GoogleSearchConsoleIntegration"> | string
+  googleAccountEmail?: Prisma.StringNullableFilter<"GoogleSearchConsoleIntegration"> | string | null
+  googleAccountName?: Prisma.StringNullableFilter<"GoogleSearchConsoleIntegration"> | string | null
+  discoveredProperties?: Prisma.JsonFilter<"GoogleSearchConsoleIntegration">
   connectedAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleIntegration"> | Date | string
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"GoogleSearchConsoleIntegration"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleIntegration"> | Date | string
@@ -205,6 +225,9 @@ export type GoogleSearchConsoleIntegrationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   publisherProfileId?: Prisma.SortOrder
   encryptedRefreshToken?: Prisma.SortOrder
+  googleAccountEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  googleAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
+  discoveredProperties?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -220,6 +243,9 @@ export type GoogleSearchConsoleIntegrationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.GoogleSearchConsoleIntegrationWhereInput[]
   NOT?: Prisma.GoogleSearchConsoleIntegrationWhereInput | Prisma.GoogleSearchConsoleIntegrationWhereInput[]
   encryptedRefreshToken?: Prisma.StringFilter<"GoogleSearchConsoleIntegration"> | string
+  googleAccountEmail?: Prisma.StringNullableFilter<"GoogleSearchConsoleIntegration"> | string | null
+  googleAccountName?: Prisma.StringNullableFilter<"GoogleSearchConsoleIntegration"> | string | null
+  discoveredProperties?: Prisma.JsonFilter<"GoogleSearchConsoleIntegration">
   connectedAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleIntegration"> | Date | string
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"GoogleSearchConsoleIntegration"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoogleSearchConsoleIntegration"> | Date | string
@@ -231,6 +257,9 @@ export type GoogleSearchConsoleIntegrationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   publisherProfileId?: Prisma.SortOrder
   encryptedRefreshToken?: Prisma.SortOrder
+  googleAccountEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  googleAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
+  discoveredProperties?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -247,6 +276,9 @@ export type GoogleSearchConsoleIntegrationScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | string
   publisherProfileId?: Prisma.StringWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | string
   encryptedRefreshToken?: Prisma.StringWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | string
+  googleAccountEmail?: Prisma.StringNullableWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | string | null
+  googleAccountName?: Prisma.StringNullableWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | string | null
+  discoveredProperties?: Prisma.JsonWithAggregatesFilter<"GoogleSearchConsoleIntegration">
   connectedAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | Date | string
   lastSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GoogleSearchConsoleIntegration"> | Date | string
@@ -256,6 +288,9 @@ export type GoogleSearchConsoleIntegrationScalarWhereWithAggregatesInput = {
 export type GoogleSearchConsoleIntegrationCreateInput = {
   id?: string
   encryptedRefreshToken: string
+  googleAccountEmail?: string | null
+  googleAccountName?: string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Date | string
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
@@ -267,6 +302,9 @@ export type GoogleSearchConsoleIntegrationUncheckedCreateInput = {
   id?: string
   publisherProfileId: string
   encryptedRefreshToken: string
+  googleAccountEmail?: string | null
+  googleAccountName?: string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Date | string
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
@@ -276,6 +314,9 @@ export type GoogleSearchConsoleIntegrationUncheckedCreateInput = {
 export type GoogleSearchConsoleIntegrationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -287,6 +328,9 @@ export type GoogleSearchConsoleIntegrationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   publisherProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -297,6 +341,9 @@ export type GoogleSearchConsoleIntegrationCreateManyInput = {
   id?: string
   publisherProfileId: string
   encryptedRefreshToken: string
+  googleAccountEmail?: string | null
+  googleAccountName?: string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Date | string
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
@@ -306,6 +353,9 @@ export type GoogleSearchConsoleIntegrationCreateManyInput = {
 export type GoogleSearchConsoleIntegrationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -316,6 +366,9 @@ export type GoogleSearchConsoleIntegrationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   publisherProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +390,9 @@ export type GoogleSearchConsoleIntegrationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   publisherProfileId?: Prisma.SortOrder
   encryptedRefreshToken?: Prisma.SortOrder
+  googleAccountEmail?: Prisma.SortOrder
+  googleAccountName?: Prisma.SortOrder
+  discoveredProperties?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -347,6 +403,8 @@ export type GoogleSearchConsoleIntegrationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   publisherProfileId?: Prisma.SortOrder
   encryptedRefreshToken?: Prisma.SortOrder
+  googleAccountEmail?: Prisma.SortOrder
+  googleAccountName?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -357,6 +415,8 @@ export type GoogleSearchConsoleIntegrationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   publisherProfileId?: Prisma.SortOrder
   encryptedRefreshToken?: Prisma.SortOrder
+  googleAccountEmail?: Prisma.SortOrder
+  googleAccountName?: Prisma.SortOrder
   connectedAt?: Prisma.SortOrder
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -398,6 +458,9 @@ export type GoogleSearchConsoleIntegrationUncheckedUpdateOneWithoutPublisherProf
 export type GoogleSearchConsoleIntegrationCreateWithoutPublisherProfileInput = {
   id?: string
   encryptedRefreshToken: string
+  googleAccountEmail?: string | null
+  googleAccountName?: string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Date | string
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
@@ -407,6 +470,9 @@ export type GoogleSearchConsoleIntegrationCreateWithoutPublisherProfileInput = {
 export type GoogleSearchConsoleIntegrationUncheckedCreateWithoutPublisherProfileInput = {
   id?: string
   encryptedRefreshToken: string
+  googleAccountEmail?: string | null
+  googleAccountName?: string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Date | string
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
@@ -432,6 +498,9 @@ export type GoogleSearchConsoleIntegrationUpdateToOneWithWhereWithoutPublisherPr
 export type GoogleSearchConsoleIntegrationUpdateWithoutPublisherProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -441,6 +510,9 @@ export type GoogleSearchConsoleIntegrationUpdateWithoutPublisherProfileInput = {
 export type GoogleSearchConsoleIntegrationUncheckedUpdateWithoutPublisherProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   encryptedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
+  googleAccountEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discoveredProperties?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   connectedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,6 +525,9 @@ export type GoogleSearchConsoleIntegrationSelect<ExtArgs extends runtime.Types.E
   id?: boolean
   publisherProfileId?: boolean
   encryptedRefreshToken?: boolean
+  googleAccountEmail?: boolean
+  googleAccountName?: boolean
+  discoveredProperties?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
   createdAt?: boolean
@@ -466,13 +541,16 @@ export type GoogleSearchConsoleIntegrationSelectScalar = {
   id?: boolean
   publisherProfileId?: boolean
   encryptedRefreshToken?: boolean
+  googleAccountEmail?: boolean
+  googleAccountName?: boolean
+  discoveredProperties?: boolean
   connectedAt?: boolean
   lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoogleSearchConsoleIntegrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherProfileId" | "encryptedRefreshToken" | "connectedAt" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["googleSearchConsoleIntegration"]>
+export type GoogleSearchConsoleIntegrationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "publisherProfileId" | "encryptedRefreshToken" | "googleAccountEmail" | "googleAccountName" | "discoveredProperties" | "connectedAt" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["googleSearchConsoleIntegration"]>
 export type GoogleSearchConsoleIntegrationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   publisherProfile?: boolean | Prisma.PublisherProfileDefaultArgs<ExtArgs>
 }
@@ -486,6 +564,9 @@ export type $GoogleSearchConsoleIntegrationPayload<ExtArgs extends runtime.Types
     id: string
     publisherProfileId: string
     encryptedRefreshToken: string
+    googleAccountEmail: string | null
+    googleAccountName: string | null
+    discoveredProperties: runtime.JsonValue
     connectedAt: Date
     lastSyncedAt: Date | null
     createdAt: Date
@@ -863,6 +944,9 @@ export interface GoogleSearchConsoleIntegrationFieldRefs {
   readonly id: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'String'>
   readonly publisherProfileId: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'String'>
   readonly encryptedRefreshToken: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'String'>
+  readonly googleAccountEmail: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'String'>
+  readonly googleAccountName: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'String'>
+  readonly discoveredProperties: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'Json'>
   readonly connectedAt: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'DateTime'>
   readonly lastSyncedAt: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GoogleSearchConsoleIntegration", 'DateTime'>

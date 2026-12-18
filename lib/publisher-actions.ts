@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 import { syncGoogleSearchConsole } from "@/lib/google-search-console";
+import { revalidatePath } from "next/cache";
 
 export type PublisherActionState = {
   message?: string;
@@ -99,6 +100,7 @@ export async function savePublisherProfileAction(
       create: {
         publisherProfileId: profile.id,
         encryptedRefreshToken: pendingToken,
+        discoveredProperties: [],
         connectedAt: new Date(),
       },
       update: { encryptedRefreshToken: pendingToken, connectedAt: new Date() },
@@ -117,7 +119,7 @@ export async function savePublisherProfileAction(
     } catch {
       status = "sync-failed";
     }
-    redirect(`/publisher/dashboard?searchConsole=${status}`);
+    redirect(`/publisher/search-console?status=${status}`);
   }
 
   redirect("/publisher/dashboard");
@@ -193,4 +195,84 @@ export async function updatePublisherWebsiteAction(
   }
 
   redirect(`/publisher/websites/${websiteId.data}`);
+}
+
+export async function saveGoogleSearchConsoleConsentAction(formData: FormData) {
+  const user = await requireRole("PUBLISHER");
+  const profile = await prisma.publisherProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true, country: true },
+  });
+  if (!profile) redirect("/publisher/onboarding");
+
+  const selectedProperties = new Set(
+    formData.getAll("propertyUrls")
+      .filter((value): value is string => typeof value === "string")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+
+  function propertyHost(propertyUrl: string) {
+    if (propertyUrl.startsWith("sc-domain:")) {
+      return propertyUrl.slice("sc-domain:".length).toLowerCase().replace(/^www\./, "");
+    }
+    try {
+      return new URL(propertyUrl).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+      return propertyUrl.toLowerCase().replace(/^www\./, "");
+    }
+  }
+
+  const existingWebsites = await prisma.publisherWebsite.findMany({
+    where: { publisherProfileId: profile.id },
+    select: { id: true, websiteUrl: true },
+  });
+
+  const selectedHosts = new Set(Array.from(selectedProperties, propertyHost));
+
+  await prisma.$transaction(
+    existingWebsites.map((website) =>
+      prisma.publisherWebsite.update({
+        where: { id: website.id },
+        data: { shareSearchConsoleDetails: selectedHosts.has(propertyHost(website.websiteUrl)) },
+      }),
+    ),
+  );
+
+  for (const propertyUrl of selectedProperties) {
+    const host = propertyHost(propertyUrl);
+    const alreadyExists = existingWebsites.some(
+      (website) => propertyHost(website.websiteUrl) === host,
+    );
+    if (alreadyExists) continue;
+
+    await prisma.publisherWebsite.create({
+      data: {
+        publisherProfileId: profile.id,
+        websiteName: host,
+        websiteUrl: `https://${host}`,
+        websiteNiche: "General",
+        monthlyTraffic: 0,
+        websiteLanguage: "English",
+        targetAudienceCountry: profile.country,
+        websiteDescription: `Verified website imported from Google Search Console: ${host}.`,
+        metricsVerified: true,
+        shareSearchConsoleDetails: true,
+        approvalStatus: "PENDING",
+      },
+      select: { id: true },
+    });
+  }
+
+  revalidatePath("/publisher/search-console");
+  revalidatePath("/publisher/websites");
+  revalidatePath("/publisher/dashboard");
+  revalidatePath("/advertiser/dashboard");
+  revalidatePath("/advertiser/marketplace");
+
+  try {
+    await syncGoogleSearchConsole(profile.id);
+  } catch {}
+
+  redirect("/publisher/websites");
 }

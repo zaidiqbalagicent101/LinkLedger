@@ -31,6 +31,7 @@ async function AdvertiserDashboard() {
       domainRating: true,
       domainAuthority: true,
       metricsVerified: true,
+      shareSearchConsoleDetails: true,
       services: {
         where: { isActive: true, archivedAt: null },
         select: { id: true },
@@ -70,7 +71,7 @@ async function AdvertiserDashboard() {
 
   const advertiserWebsites = websites.map((website) => ({
     ...website,
-    searchConsoleMetric: website.searchConsoleMetric
+    searchConsoleMetric: website.shareSearchConsoleDetails && website.searchConsoleMetric
       ? {
           ...website.searchConsoleMetric,
           dailyTrend: Array.isArray(website.searchConsoleMetric.dailyTrend)

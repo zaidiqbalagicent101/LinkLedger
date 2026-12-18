@@ -12,6 +12,7 @@ type Props = {
 
 const STATUS_MESSAGES: Record<string, string> = {
   connected: "Google Search Console connected and synced.",
+  "consent-saved": "Website sharing choices saved. Advertisers will only see metrics for approved websites.",
   "no-properties": "Connected, but this Google account has no Search Console properties. Reconnect with the Google account that owns or can access your verified sites.",
   "no-matches": "Connected, but none of your Search Console properties match your listed websites. Check the site URLs and Google account access.",
   "sync-failed": "Connected, but the first sync failed. Try syncing again.",

@@ -15,6 +15,7 @@ import {
   Store,
   CheckCircle2,
   ChevronDown,
+  CircleAlert,
 } from "lucide-react";
 import {
   loginAction,
@@ -153,6 +154,22 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
                 : "Showcase your websites, list your services, and connect with advertisers."}
           </p>
         </div>
+
+        {/* Publisher Google account guidance */}
+        {!isLogin && !isAdvertiser && (
+          <div
+            className="mb-6 flex gap-3 rounded-xl border border-[#f1d79a] bg-[#fff9e8] px-4 py-3.5 text-[13px] leading-5 text-[#715d25]"
+            role="note"
+          >
+            <CircleAlert size={18} className="mt-0.5 shrink-0 text-[#9a7310]" />
+            <div>
+              <p className="font-bold text-[#5f4c18]">Use the right Google account</p>
+              <p className="mt-1">
+                Please register with the Google account that has verified ownership or access to the websites you manage in Google Search Console.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Role indicator */}
         {!isLogin && (
@@ -480,7 +497,7 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
         </form>
 
         {!isLogin && (
-          <div className="mt-4">
+          <div className="mt-5">
             <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
               <span className="h-px flex-1 bg-[#edf0ee]" />
               or
@@ -491,12 +508,12 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
               className="flex min-h-[50px] w-full items-center justify-center gap-3 rounded-xl border border-[#dce4df] bg-white px-5 text-[14px] font-semibold text-[#203d33] transition-colors hover:border-[#aebfb6] hover:bg-[#fbfcfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
             >
               <span aria-hidden="true" className="text-[17px] font-bold text-[#4285f4]">G</span>
-              Sign up with Google
+              Register with Google
             </a>
             <p className="mt-2 text-center text-[11px] leading-5 text-[#82918b]">
               {isAdvertiser
                 ? "Google authorization provides secure account sign-in."
-                : "For the smoothest setup, use the Google account that owns or has verified access to your website in Google Search Console."}
+                : "Using the same Google account will help LinkLedger verify and load your Search Console websites."}
             </p>
           </div>
         )}

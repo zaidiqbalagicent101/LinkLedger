@@ -1908,6 +1908,7 @@ export const PublisherWebsiteScalarFieldEnum = {
   domainRating: 'domainRating',
   domainAuthority: 'domainAuthority',
   metricsVerified: 'metricsVerified',
+  shareSearchConsoleDetails: 'shareSearchConsoleDetails',
   approvalStatus: 'approvalStatus',
   rejectionReason: 'rejectionReason',
   reviewedAt: 'reviewedAt',
@@ -2216,6 +2217,9 @@ export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
   id: 'id',
   publisherProfileId: 'publisherProfileId',
   encryptedRefreshToken: 'encryptedRefreshToken',
+  googleAccountEmail: 'googleAccountEmail',
+  googleAccountName: 'googleAccountName',
+  discoveredProperties: 'discoveredProperties',
   connectedAt: 'connectedAt',
   lastSyncedAt: 'lastSyncedAt',
   createdAt: 'createdAt',
@@ -2542,15 +2546,6 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
 
 
-export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  publisherProfileId: 'publisherProfileId',
-  encryptedRefreshToken: 'encryptedRefreshToken'
-} as const
-
-export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -2566,6 +2561,17 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  publisherProfileId: 'publisherProfileId',
+  encryptedRefreshToken: 'encryptedRefreshToken',
+  googleAccountEmail: 'googleAccountEmail',
+  googleAccountName: 'googleAccountName'
+} as const
+
+export type GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum = (typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum)[keyof typeof GoogleSearchConsoleIntegrationOrderByRelevanceFieldEnum]
 
 
 export const GoogleSearchConsoleMetricOrderByRelevanceFieldEnum = {
@@ -2742,13 +2748,6 @@ export type EnumPaymentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -2759,6 +2758,13 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 /**

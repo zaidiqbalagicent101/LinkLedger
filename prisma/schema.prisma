@@ -181,6 +181,7 @@ model PublisherWebsite {
   domainRating          Int?
   domainAuthority       Int?
   metricsVerified       Boolean                    @default(false)
+  shareSearchConsoleDetails Boolean                @default(false)
   approvalStatus        WebsiteApprovalStatus      @default(PENDING)
   rejectionReason       String?                    @db.Text
   reviewedAt            DateTime?
@@ -556,6 +557,9 @@ model GoogleSearchConsoleIntegration {
   id                    String           @id @default(cuid()) @db.VarChar(191)
   publisherProfileId    String           @unique @db.VarChar(191)
   encryptedRefreshToken String           @db.Text
+  googleAccountEmail    String?          @db.VarChar(191)
+  googleAccountName     String?          @db.VarChar(191)
+  discoveredProperties  Json             @default("[]")
   connectedAt           DateTime         @default(now())
   lastSyncedAt          DateTime?
   createdAt             DateTime         @default(now())
