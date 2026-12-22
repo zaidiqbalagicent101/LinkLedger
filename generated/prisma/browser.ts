@@ -122,3 +122,13 @@ export type BingWebmasterIntegration = Prisma.BingWebmasterIntegrationModel
  * 
  */
 export type BingWebmasterMetric = Prisma.BingWebmasterMetricModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model EmailVerification
+ * 
+ */
+export type EmailVerification = Prisma.EmailVerificationModel

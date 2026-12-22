@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { DashboardView } from "@/components/dashboard/DashboardView";
-import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth";
 
 export default function PublisherDashboardPage({
   searchParams,
@@ -20,7 +20,7 @@ async function PublisherDashboard({
 }: {
   searchParams: Promise<{ searchConsole?: string }>;
 }) {
-  const user = await requirePublisherProfile();
+  const user = await requireRole("PUBLISHER");
   const currentMonth = new Date();
   const firstReportMonth = new Date(
     Date.UTC(currentMonth.getUTCFullYear(), currentMonth.getUTCMonth() - 5, 1),
@@ -54,18 +54,33 @@ async function PublisherDashboard({
     },
   };
 
-  const [integration, params, totalOrders, recentOrders, recentPaidOrders] = await Promise.all([
+  const [integration, profile, websiteCount, serviceCount, params, totalOrders, recentOrders, recentPaidOrders] = await Promise.all([
     prisma.publisherProfile.findUnique({
       where: { userId: user.id },
       select: {
-        googleSearchConsoleIntegration: {
-          select: { lastSyncedAt: true },
-        },
-        bingWebmasterIntegration: {
-          select: { lastSyncedAt: true },
-        },
+        publisherName: true,
+        businessName: true,
+        country: true,
+        contactNumber: true,
+        description: true,
+        profileImage: true,
+        googleSearchConsoleIntegration: { select: { lastSyncedAt: true } },
+        bingWebmasterIntegration: { select: { lastSyncedAt: true } },
       },
     }),
+    prisma.publisherProfile.findUnique({
+      where: { userId: user.id },
+      select: {
+        publisherName: true,
+        businessName: true,
+        country: true,
+        contactNumber: true,
+        description: true,
+        profileImage: true,
+      },
+    }),
+    prisma.publisherWebsite.count({ where: { publisherProfile: { userId: user.id } } }),
+    prisma.publisherService.count({ where: { website: { publisherProfile: { userId: user.id } } } }),
     searchParams,
     prisma.order.count({ where: orderOwnershipWhere }),
     prisma.order.findMany({
@@ -138,6 +153,22 @@ async function PublisherDashboard({
         connected: Boolean(integration?.bingWebmasterIntegration),
         lastSyncedAt: integration?.bingWebmasterIntegration?.lastSyncedAt?.toISOString() ?? null,
       }}
+      profile={{
+        publisherName: profile?.publisherName ?? "",
+        businessName: profile?.businessName ?? null,
+        country: profile?.country ?? "",
+        contactNumber: profile?.contactNumber ?? null,
+        description: profile?.description ?? "",
+        profileImage: profile?.profileImage ?? null,
+      }}
+      websiteCount={websiteCount}
+      serviceCount={serviceCount}
+      publisherSetup={{
+        hasWebsites: websiteCount > 0,
+        profileComplete: Boolean(profile?.publisherName?.trim() && profile.country?.trim() && profile.description?.trim()),
+        hasServices: serviceCount > 0,
+      }}
+      counts={{ websites: websiteCount }}
     />
   );
 }

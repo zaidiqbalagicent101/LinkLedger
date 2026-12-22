@@ -234,6 +234,7 @@ export type UserWhereInput = {
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
   stripeAccount?: Prisma.XOR<Prisma.StripeAccountNullableScalarRelationFilter, Prisma.StripeAccountWhereInput> | null
+  passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type UserOrderByWithRelationInput = {
   walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   payoutRequests?: Prisma.PayoutRequestOrderByRelationAggregateInput
   stripeAccount?: Prisma.StripeAccountOrderByWithRelationInput
+  passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -288,6 +290,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
   stripeAccount?: Prisma.XOR<Prisma.StripeAccountNullableScalarRelationFilter, Prisma.StripeAccountWhereInput> | null
+  passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -345,6 +348,7 @@ export type UserCreateInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -370,6 +374,7 @@ export type UserUncheckedCreateInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -395,6 +400,7 @@ export type UserUpdateInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -420,6 +426,7 @@ export type UserUncheckedUpdateInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -706,6 +713,20 @@ export type UserUpdateOneRequiredWithoutCartItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCartItemsInput, Prisma.UserUpdateWithoutCartItemsInput>, Prisma.UserUncheckedUpdateWithoutCartItemsInput>
 }
 
+export type UserCreateNestedOneWithoutPasswordResetTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPasswordResetTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetTokensInput
+  upsert?: Prisma.UserUpsertWithoutPasswordResetTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetTokensInput, Prisma.UserUpdateWithoutPasswordResetTokensInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+}
+
 export type UserCreateWithoutPublisherProfileInput = {
   id?: string
   fullName: string
@@ -728,6 +749,7 @@ export type UserCreateWithoutPublisherProfileInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublisherProfileInput = {
@@ -752,6 +774,7 @@ export type UserUncheckedCreateWithoutPublisherProfileInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublisherProfileInput = {
@@ -792,6 +815,7 @@ export type UserUpdateWithoutPublisherProfileInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublisherProfileInput = {
@@ -816,6 +840,7 @@ export type UserUncheckedUpdateWithoutPublisherProfileInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedWebsitesInput = {
@@ -840,6 +865,7 @@ export type UserCreateWithoutReviewedWebsitesInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedWebsitesInput = {
@@ -864,6 +890,7 @@ export type UserUncheckedCreateWithoutReviewedWebsitesInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedWebsitesInput = {
@@ -904,6 +931,7 @@ export type UserUpdateWithoutReviewedWebsitesInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedWebsitesInput = {
@@ -928,6 +956,7 @@ export type UserUncheckedUpdateWithoutReviewedWebsitesInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebsiteReviewsInput = {
@@ -952,6 +981,7 @@ export type UserCreateWithoutWebsiteReviewsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebsiteReviewsInput = {
@@ -976,6 +1006,7 @@ export type UserUncheckedCreateWithoutWebsiteReviewsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebsiteReviewsInput = {
@@ -1016,6 +1047,7 @@ export type UserUpdateWithoutWebsiteReviewsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebsiteReviewsInput = {
@@ -1040,6 +1072,7 @@ export type UserUncheckedUpdateWithoutWebsiteReviewsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1064,6 +1097,7 @@ export type UserCreateWithoutSessionsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1088,6 +1122,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1128,6 +1163,7 @@ export type UserUpdateWithoutSessionsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1152,6 +1188,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollaborationRequestsInput = {
@@ -1176,6 +1213,7 @@ export type UserCreateWithoutCollaborationRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollaborationRequestsInput = {
@@ -1200,6 +1238,7 @@ export type UserUncheckedCreateWithoutCollaborationRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollaborationRequestsInput = {
@@ -1240,6 +1279,7 @@ export type UserUpdateWithoutCollaborationRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollaborationRequestsInput = {
@@ -1264,6 +1304,7 @@ export type UserUncheckedUpdateWithoutCollaborationRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -1288,6 +1329,7 @@ export type UserCreateWithoutOrdersInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -1312,6 +1354,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -1352,6 +1395,7 @@ export type UserUpdateWithoutOrdersInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -1376,6 +1420,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPublisherWalletsInput = {
@@ -1400,6 +1445,7 @@ export type UserCreateWithoutPublisherWalletsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublisherWalletsInput = {
@@ -1424,6 +1470,7 @@ export type UserUncheckedCreateWithoutPublisherWalletsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublisherWalletsInput = {
@@ -1464,6 +1511,7 @@ export type UserUpdateWithoutPublisherWalletsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublisherWalletsInput = {
@@ -1488,6 +1536,7 @@ export type UserUncheckedUpdateWithoutPublisherWalletsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalletTransactionsInput = {
@@ -1512,6 +1561,7 @@ export type UserCreateWithoutWalletTransactionsInput = {
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalletTransactionsInput = {
@@ -1536,6 +1586,7 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalletTransactionsInput = {
@@ -1576,6 +1627,7 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
@@ -1600,6 +1652,7 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPayoutRequestsInput = {
@@ -1624,6 +1677,7 @@ export type UserCreateWithoutPayoutRequestsInput = {
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPayoutRequestsInput = {
@@ -1648,6 +1702,7 @@ export type UserUncheckedCreateWithoutPayoutRequestsInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPayoutRequestsInput = {
@@ -1688,6 +1743,7 @@ export type UserUpdateWithoutPayoutRequestsInput = {
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPayoutRequestsInput = {
@@ -1712,6 +1768,7 @@ export type UserUncheckedUpdateWithoutPayoutRequestsInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStripeAccountInput = {
@@ -1736,6 +1793,7 @@ export type UserCreateWithoutStripeAccountInput = {
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStripeAccountInput = {
@@ -1760,6 +1818,7 @@ export type UserUncheckedCreateWithoutStripeAccountInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStripeAccountInput = {
@@ -1800,6 +1859,7 @@ export type UserUpdateWithoutStripeAccountInput = {
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStripeAccountInput = {
@@ -1824,6 +1884,7 @@ export type UserUncheckedUpdateWithoutStripeAccountInput = {
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFulfillmentEventsInput = {
@@ -1848,6 +1909,7 @@ export type UserCreateWithoutFulfillmentEventsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFulfillmentEventsInput = {
@@ -1872,6 +1934,7 @@ export type UserUncheckedCreateWithoutFulfillmentEventsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFulfillmentEventsInput = {
@@ -1912,6 +1975,7 @@ export type UserUpdateWithoutFulfillmentEventsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFulfillmentEventsInput = {
@@ -1936,6 +2000,7 @@ export type UserUncheckedUpdateWithoutFulfillmentEventsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCartItemsInput = {
@@ -1960,6 +2025,7 @@ export type UserCreateWithoutCartItemsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCartItemsInput = {
@@ -1984,6 +2050,7 @@ export type UserUncheckedCreateWithoutCartItemsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCartItemsInput = {
@@ -2024,6 +2091,7 @@ export type UserUpdateWithoutCartItemsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCartItemsInput = {
@@ -2048,6 +2116,123 @@ export type UserUncheckedUpdateWithoutCartItemsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPasswordResetTokensInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+}
+
+export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+}
+
+export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+}
+
+export type UserUpsertWithoutPasswordResetTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetTokensInput, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetTokensInput, Prisma.UserUncheckedCreateWithoutPasswordResetTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPasswordResetTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetTokensInput, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
+}
+
+export type UserUpdateWithoutPasswordResetTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
 }
 
 
@@ -2066,6 +2251,7 @@ export type UserCountOutputType = {
   publisherWallets: number
   walletTransactions: number
   payoutRequests: number
+  passwordResetTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2079,6 +2265,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   publisherWallets?: boolean | UserCountOutputTypeCountPublisherWalletsArgs
   walletTransactions?: boolean | UserCountOutputTypeCountWalletTransactionsArgs
   payoutRequests?: boolean | UserCountOutputTypeCountPayoutRequestsArgs
+  passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
 }
 
 /**
@@ -2161,6 +2348,13 @@ export type UserCountOutputTypeCountPayoutRequestsArgs<ExtArgs extends runtime.T
   where?: Prisma.PayoutRequestWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PasswordResetTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2185,6 +2379,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
   stripeAccount?: boolean | Prisma.User$stripeAccountArgs<ExtArgs>
+  passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2217,6 +2412,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
   stripeAccount?: boolean | Prisma.User$stripeAccountArgs<ExtArgs>
+  passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2235,6 +2431,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
     payoutRequests: Prisma.$PayoutRequestPayload<ExtArgs>[]
     stripeAccount: Prisma.$StripeAccountPayload<ExtArgs> | null
+    passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2599,6 +2796,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   walletTransactions<T extends Prisma.User$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payoutRequests<T extends Prisma.User$payoutRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$payoutRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stripeAccount<T extends Prisma.User$stripeAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stripeAccountArgs<ExtArgs>>): Prisma.Prisma__StripeAccountClient<runtime.Types.Result.GetResult<Prisma.$StripeAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3261,6 +3459,30 @@ export type User$stripeAccountArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.StripeAccountInclude<ExtArgs> | null
   where?: Prisma.StripeAccountWhereInput
+}
+
+/**
+ * User.passwordResetTokens
+ */
+export type User$passwordResetTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PasswordResetToken
+   */
+  select?: Prisma.PasswordResetTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PasswordResetToken
+   */
+  omit?: Prisma.PasswordResetTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PasswordResetTokenInclude<ExtArgs> | null
+  where?: Prisma.PasswordResetTokenWhereInput
+  orderBy?: Prisma.PasswordResetTokenOrderByWithRelationInput | Prisma.PasswordResetTokenOrderByWithRelationInput[]
+  cursor?: Prisma.PasswordResetTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PasswordResetTokenScalarFieldEnum | Prisma.PasswordResetTokenScalarFieldEnum[]
 }
 
 /**

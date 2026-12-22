@@ -36,6 +36,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth";
+import { PublisherProfileForm, type PublisherProfileValues } from "@/components/publisher/PublisherProfileForm";
 
 /* -------------------------------------------------------------------------- */
 /* Shared                                                                     */
@@ -856,7 +857,7 @@ function SiteCard({
           onClick={onToggleStar}
           aria-pressed={starred}
           aria-label={starred ? `Remove ${site.websiteName} from shortlist` : `Add ${site.websiteName} to shortlist`}
-          className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-[#f3f8f5] ${focusRing}`}
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-[#f3f8f5] ${focusRing}`}
         >
           <Star size={18} className={starred ? "fill-[#f09a19] text-[#f09a19]" : "text-[#a0aaa5]"} />
         </button>
@@ -1508,7 +1509,7 @@ type GoogleSearchConsoleStatus = SearchIntegration;
 type BingWebmasterStatus = SearchIntegration;
 
 type PublisherOrdersReport = {
-  totalOrders: number;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 totalOrders: number;
   monthlyData: {
     month: string;
     orderCount: number;
@@ -1520,6 +1521,7 @@ type PublisherOrdersReport = {
 type PublisherSetup = {
   hasWebsites: boolean;
   profileComplete: boolean;
+  hasServices?: boolean;
 };
 
 /** Optional numbers for the sidebar badges and the orders card. */
@@ -1933,16 +1935,20 @@ function PublisherWorkspace({
   bingWebmaster,
   publisherOrdersReport,
   publisherSetup,
+  profile,
   counts,
   integrationActions,
-  hideSidebar = false,
+  user,
+  organization,
 }: {
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   publisherOrdersReport?: PublisherOrdersReport;
   publisherSetup?: PublisherSetup;
+  profile?: PublisherProfileValues;
   counts?: PublisherCounts;
   integrationActions?: IntegrationActions;
+  user: AuthenticatedUser;
   /** Optional: hide the dashboard-owned sidebar when the app shell provides one. */
   hideSidebar?: boolean;
 }) {
@@ -2133,6 +2139,7 @@ export function DashboardView({
   counts,
   organization,
   integrationActions,
+  profile,
   // hideSidebar = false,
 }: {
   user: AuthenticatedUser;
@@ -2281,12 +2288,29 @@ export function DashboardView({
               bingWebmaster={bingWebmaster}
               publisherOrdersReport={publisherOrdersReport}
               publisherSetup={publisherSetup}
+              profile={profile}
               counts={counts}
               integrationActions={integrationActions}
             />
           )}
 
-          <p className="mt-10 text-xs text-[#82918b]">© 2026 LinkLedger</p>
+          {isPublisher && !publisherSetup?.profileComplete && (
+            <section id="profile" className="mt-6 rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-7">
+              <div class="mb-6"><h2 className="text-xl font-bold text-[#12211c]">Your publisher profile</h2><p className="mt-1 text-sm text-[#718078]">Advertisers see this next to every website you list.</p></div>
+              <PublisherProfileForm profile={profile ?? null} />
+            </section>
+          )}
+          {isPublisher && publisherSetup?.profileComplete && (
+            <PublisherWorkspace
+              googleSearchConsole={googleSearchConsole}
+              bingWebmaster={bingWebmaster}
+              publisherOrdersReport={publisherOrdersReport}
+              publisherSetup={publisherSetup}
+              profile={profile}
+              counts={counts}
+              integrationActions={integrationActions}
+            />
+          )}
         </div>
       </main>
     </div>

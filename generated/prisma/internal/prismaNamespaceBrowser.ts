@@ -71,7 +71,9 @@ export const ModelName = {
   GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
   GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric',
   BingWebmasterIntegration: 'BingWebmasterIntegration',
-  BingWebmasterMetric: 'BingWebmasterMetric'
+  BingWebmasterMetric: 'BingWebmasterMetric',
+  PasswordResetToken: 'PasswordResetToken',
+  EmailVerification: 'EmailVerification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -510,6 +512,33 @@ export const BingWebmasterMetricScalarFieldEnum = {
 export type BingWebmasterMetricScalarFieldEnum = (typeof BingWebmasterMetricScalarFieldEnum)[keyof typeof BingWebmasterMetricScalarFieldEnum]
 
 
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const EmailVerificationScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  fullName: 'fullName',
+  country: 'country',
+  passwordHash: 'passwordHash',
+  role: 'role',
+  codeHash: 'codeHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailVerificationScalarFieldEnum = (typeof EmailVerificationScalarFieldEnum)[keyof typeof EmailVerificationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -827,4 +856,25 @@ export const BingWebmasterMetricOrderByRelevanceFieldEnum = {
 } as const
 
 export type BingWebmasterMetricOrderByRelevanceFieldEnum = (typeof BingWebmasterMetricOrderByRelevanceFieldEnum)[keyof typeof BingWebmasterMetricOrderByRelevanceFieldEnum]
+
+
+export const PasswordResetTokenOrderByRelevanceFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId'
+} as const
+
+export type PasswordResetTokenOrderByRelevanceFieldEnum = (typeof PasswordResetTokenOrderByRelevanceFieldEnum)[keyof typeof PasswordResetTokenOrderByRelevanceFieldEnum]
+
+
+export const EmailVerificationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  email: 'email',
+  fullName: 'fullName',
+  country: 'country',
+  passwordHash: 'passwordHash',
+  codeHash: 'codeHash'
+} as const
+
+export type EmailVerificationOrderByRelevanceFieldEnum = (typeof EmailVerificationOrderByRelevanceFieldEnum)[keyof typeof EmailVerificationOrderByRelevanceFieldEnum]
 

@@ -7,6 +7,8 @@ import { z } from "zod";
 import { dashboardForRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { createHash, randomInt } from "crypto";
+import { sendVerificationCodeEmail } from "@/lib/mail";
 
 export type AuthFormState = {
   message?: string;
@@ -28,13 +30,8 @@ const registrationSchema = z
     fullName: z.string().trim().min(2, "Enter your full name.").max(191),
     email: z.email("Enter a valid email address.").trim().toLowerCase(),
     password: passwordSchema,
-    confirmPassword: z.string().min(1, "Confirm your password."),
     country: z.string().trim().min(2, "Enter your country.").max(100),
     terms: z.literal(true, { error: "Accept the terms to create an account." }),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
   });
 
 const loginSchema = z.object({
@@ -62,7 +59,6 @@ function registrationValues(formData: FormData) {
     fullName: formData.get("fullName"),
     email: formData.get("email"),
     password: formData.get("password"),
-    confirmPassword: formData.get("confirmPassword"),
     country: formData.get("country"),
     terms: formData.get("terms") === "on",
   });
@@ -85,48 +81,37 @@ async function register(
       return { message: "An account with this email already exists." };
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
-    const user = await prisma.user.create({
-      data: {
-        fullName,
+    const passwordHash = await bcrypt.hash(password, 12);
+    const code = String(randomInt(100000, 999999));
+
+    await prisma.emailVerification.upsert({
+      where: { email },
+      create: {
         email,
-        password: hashedPassword,
-        role,
-        status: "ACTIVE",
+        fullName,
         country,
-        lastLoginAt: new Date(),
+        passwordHash,
+        role,
+        codeHash: createHash("sha256").update(code).digest("hex"),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
       },
-      select: { id: true },
+      update: {
+        fullName,
+        country,
+        passwordHash,
+        role,
+        codeHash: createHash("sha256").update(code).digest("hex"),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
     });
 
-    const session = await getSession(true);
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const createdSession = await prisma.$transaction(async (transaction) => {
-      if (session.sessionId) {
-        await transaction.session.deleteMany({ where: { id: session.sessionId } });
-      }
-      return transaction.session.create({
-        data: { userId: user.id, expiresAt },
-        select: { id: true },
-      });
-    });
-
-    session.sessionId = createdSession.id;
-    await session.save();
+    await sendVerificationCodeEmail(email, code);
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2002"
-    ) {
-      return { message: "An account with this email already exists." };
-    }
-
-    return { message: "We couldn't create your account right now. Please try again." };
+    console.error("Email verification setup failed", error);
+    return { message: "We couldn't send the verification code. Please try again." };
   }
 
-  redirect(role === "PUBLISHER" ? "/publisher/onboarding" : dashboardForRole(role));
+  redirect(`/verify-email?email=${encodeURIComponent(email)}&role=${role.toLowerCase()}`);
 }
 
 export async function registerAdvertiserAction(
@@ -198,22 +183,6 @@ export async function loginAction(
 
   session.sessionId = createdSession.id;
   await session.save();
-
-  if (user.role === "PUBLISHER") {
-    const profile = await prisma.publisherProfile.findUnique({
-      where: { userId: user.id },
-      select: { publisherName: true, country: true, description: true },
-    });
-
-    if (
-      !profile ||
-      !profile.publisherName.trim() ||
-      !profile.country.trim() ||
-      !profile.description.trim()
-    ) {
-      redirect("/publisher/onboarding");
-    }
-  }
 
   redirect(dashboardForRole(user.role));
 }

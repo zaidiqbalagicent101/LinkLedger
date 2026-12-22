@@ -2,7 +2,6 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import countries from "world-countries";
-
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -35,6 +34,30 @@ type AuthAction = (
   formData: FormData,
 ) => Promise<AuthFormState>;
 
+const countryList = countries
+  .filter((country) => country.independent)
+  .map((country) => ({ name: country.name.common, code: country.cca2 }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+function FieldError({ id, message }: { id: string; message?: React.ReactNode }) {
+  if (!message) return null;
+  return (
+    <span id={id} className="mt-1.5 block text-[12px] font-medium text-red-600">
+      {message}
+    </span>
+  );
+}
+
+function OrDivider() {
+  return (
+    <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
+      <span className="h-px flex-1 bg-[#edf0ee]" />
+      or
+      <span className="h-px flex-1 bg-[#edf0ee]" />
+    </div>
+  );
+}
+
 export function AuthForm({ mode, role, notice }: AuthFormProps) {
   const action: AuthAction =
     mode === "login"
@@ -45,19 +68,10 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
 
   const [state, formAction, pending] = useActionState(action, undefined);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("");
   const countryRef = useRef<HTMLDivElement>(null);
-
-  const countryList = countries
-  .filter((country) => country.independent)
-  .map((country) => ({
-    name: country.name.common,
-    code: country.cca2,
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name));
 
   const filteredCountries = countryList.filter((country) =>
     country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
@@ -65,18 +79,21 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
 
   const isLogin = mode === "login";
   const isAdvertiser = role === "advertiser";
-
+  const isAdvertiserRegistration = !isLogin && isAdvertiser;
+  // Login and advertiser sign-up share the same borderless layout
+  const isFlat = isLogin || isAdvertiser || role === "publisher";
+  const roleLabel = isAdvertiser ? "Advertiser" : "Publisher";
   const registrationTitle = isAdvertiser
     ? "Create your advertiser account"
     : "Create your publisher account";
 
-  const roleLabel = isAdvertiser ? "Advertiser" : "Publisher";
+  const inputClass = isFlat
+    ? "w-full h-[44px] rounded-[10px] border border-[#cfdad5] bg-white px-[14px] text-[14px] text-[#12211c] outline-none transition-all placeholder:text-[#a0aaa5] focus:border-[#0e7a5a] focus:ring-4 focus:ring-[#0e7a5a]/[0.08] aria-[invalid=true]:border-red-400"
+    : "w-full min-h-[50px] rounded-xl border border-[#e5eae8] bg-[#fbfcfb] px-4 text-[14px] font-medium text-[#12211c] outline-none transition-all placeholder:font-normal placeholder:text-[#a0aaa5] hover:border-[#cbd8d1] focus:border-[#0e7a5a] focus:bg-white focus:ring-4 focus:ring-[#0e7a5a]/[0.08] aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-100";
 
-  const inputClass =
-    "w-full min-h-[50px] rounded-xl border border-[#e5eae8] bg-[#fbfcfb] px-4 text-[14px] font-medium text-[#12211c] outline-none transition-all placeholder:font-normal placeholder:text-[#a0aaa5] hover:border-[#cbd8d1] focus:border-[#0e7a5a] focus:bg-white focus:ring-4 focus:ring-[#0e7a5a]/[0.08] aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-100";
-
-  const labelClass =
-    "mb-2 block text-[13px] font-semibold text-[#203d33]";
+  const labelClass = isFlat
+    ? "mb-2 block text-[12px] font-bold leading-4 text-[#203d33]"
+    : "mb-2 block text-[13px] font-semibold text-[#203d33]";
 
   useEffect(() => {
     if (!countryOpen) return;
@@ -97,63 +114,97 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
   }, [countryOpen]);
 
   return (
-    <div className="relative w-full max-w-[520px] overflow-visible rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]">
-      {/* Decorative top accent */}
-      <div className="h-[5px] w-full rounded-t-[27px] bg-gradient-to-r from-[#0b2e24] via-[#0e7a5a] to-[#56a88a]" />
+    <div
+      className={`relative w-full overflow-visible ${
+        isFlat
+          ? "max-w-[480px]"
+          : "max-w-[520px] rounded-[28px] border border-[#e5eae8] bg-white shadow-[0_24px_80px_-35px_rgba(18,55,40,0.22)]"
+      }`}
+    >
+      {!isFlat && (
+        <div className="h-[5px] w-full rounded-t-[27px] bg-gradient-to-r from-[#0b2e24] via-[#0e7a5a] to-[#56a88a]" />
+      )}
 
-      <div className="p-6 sm:p-8 lg:p-8">
+      <div className={isFlat ? "p-0" : "p-6 sm:p-8"}>
         {/* Header */}
-        <div className="mb-7">
-          <Link
-            href="/"
-            className="group mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-[#718078] transition-colors hover:text-[#0e7a5a]"
+        <div className={isFlat ? "mb-6" : "mb-7"}>
+          {!isFlat && (
+            <>
+              <Link
+                href="/"
+                className="group mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-[#718078] transition-colors hover:text-[#0e7a5a]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5eae8] bg-[#f8faf9] transition-all group-hover:border-[#b8d5c8] group-hover:bg-[#edf6f1]">
+                  <ArrowLeft size={15} />
+                </span>
+                Back to home
+              </Link>
+
+              <div className="mb-5 flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eaf4ef] text-[#0e7a5a]">
+                  {isLogin ? (
+                    <ShieldCheck size={21} strokeWidth={1.8} />
+                  ) : isAdvertiser ? (
+                    <Store size={21} strokeWidth={1.8} />
+                  ) : (
+                    <UserRound size={21} strokeWidth={1.8} />
+                  )}
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0e7a5a]">
+                    {isLogin ? "Welcome back" : `Join as ${roleLabel}`}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[#82918b]">
+                    {isLogin ? "Your workspace awaits" : "Get started with LinkLedger"}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          <h2
+            className={`font-bold leading-[1.15] text-[#12211c] ${
+              isFlat
+                ? "text-[32px] tracking-[-0.9px]"
+                : "text-[29px] tracking-[-1.1px] sm:text-[32px]"
+            }`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5eae8] bg-[#f8faf9] transition-all group-hover:border-[#b8d5c8] group-hover:bg-[#edf6f1]">
-              <ArrowLeft size={15} />
-            </span>
-            Back to home
-          </Link>
-
-          <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eaf4ef] text-[#0e7a5a]">
-              {isLogin ? (
-                <ShieldCheck size={21} strokeWidth={1.8} />
-              ) : isAdvertiser ? (
-                <Store size={21} strokeWidth={1.8} />
-              ) : (
-                <UserRound size={21} strokeWidth={1.8} />
-              )}
-            </div>
-
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0e7a5a]">
-                {isLogin ? "Welcome back" : `Join as ${roleLabel}`}
-              </p>
-              <p className="mt-0.5 text-[12px] text-[#82918b]">
-                {isLogin ? "Your workspace awaits" : "Get started with LinkLedger"}
-              </p>
-            </div>
-          </div>
-
-          <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.8px] text-[#12211c] sm:text-[31px]">
-            {isLogin ? (
-              <>
-                Sign in to your
-                <span className="text-[#0e7a5a]"> workspace.</span>
-              </>
-            ) : (
-              registrationTitle
-            )}
+            {isLogin ? "Log in" : registrationTitle}
           </h2>
 
-          <p className="mt-3 max-w-[390px] text-[14px] leading-6 text-[#718078]">
-            {isLogin
-              ? "Enter your account details to continue managing your LinkLedger workspace."
-              : isAdvertiser
-                ? "Discover quality websites, connect with publishers, and grow your online presence."
-                : "Showcase your websites, list your services, and connect with advertisers."}
-          </p>
+          {isFlat ? (
+            <p className="mt-3 text-[14.5px] text-[#5f6f69]">
+              {isLogin ? "New here?" : "Already registered?"}{" "}
+              <Link href={isLogin ? "/register/advertiser" : "/login"} className="font-bold text-[#0a6149] hover:underline">
+                {isLogin ? "Create an account" : "Log in"}
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-3 max-w-[390px] text-[14px] leading-6 text-[#718078]">
+              {isLogin
+                ? "Enter your account details to continue managing your LinkLedger workspace."
+                : isAdvertiser
+                  ? "Discover quality websites, connect with publishers, and grow your online presence."
+                  : "Showcase your websites, list your services, and connect with advertisers."}
+            </p>
+          )}
         </div>
+
+        {isFlat && (
+          <div className="mb-6">
+            <a
+              href={isLogin ? "/api/integrations/google/signin" : `/api/integrations/google/signin?role=${role}`}
+              className="flex h-[44px] w-full items-center justify-center rounded-[10px] border border-[#cfdad5] bg-white text-[14px] font-bold text-[#203d33] transition-colors hover:bg-[#f3f8f5]"
+            >
+              Continue with Google
+            </a>
+            <div className="mt-6 flex items-center gap-3 text-[12.5px] text-[#5f6f69]">
+              <span className="h-px flex-1 bg-[#dfe5e2]" />
+              or use your email
+              <span className="h-px flex-1 bg-[#dfe5e2]" />
+            </div>
+          </div>
+        )}
 
         {/* Publisher Google account guidance */}
         {!isLogin && !isAdvertiser && (
@@ -172,15 +223,13 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
         )}
 
         {/* Role indicator */}
-        {!isLogin && (
+        {!isLogin && !isFlat && (
           <div className="mb-6 flex items-center gap-3 rounded-xl border border-[#dcebe2] bg-[#f3f8f5] px-4 py-3">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0e7a5a] shadow-sm">
               {isAdvertiser ? <Store size={16} /> : <UserRound size={16} />}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-bold text-[#203d33]">
-                {roleLabel} account
-              </p>
+              <p className="text-[12px] font-bold text-[#203d33]">{roleLabel} account</p>
               <p className="mt-0.5 text-[11px] text-[#718078]">
                 {isAdvertiser
                   ? "Find and purchase publishing services"
@@ -202,7 +251,7 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
           </div>
         )}
 
-        {state?.message && (
+        {state?.message && !isLogin && (
           <div
             className="mb-5 flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] leading-5 text-red-700"
             role="alert"
@@ -215,9 +264,9 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
         )}
 
         {/* Form */}
-        <form className="space-y-5" action={formAction}>
+        <form className={isFlat ? "space-y-4" : "space-y-5"} action={formAction}>
           {!isLogin && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={isFlat ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 sm:grid-cols-2"}>
               <label className="block min-w-0">
                 <span className={labelClass}>Full name</span>
                 <input
@@ -228,96 +277,78 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
                   required
                   className={inputClass}
                   aria-invalid={Boolean(state?.errors?.fullName)}
-                  aria-describedby={
-                    state?.errors?.fullName ? "fullName-error" : undefined
-                  }
+                  aria-describedby={state?.errors?.fullName ? "fullName-error" : undefined}
                 />
-                {state?.errors?.fullName && (
-                  <span
-                    id="fullName-error"
-                    className="mt-1.5 block text-[12px] font-medium text-red-600"
-                  >
-                    {state.errors.fullName}
-                  </span>
-                )}
+                <FieldError id="fullName-error" message={state?.errors?.fullName} />
               </label>
 
-             
-<label className="block min-w-0">
-  <span className={labelClass}>Country</span>
+              {!isFlat && (
+                <div className="block min-w-0">
+                  <span className={labelClass}>Country</span>
+                  <div ref={countryRef} className="relative">
+                    <input type="hidden" name="country" value={selectedCountry} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCountryOpen((open) => !open);
+                        setCountrySearch("");
+                      }}
+                      aria-haspopup="listbox"
+                      aria-expanded={countryOpen}
+                      className={`${inputClass} flex h-[50px] items-center justify-between text-left ${selectedCountry ? "text-[#12211c]" : "font-normal text-[#82918b]"}`}
+                    >
+                      <span className="truncate">{selectedCountry || "Select your country"}</span>
+                      <ChevronDown
+                        size={17}
+                        strokeWidth={1.8}
+                        className={`ml-3 shrink-0 text-[#82918b] transition-transform ${countryOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
 
-  <div ref={countryRef} className="relative">
-    <input type="hidden" name="country" value={selectedCountry} />
-    <button
-      type="button"
-      onClick={() => {
-        setCountryOpen((open) => !open);
-        setCountrySearch("");
-      }}
-      aria-haspopup="listbox"
-      aria-expanded={countryOpen}
-      className={`${inputClass} flex h-[50px] items-center justify-between text-left ${selectedCountry ? "text-[#12211c]" : "font-normal text-[#82918b]"}`}
-    >
-      <span className="truncate">{selectedCountry || "Select your country"}</span>
-      <ChevronDown
-        size={17}
-        strokeWidth={1.8}
-        className={`ml-3 shrink-0 text-[#82918b] transition-transform ${countryOpen ? "rotate-180" : ""}`}
-      />
-    </button>
-
-    {countryOpen && (
-      <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full rounded-xl border border-[#dfe7e2] bg-white p-2 shadow-[0_16px_40px_-12px_rgba(18,55,40,0.28)]">
-        <input
-          type="search"
-          value={countrySearch}
-          onChange={(event) => setCountrySearch(event.target.value)}
-          placeholder="Search country..."
-          autoFocus
-          className="mb-2 h-10 w-full rounded-lg border border-[#e5eae8] bg-[#fbfcfb] px-3 text-[13px] font-medium text-[#12211c] outline-none placeholder:text-[#9aa59f] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-        />
-        <div role="listbox" aria-label="Countries" className="max-h-52 overflow-y-auto overscroll-contain py-1">
-          {filteredCountries.length > 0
-            ? filteredCountries.map((country) => (
-                <button
-                  key={country.code}
-                  type="button"
-                  role="option"
-                  aria-selected={selectedCountry === country.name}
-                  onClick={() => {
-                    setSelectedCountry(country.name);
-                    setCountryOpen(false);
-                    setCountrySearch("");
-                  }}
-                  className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[13px] font-medium transition-colors ${selectedCountry === country.name ? "bg-[#eaf5ef] text-[#0a6149]" : "text-[#203d33] hover:bg-[#f3f8f5]"}`}
-                >
-                  <span>{country.name}</span>
-                  {selectedCountry === country.name && <CheckCircle2 size={15} />}
-                </button>
-              ))
-            : (
-                <p className="px-3 py-3 text-[13px] text-[#82918b]">No countries found</p>
+                    {countryOpen && (
+                      <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full rounded-xl border border-[#dfe7e2] bg-white p-2 shadow-[0_16px_40px_-12px_rgba(18,55,40,0.28)]">
+                        <input
+                          type="search"
+                          value={countrySearch}
+                          onChange={(event) => setCountrySearch(event.target.value)}
+                          placeholder="Search country..."
+                          autoFocus
+                          className="mb-2 h-10 w-full rounded-lg border border-[#e5eae8] bg-[#fbfcfb] px-3 text-[13px] font-medium text-[#12211c] outline-none placeholder:text-[#9aa59f] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
+                        />
+                        <div role="listbox" aria-label="Countries" className="max-h-52 overflow-y-auto overscroll-contain py-1">
+                          {filteredCountries.length > 0 ? (
+                            filteredCountries.map((country) => (
+                              <button
+                                key={country.code}
+                                type="button"
+                                role="option"
+                                aria-selected={selectedCountry === country.name}
+                                onClick={() => {
+                                  setSelectedCountry(country.name);
+                                  setCountryOpen(false);
+                                  setCountrySearch("");
+                                }}
+                                className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[13px] font-medium transition-colors ${selectedCountry === country.name ? "bg-[#eaf5ef] text-[#0a6149]" : "text-[#203d33] hover:bg-[#f3f8f5]"}`}
+                              >
+                                <span>{country.name}</span>
+                                {selectedCountry === country.name && <CheckCircle2 size={15} />}
+                              </button>
+                            ))
+                          ) : (
+                            <p className="px-3 py-3 text-[13px] text-[#82918b]">No countries found</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <FieldError id="country-error" message={state?.errors?.country} />
+                </div>
               )}
-        </div>
-      </div>
-    )}
-  </div>
-
-  {state?.errors?.country && (
-    <span
-      id="country-error"
-      className="mt-1.5 block text-[12px] font-medium text-red-600"
-    >
-      {state.errors.country}
-    </span>
-  )}
-</label>
-
             </div>
           )}
 
           <label className="block">
-            <span className={labelClass}>Email address</span>
+            <span className={labelClass}>{isLogin ? "Email" : isAdvertiser ? "Work email" : "Email address"}</span>
             <input
               name="email"
               type="email"
@@ -326,19 +357,29 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
               required
               className={inputClass}
               aria-invalid={Boolean(state?.errors?.email)}
-              aria-describedby={
-                state?.errors?.email ? "email-error" : undefined
-              }
+              aria-describedby={state?.errors?.email ? "email-error" : undefined}
             />
-            {state?.errors?.email && (
-              <span
-                id="email-error"
-                className="mt-1.5 block text-[12px] font-medium text-red-600"
-              >
-                {state.errors.email}
-              </span>
-            )}
+            <FieldError id="email-error" message={state?.errors?.email} />
           </label>
+
+          {!isLogin && (
+            <label className="block">
+              <span className={labelClass}>Country</span>
+              <select
+                name="country"
+                required
+                defaultValue=""
+                className={`${inputClass} appearance-auto`}
+                aria-invalid={Boolean(state?.errors?.country)}
+              >
+                <option value="" disabled>Select your country</option>
+                {countryList.map((country) => (
+                  <option key={country.code} value={country.name}>{country.name}</option>
+                ))}
+              </select>
+              <FieldError id="country-error" message={state?.errors?.country} />
+            </label>
+          )}
 
           <label className="block">
             <span className={labelClass}>Password</span>
@@ -347,15 +388,11 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete={isLogin ? "current-password" : "new-password"}
-                placeholder={
-                  isLogin ? "Enter your password" : "At least 8 characters"
-                }
+                placeholder={isLogin ? "Enter your password" : "At least 8 characters"}
                 required
                 className={`${inputClass} pr-12`}
-                aria-invalid={Boolean(state?.errors?.password)}
-                aria-describedby={
-                  state?.errors?.password ? "password-error" : undefined
-                }
+                aria-invalid={Boolean(state?.errors?.password || (isLogin && state?.message))}
+                aria-describedby={state?.errors?.password ? "password-error" : isLogin && state?.message ? "login-error" : undefined}
               />
               <button
                 className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#82918b] transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-[#0e7a5a]"
@@ -367,115 +404,71 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </span>
-            {state?.errors?.password && (
-              <span
-                id="password-error"
-                className="mt-1.5 block text-[12px] font-medium text-red-600"
-              >
-                {state.errors.password}
+            <FieldError id="password-error" message={state?.errors?.password} />
+            {isLogin && state?.message && (
+              <span id="login-error" role="alert" className="mt-2 block text-[13px] leading-4 text-[#b3362b]">
+                {state.message}
+              </span>
+            )}
+            {!isLogin && !state?.errors?.password && (
+              <span className="mt-2 block text-[12.5px] leading-4 text-[#5f6f69]">
+                At least 8 characters, with a letter and a number.
               </span>
             )}
           </label>
 
-          {!isLogin && (
-            <label className="block">
-              <span className={labelClass}>Confirm password</span>
-              <span className="relative block">
-                <input
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="Re-enter your password"
-                  required
-                  className={`${inputClass} pr-12`}
-                  aria-invalid={Boolean(state?.errors?.confirmPassword)}
-                  aria-describedby={
-                    state?.errors?.confirmPassword
-                      ? "confirmPassword-error"
-                      : undefined
-                  }
-                />
-                <button
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-[#82918b] transition-colors hover:text-[#0e7a5a] focus-visible:outline-2 focus-visible:outline-[#0e7a5a]"
-                  type="button"
-                  onClick={() =>
-                    setShowConfirmPassword((visible) => !visible)
-                  }
-                  aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
-                  }
-                  title={
-                    showConfirmPassword ? "Hide password" : "Show password"
-                  }
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
-                </button>
-              </span>
-              {state?.errors?.confirmPassword && (
-                <span
-                  id="confirmPassword-error"
-                  className="mt-1.5 block text-[12px] font-medium text-red-600"
-                >
-                  {state.errors.confirmPassword}
-                </span>
-              )}
-            </label>
-          )}
-
           {/* Form options */}
           {isLogin ? (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-              <label className="group flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#5f6f69]">
+              <label className="group flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#12211c]">
                 <input
                   name="rememberMe"
                   type="checkbox"
-                  className="h-4 w-4 cursor-pointer rounded border-[#cbd8d1] accent-[#0e7a5a] focus:ring-[#0e7a5a]"
+                  className="size-[18px] cursor-pointer accent-[#0e7a5a]"
                 />
-                <span className="transition-colors group-hover:text-[#203d33]">
-                  Remember me
-                </span>
+                <span>Keep me logged in</span>
               </label>
-
               <Link
-                href="/login?notice=Password%20reset%20is%20not%20available%20yet."
-                className="text-[13px] font-semibold text-[#0e7a5a] transition-colors hover:text-[#0a6149] hover:underline"
+                href="/forgot-password"
+                className="text-[14px] font-bold text-[#0a6149] hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
           ) : (
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e5eae8] bg-[#fbfcfb] p-3.5 transition-colors hover:border-[#cbd8d1]">
+            <label
+              className={
+                isFlat
+                  ? "flex cursor-pointer items-center gap-2.5 pt-1"
+                  : "flex cursor-pointer items-start gap-3 rounded-xl border border-[#e5eae8] bg-[#fbfcfb] p-3.5 transition-colors hover:border-[#cbd8d1]"
+              }
+            >
               <input
                 name="terms"
                 type="checkbox"
                 required
                 aria-invalid={Boolean(state?.errors?.terms)}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#cbd8d1] accent-[#0e7a5a] focus:ring-[#0e7a5a]"
+                className={`shrink-0 cursor-pointer accent-[#0e7a5a] ${isFlat ? "size-[18px]" : "mt-0.5 size-4"}`}
               />
-              <span className="text-[12px] leading-5 text-[#718078]">
-                I accept the{" "}
-                <a
-                  href="#terms"
-                  className="font-semibold text-[#0e7a5a] hover:underline"
-                >
-                  Terms &amp; Conditions
+              <span className={isFlat ? "text-[13px] font-semibold leading-[18px] text-[#12211c]" : "text-[12px] leading-5 text-[#37536d]"}>
+                I agree to the{" "}
+                <a href="#terms" className="font-bold hover:underline">
+                  terms of service and privacy policy
                 </a>
               </span>
               {state?.errors?.terms && (
-                <span className="text-[12px] font-medium text-red-600">
-                  {state.errors.terms}
-                </span>
+                <span className="text-[12px] font-medium text-red-600">{state.errors.terms}</span>
               )}
             </label>
           )}
 
           {/* Submit */}
           <button
-            className="group relative flex min-h-[52px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#0e7a5a] px-5 text-[14px] font-bold text-white shadow-[0_8px_20px_-8px_rgba(14,122,90,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-[0_12px_24px_-8px_rgba(14,122,90,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+            className={
+              isFlat
+                ? "!mt-8 flex h-[44px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#0e7a5a] px-5 text-[14px] font-bold text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70"
+                : "group relative flex min-h-[52px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#0e7a5a] px-5 text-[14px] font-bold text-white shadow-[0_8px_20px_-8px_rgba(14,122,90,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-[0_12px_24px_-8px_rgba(14,122,90,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+            }
             type="submit"
             disabled={pending}
           >
@@ -486,23 +479,18 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
               </>
             ) : (
               <>
-                <span>{isLogin ? "Sign in to workspace" : "Create account"}</span>
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                />
+                <span>{isLogin ? "Log in" : "Create account"}</span>
+                {!isFlat && (
+                  <ArrowRight size={17} className="transition-transform duration-200 group-hover:translate-x-1" />
+                )}
               </>
             )}
           </button>
         </form>
 
-        {!isLogin && (
+        {!isLogin && !isFlat && (
           <div className="mt-5">
-            <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
-              <span className="h-px flex-1 bg-[#edf0ee]" />
-              or
-              <span className="h-px flex-1 bg-[#edf0ee]" />
-            </div>
+            <OrDivider />
             <a
               href={`/api/integrations/google/signin?role=${role}`}
               className="flex min-h-[50px] w-full items-center justify-center gap-3 rounded-xl border border-[#dce4df] bg-white px-5 text-[14px] font-semibold text-[#203d33] transition-colors hover:border-[#aebfb6] hover:bg-[#fbfcfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
@@ -518,71 +506,35 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
           </div>
         )}
 
-        {isLogin && (
-          <div className="mt-5">
-            <div className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#9aa59f]">
-              <span className="h-px flex-1 bg-[#edf0ee]" />
-              or
-              <span className="h-px flex-1 bg-[#edf0ee]" />
-            </div>
-            <a
-              href="/api/integrations/google/signin"
-              className="flex min-h-[50px] w-full items-center justify-center gap-3 rounded-xl border border-[#dce4df] bg-white px-5 text-[14px] font-semibold text-[#203d33] transition-colors hover:border-[#aebfb6] hover:bg-[#fbfcfb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-            >
-              <span aria-hidden="true" className="text-[17px] font-bold text-[#4285f4]">G</span>
-              Continue with Google
-            </a>
-            <p className="mt-2 text-center text-[11px] leading-5 text-[#82918b]">
-              Google authorization includes read-only Search Console access for publisher reports.
+        {/* Account switch */}
+        {!isLogin && (
+          <div className={isFlat ? "mt-6 text-center" : "mt-7 border-t border-[#edf0ee] pt-6 text-center"}>
+            {!isFlat && (
+              <p className="text-[13px] text-[#718078]">
+                Already have an account?{" "}
+                <Link href="/login" className="font-bold text-[#0e7a5a] hover:underline">Sign in</Link>
+              </p>
+            )}
+            <p className={isFlat ? "text-[14px] text-[#5f6f69]" : "mt-4 text-[12px] text-[#82918b]"}>
+              {isAdvertiser ? "Want to sell placements instead?" : "Looking to purchase publishing services?"}{" "}
+              <Link
+                href={isAdvertiser ? "/register/publisher" : "/register/advertiser"}
+                className="font-bold text-[#0a6149] hover:underline"
+              >
+                {isAdvertiser ? "Sign up as a publisher" : "Join as advertiser"}
+              </Link>
             </p>
           </div>
         )}
-
-        {/* Account switch */}
-        <div className="mt-7 border-t border-[#edf0ee] pt-6 text-center">
-          <p className="text-[13px] text-[#718078]">
-            {isLogin ? "New to LinkLedger?" : "Already have an account?"}{" "}
-            <Link
-              href={isLogin ? "/register/advertiser" : "/login"}
-              className="font-bold text-[#0e7a5a] transition-colors hover:text-[#0a6149] hover:underline"
-            >
-              {isLogin ? "Create an account" : "Sign in"}
-            </Link>
-          </p>
-
-          {!isLogin && (
-            <p className="mt-4 text-[12px] text-[#82918b]">
-              {isAdvertiser
-                ? "Want to list your websites instead?"
-                : "Looking to purchase publishing services?"}{" "}
-              <Link
-                href={
-                  isAdvertiser
-                    ? "/register/publisher"
-                    : "/register/advertiser"
-                }
-                className="font-semibold text-[#203d33] transition-colors hover:text-[#0e7a5a] hover:underline"
-              >
-                {isAdvertiser ? "Join as publisher" : "Join as advertiser"}
-              </Link>
-            </p>
-          )}
-
-          {isLogin && (
-            <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-[#9aa59f]">
-              <ShieldCheck size={14} className="text-[#0e7a5a]" />
-              <span>
-                By signing in, you agree to LinkLedger&apos;s terms and privacy
-                policy.
-              </span>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Bottom decorative detail */}
-      <div className="pointer-events-none absolute -bottom-16 -right-16 h-36 w-36 rounded-full bg-[#eaf4ef] opacity-70 blur-3xl" />
-      <div className="pointer-events-none absolute -left-16 top-1/2 h-28 w-28 rounded-full bg-[#f0f7f3] opacity-60 blur-3xl" />
+      {!isFlat && (
+        <>
+          <div className="pointer-events-none absolute -bottom-16 -right-16 h-36 w-36 rounded-full bg-[#eaf4ef] opacity-70 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 top-1/2 h-28 w-28 rounded-full bg-[#f0f7f3] opacity-60 blur-3xl" />
+        </>
+      )}
     </div>
-  );
+  );7  
 }

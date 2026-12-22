@@ -81,7 +81,7 @@ export async function requirePublisherProfile(): Promise<AuthenticatedUser> {
     !profile.country.trim() ||
     !profile.description.trim()
   ) {
-    redirect("/publisher/onboarding");
+    redirect("/publisher/dashboard");
   }
 
   return user;
