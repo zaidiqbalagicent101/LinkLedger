@@ -65,7 +65,7 @@ export async function verifyEmailAction(
     session.sessionId = createdSession.id;
     await session.save();
 
-    redirect(pending.role === "PUBLISHER" ? "/publisher/onboarding" : dashboardForRole(user.role));
+    redirect(pending.role === "PUBLISHER" ? "/publisher/dashboard" : dashboardForRole(user.role));
   } catch (error) {
     if (typeof error === "object" && error !== null && "digest" in error) throw error;
     console.error("Email verification failed", error);

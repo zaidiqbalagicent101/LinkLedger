@@ -179,7 +179,7 @@ export async function GET(request: Request) {
           session.pendingGoogleSearchConsoleRefreshToken = encryptGoogleRefreshToken(token.refresh_token);
         }
         await session.save();
-        return Response.redirect(new URL("/publisher/onboarding", request.url));
+        return Response.redirect(new URL("/publisher/dashboard", request.url));
       }
 
       const existing = await prisma.googleSearchConsoleIntegration.findUnique({
@@ -238,7 +238,7 @@ export async function GET(request: Request) {
       where: { userId: user.id },
       select: { id: true },
     });
-    if (!profile) return Response.redirect(new URL("/publisher/onboarding", request.url));
+    if (!profile) return Response.redirect(new URL("/publisher/dashboard", request.url));
 
     const token = await exchangeGoogleAuthorizationCode(
       code,

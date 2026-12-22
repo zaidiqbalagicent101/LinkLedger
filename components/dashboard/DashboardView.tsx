@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -1509,7 +1510,7 @@ type GoogleSearchConsoleStatus = SearchIntegration;
 type BingWebmasterStatus = SearchIntegration;
 
 type PublisherOrdersReport = {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 totalOrders: number;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 totalOrders: number;
   monthlyData: {
     month: string;
     orderCount: number;
@@ -1625,91 +1626,79 @@ function SetupBanner({ items }: { items: SetupItem[] }) {
     </div>
   );
 
-  return (
-    <section aria-label="Account setup" className="rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:p-5">
-      {/* Desktop */}
-      <div className="hidden sm:block">
-        <div className="flex items-center gap-4">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eaf6f0] text-[#0e7a5a]">
-            <ListChecks size={20} />
-          </span>
+return (
+  <section aria-label="Account setup" className="rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:p-5">
+    {/* Desktop */}
+    <div className="hidden sm:block">
+      <div className="flex items-center gap-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eaf6f0] text-[#0e7a5a]">
+          <ListChecks size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-bold text-[#12211c]">Get listed</h2>
+            <Pill tone="neutral">{done} of {total} complete</Pill>
+          </div>
+          <p className="mt-0.5 text-sm text-[#52645d]">{line}</p>
+        </div>
+        <PrimaryLink href={next.href} className="min-h-10">{next.cta}</PrimaryLink>
+      </div>
+      <div className="mt-4">{bar}</div>
+    </div>
+
+    {/* Mobile */}
+    <div className="sm:hidden">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-bold text-[#12211c]">Next setup step</h2>
+        <Pill tone="neutral">{done} of {total}</Pill>
+      </div>
+      <div className="mt-3">{bar}</div>
+      <p className="mt-3 text-sm leading-6 text-[#52645d]">{sentence}</p>
+      <Link
+        href={next.href}
+        className={`mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6f0] px-4 text-sm font-bold text-[#0a6149] hover:bg-[#dff0e7] ${focusRing}`}
+      >
+        {next.title} <ArrowRight size={15} />
+      </Link>
+    </div>
+
+    {/* Setup steps - Always visible */}
+    <ul className="ll-rise mt-3 divide-y divide-[#edf0ee] border-t border-[#edf0ee]">
+      {resolved.map((item) => (
+        <li key={item.id} className="flex items-center gap-3 py-3">
+          <button
+            type="button"
+            disabled={item.auto}
+            onClick={() => setManual((m) => ({ ...m, [item.id]: !m[item.id] }))}
+            aria-label={item.done ? `${item.title}: done` : `Mark "${item.title}" as done`}
+            aria-pressed={item.done}
+            className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${focusRing} ${
+              item.done
+                ? "border-[#0e7a5a] bg-[#0e7a5a] text-white"
+                : "border-[#c5d9ce] bg-white text-transparent hover:border-[#0e7a5a]"
+            } ${item.auto ? "cursor-default" : ""}`}
+          >
+            <Check size={13} />
+          </button>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-[#12211c]">Finish setting up your account</h2>
-              <Pill tone="neutral">{done} of {total} complete</Pill>
-            </div>
-            <p className="mt-0.5 text-sm text-[#52645d]">{line}</p>
+            <p className={`truncate text-sm font-semibold ${item.done ? "text-[#82918b] line-through" : "text-[#203d33]"}`}>
+              {item.title}
+            </p>
+            {!item.done && (
+              <p className="truncate text-xs text-[#718078]">{item.description}</p>
+            )}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-              className={`inline-flex min-h-10 items-center rounded-xl border border-[#e0e7e3] bg-white px-4 text-sm font-bold text-[#203d33] hover:bg-[#f3f8f5] ${focusRing}`}
-            >
-              {expanded ? "Hide steps" : "View all steps"}
-            </button>
-            <PrimaryLink href={next.href} className="min-h-10">{next.cta}</PrimaryLink>
-          </div>
-        </div>
-        <div className="mt-4">{bar}</div>
-      </div>
+          {!item.done && (
+            <Link href={item.href} className={`shrink-0 text-xs font-bold text-[#0a6149] hover:underline ${focusRing}`}>
+              {item.cta}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
-      {/* Mobile */}
-      <div className="sm:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-[#12211c]">Next setup step</h2>
-          <Pill tone="neutral">{done} of {total}</Pill>
-        </div>
-        <div className="mt-3">{bar}</div>
-        <p className="mt-3 text-sm leading-6 text-[#52645d]">{sentence}</p>
-        <Link
-          href={next.href}
-          className={`mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6f0] px-4 text-sm font-bold text-[#0a6149] hover:bg-[#dff0e7] ${focusRing}`}
-        >
-          {next.title} <ArrowRight size={15} />
-        </Link>
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className={`mt-2 w-full py-2 text-sm font-semibold text-[#52645d] hover:text-[#0e7a5a] ${focusRing}`}
-        >
-          {expanded ? "Hide steps" : "View all steps"}
-        </button>
-      </div>
-
-      {expanded && (
-        <ul className="ll-rise mt-3 divide-y divide-[#edf0ee] border-t border-[#edf0ee]">
-          {resolved.map((item) => (
-            <li key={item.id} className="flex items-center gap-3 py-3">
-              <button
-                type="button"
-                disabled={item.auto}
-                onClick={() => setManual((m) => ({ ...m, [item.id]: !m[item.id] }))}
-                aria-label={item.done ? `${item.title}: done` : `Mark "${item.title}" as done`}
-                aria-pressed={item.done}
-                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${focusRing} ${
-                  item.done ? "border-[#0e7a5a] bg-[#0e7a5a] text-white" : "border-[#c5d9ce] bg-white text-transparent hover:border-[#0e7a5a]"
-                } ${item.auto ? "cursor-default" : ""}`}
-              >
-                <Check size={13} />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className={`truncate text-sm font-semibold ${item.done ? "text-[#82918b] line-through" : "text-[#203d33]"}`}>{item.title}</p>
-                {!item.done && <p className="truncate text-xs text-[#718078]">{item.description}</p>}
-              </div>
-              {!item.done && (
-                <Link href={item.href} className={`shrink-0 text-xs font-bold text-[#0a6149] hover:underline ${focusRing}`}>
-                  {item.cta}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
 }
 
 /* ------------------------------ Stat cards ------------------------------ */
@@ -1937,20 +1926,23 @@ function PublisherWorkspace({
   publisherSetup,
   profile,
   counts,
-  integrationActions,
-  user,
   organization,
+  integrationActions,
 }: {
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   publisherOrdersReport?: PublisherOrdersReport;
-  publisherSetup?: PublisherSetup;
   profile?: PublisherProfileValues;
+  /** Optional: lets the setup steps show real progress. */
+  publisherSetup?: PublisherSetup;
+  /** Optional: numbers for the sidebar badges ("My websites", "Orders"). */
   counts?: PublisherCounts;
+  /** Optional: company name shown under the user's name in the sidebar. */
+  organization?: string;
+  /** Optional: connect links and sync actions for Google and Bing. */
   integrationActions?: IntegrationActions;
-  user: AuthenticatedUser;
-  /** Optional: hide the dashboard-owned sidebar when the app shell provides one. */
-  hideSidebar?: boolean;
+  /** No longer used: the sidebar has its own user row with sign out. */
+  accountMenu?: React.ReactNode;
 }) {
   const monthly = buildMonthly(publisherOrdersReport);
   const lastRow = monthly.rows[monthly.rows.length - 1];
@@ -1963,10 +1955,10 @@ function PublisherWorkspace({
   const bingOn = Boolean(bingWebmaster?.connected);
 
   const items: SetupItem[] = [
-    { id: "website", title: "Add your first website", summary: "add your first website so advertisers can find it.", description: "List a site so advertisers can find it.", href: "/publisher/websites", cta: "Add website", done: publisherSetup?.hasWebsites ?? false, auto: publisherSetup !== undefined },
-    { id: "profile", title: "Complete your profile", summary: "complete your profile so advertisers can trust your listings.", description: "Business details help advertisers trust your listings.", href: "/publisher/onboarding", cta: "Edit profile", done: publisherSetup?.profileComplete ?? false, auto: publisherSetup !== undefined },
-    { id: "google", title: "Connect Google Search Console", summary: "connect Google Search Console so advertisers see verified clicks.", description: "Verified clicks make your listing stand out.", href: integrationActions?.connectGoogleHref ?? "#integrations", cta: "Connect Google", done: googleOn, auto: googleSearchConsole !== undefined },
-    { id: "bing", title: "Connect Bing Webmaster", summary: "connect Bing Webmaster so advertisers see your full search reach.", description: "Add Bing data for a fuller picture of your traffic.", href: integrationActions?.connectBingHref ?? "#integrations", cta: "Connect Bing", done: bingOn, auto: bingWebmaster !== undefined },
+    { id: "verify-email", title: "Verify your email", summary: "Verify your email for account updates and payment receipts.", description: "Your email is verified.", href: "#profile", cta: "Verified", done: true, auto: true },
+    { id: "publisher-profile", title: "Complete your publisher profile", summary: "Complete your publisher profile.", description: "Name, country and a short introduction. Takes about 2 minutes.", href: "#profile", cta: "Complete profile", done: publisherSetup?.profileComplete ?? false, auto: true },
+    { id: "first-website", title: "Add your first website", summary: "Add your first website so advertisers can find it.", description: "Our team reviews every website before it is listed.", href: "/publisher/websites", cta: "Add website", done: publisherSetup?.hasWebsites ?? false, auto: true },
+    { id: "add-service", title: "Add a service and price", summary: "Add a service and price for your website.", description: "You can prepare services while your website is in review.", href: "/publisher/websites", cta: "Add service", done: publisherSetup?.hasServices ?? false, auto: true },
   ];
 
   const ordersHintParts = [
@@ -2016,7 +2008,7 @@ function PublisherWorkspace({
               description="Show Google clicks and impressions"
               setupNote="Takes ~1 minute via Google"
               connectLabel="Connect Google"
-              connectHref={integrationActions?.connectGoogleHref ?? "#integrations"}
+              connectHref={integrationActions?.connectGoogleHref ?? "/api/integrations/google/signin?role=publisher"}
               connectClass="bg-[#0e7a5a] hover:bg-[#0a6149]"
               onSync={integrationActions?.onSyncGoogle}
             />
@@ -2136,17 +2128,17 @@ export function DashboardView({
   advertiserWebsites,
   publisherOrdersReport,
   publisherSetup,
+  profile,
   counts,
   organization,
   integrationActions,
-  profile,
-  // hideSidebar = false,
 }: {
   user: AuthenticatedUser;
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   advertiserWebsites?: AdvertiserWebsite[];
   publisherOrdersReport?: PublisherOrdersReport;
+  profile?: PublisherProfileValues;
   /** Optional: lets the setup steps show real progress. */
   publisherSetup?: PublisherSetup;
   /** Optional: numbers for the sidebar badges ("My websites", "Orders"). */
@@ -2296,20 +2288,12 @@ export function DashboardView({
 
           {isPublisher && !publisherSetup?.profileComplete && (
             <section id="profile" className="mt-6 rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-7">
-              <div class="mb-6"><h2 className="text-xl font-bold text-[#12211c]">Your publisher profile</h2><p className="mt-1 text-sm text-[#718078]">Advertisers see this next to every website you list.</p></div>
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-[#12211c]">Your publisher profile</h2>
+                <p className="mt-1 text-sm text-[#718078]">Advertisers see this next to every website you list.</p>
+              </div>
               <PublisherProfileForm profile={profile ?? null} />
             </section>
-          )}
-          {isPublisher && publisherSetup?.profileComplete && (
-            <PublisherWorkspace
-              googleSearchConsole={googleSearchConsole}
-              bingWebmaster={bingWebmaster}
-              publisherOrdersReport={publisherOrdersReport}
-              publisherSetup={publisherSetup}
-              profile={profile}
-              counts={counts}
-              integrationActions={integrationActions}
-            />
           )}
         </div>
       </main>
