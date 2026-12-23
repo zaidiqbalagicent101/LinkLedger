@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   ArrowRight,
@@ -37,8 +37,8 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth";
-import { PublisherProfileForm, type PublisherProfileValues } from "@/components/publisher/PublisherProfileForm";
-import { PublisherDashboardView } from "./PublisherDashboard";
+import { type PublisherProfileValues } from "@/components/publisher/PublisherProfileForm";
+import { PublisherDashboardView, PublisherProfileSetupView } from "./PublisherDashboard";
 
 /* -------------------------------------------------------------------------- */
 /* Shared                                                                     */
@@ -1731,6 +1731,21 @@ export function DashboardView({
   const isPublisher = user.role === "PUBLISHER";
   const isAdvertiser = user.role === "ADVERTISER";
   const firstName = user.fullName.split(" ")[0];
+  const hash = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("hashchange", onStoreChange);
+      return () => window.removeEventListener("hashchange", onStoreChange);
+    },
+    () => window.location.hash,
+    () => "",
+  );
+  const isProfileSetup = isPublisher && hash === "#profile";
+
+  const closeProfileSetup = useCallback(() => {
+    const url = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }, []);
 
   return (
     <div className="h-screen w-full overflow-hidden bg-[#f3f7f4] text-[#12211c] antialiased lg:flex">
@@ -1741,31 +1756,35 @@ export function DashboardView({
         }
       `}</style>
       <main className="h-full min-w-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-10 lg:px-10">
-          <h1 className={isPublisher ? "text-2xl font-bold leading-tight tracking-tight sm:text-[26px]" : "text-[30px] font-bold leading-tight tracking-[-1px] sm:text-[40px]"}>
-            {isPublisher ? "Welcome" : "Welcome back"}, {firstName}
-          </h1>
-          {isPublisher && (
-            <p className="mt-2 text-sm text-[#52645d]">
-              {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices
-                ? "Your profile is ready for advertisers."
-                : "Four steps until advertisers can find you."}
-            </p>
-          )}
-          {isAdvertiser && <AdvertiserWorkspace websites={advertiserWebsites ?? []} />}
-          {isPublisher && (
-            <PublisherDashboardView
-              email={user.email}
-              googleSearchConsole={googleSearchConsole}
-              bingWebmaster={bingWebmaster}
-              publisherOrdersReport={publisherOrdersReport}
-              publisherSetup={publisherSetup}
-              profile={profile}
-              counts={counts}
-              integrationActions={integrationActions}
-            />
-          )}
-        </div>
+        {isProfileSetup ? (
+          <PublisherProfileSetupView profile={profile} onBack={closeProfileSetup} />
+        ) : (
+          <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-10 lg:px-10">
+            <h1 className={isPublisher ? "text-2xl font-bold leading-tight tracking-tight sm:text-[26px]" : "text-[30px] font-bold leading-tight tracking-[-1px] sm:text-[40px]"}>
+              {isPublisher ? "Welcome" : "Welcome back"}, {firstName}
+            </h1>
+            {isPublisher && (
+              <p className="mt-2 text-sm text-[#52645d]">
+                {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices
+                  ? "Your profile is ready for advertisers."
+                  : "Four steps until advertisers can find you."}
+              </p>
+            )}
+            {isAdvertiser && <AdvertiserWorkspace websites={advertiserWebsites ?? []} />}
+            {isPublisher && (
+              <PublisherDashboardView
+                email={user.email}
+                googleSearchConsole={googleSearchConsole}
+                bingWebmaster={bingWebmaster}
+                publisherOrdersReport={publisherOrdersReport}
+                publisherSetup={publisherSetup}
+                profile={profile}
+                counts={counts}
+                integrationActions={integrationActions}
+              />
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

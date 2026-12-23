@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   Banknote,
+  Bell,
   Check,
   CheckCircle2,
+  ChevronLeft,
   Clock3,
   ClipboardCheck,
   ShieldCheck,
@@ -431,7 +433,6 @@ export function PublisherDashboardView({
   bingWebmaster,
   publisherOrdersReport,
   publisherSetup,
-  profile,
   counts,
   integrationActions,
 }: {
@@ -488,8 +489,9 @@ export function PublisherDashboardView({
         </section>
       </div>
 
-      <div className="mt-16 space-y-5">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+      {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices && (
+        <div className="mt-16 space-y-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
           <StatCard
             label="Earnings to date"
             icon={Banknote}
@@ -510,9 +512,9 @@ export function PublisherDashboardView({
             value={`${Number(googleOn) + Number(bingOn)} of 2`}
             hint={`${googleOn ? "Google synced" : "Google ready to connect"} · ${bingOn ? "Bing synced" : "Bing ready to connect"}`}
           />
-        </div>
+          </div>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <MonthlyPerformance data={monthly} />
 
           <section id="integrations" className="scroll-mt-24" aria-labelledby="integrations-heading">
@@ -543,18 +545,52 @@ export function PublisherDashboardView({
               />
             </div>
           </section>
+          </div>
         </div>
+      )}
+
+    </>
+  );
+}
+
+export function PublisherProfileSetupView({
+  profile,
+  onBack,
+}: {
+  profile?: PublisherProfileValues;
+  onBack: () => void;
+}) {
+  return (
+    <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-8 lg:px-10">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <button
+            type="button"
+            onClick={onBack}
+            className={`inline-flex items-center gap-1 text-sm font-semibold text-[#5f746b] transition-colors hover:text-[#0e7a5a] ${focusRing}`}
+          >
+            <ChevronLeft size={16} />
+            Setup checklist
+          </button>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+            Your publisher profile
+          </h1>
+          <p className="mt-1.5 text-sm text-[#718078]">
+            Advertisers see this next to every website you list.
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-label="Notifications"
+          className={`grid size-10 shrink-0 place-items-center rounded-full border border-[#e0e7e3] bg-white text-[#203d33] ${focusRing}`}
+        >
+          <Bell size={16} />
+        </button>
       </div>
 
-      {!publisherSetup?.profileComplete && (
-        <section id="profile" className="mt-6 rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-7">
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-[#12211c]">Your publisher profile</h2>
-            <p className="mt-1 text-sm text-[#718078]">Advertisers see this next to every website you list.</p>
-          </div>
-          <PublisherProfileForm profile={profile ?? null} />
-        </section>
-      )}
-    </>
+      <div id="profile" className="mt-6">
+        <PublisherProfileForm profile={profile ?? null} layout="setup" />
+      </div>
+    </div>
   );
 }

@@ -122,6 +122,11 @@ export async function savePublisherProfileAction(
     redirect(`/publisher/search-console?status=${status}`);
   }
 
+  const next = formData.get("next");
+  if (next === "/publisher/websites/add") {
+    redirect("/publisher/websites/add");
+  }
+
   redirect("/publisher/dashboard");
 }
 
@@ -152,6 +157,7 @@ export async function createPublisherWebsiteAction(
         ...result.data,
         publisherProfileId: profileId,
         metricsVerified: false,
+        shareSearchConsoleDetails: formData.get("shareSearchConsoleDetails") === "on",
       },
       select: { id: true },
     });

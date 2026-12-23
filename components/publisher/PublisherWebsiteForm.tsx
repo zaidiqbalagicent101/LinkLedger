@@ -1,8 +1,9 @@
 
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import countries from "world-countries";
 import {
   ArrowRight,
@@ -16,6 +17,10 @@ import {
   ChartNoAxesCombined,
   ShieldCheck,
   Link2,
+  Search,
+  LineChart,
+  ChevronLeft,
+  ArrowLeft,
 } from "lucide-react";
 import {
   createPublisherWebsiteAction,
@@ -61,13 +66,26 @@ const nicheOptions = [
 ];
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-[#dce5df] bg-white px-4 text-[15px] font-medium text-[#203d33] placeholder:text-[14px] placeholder:font-normal placeholder:text-[#929f98] transition-all duration-200 hover:border-[#b8d5c8] focus:border-[#0e7a5a] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10";
+  "h-10 w-full rounded-xl border border-[#dce5df] bg-white px-3 text-[13px] font-medium text-[#203d33] placeholder:text-[13px] placeholder:font-normal placeholder:text-[#929f98] transition-all duration-200 hover:border-[#b8d5c8] focus:border-[#0e7a5a] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10";
 
 const textareaClass =
-  "w-full min-h-[160px] resize-y rounded-xl border border-[#dce5df] bg-white px-4 py-3 text-[15px] font-medium leading-7 text-[#203d33] placeholder:text-[14px] placeholder:font-normal placeholder:text-[#929f98] transition-all duration-200 hover:border-[#b8d5c8] focus:border-[#0e7a5a] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10";
+  "w-full min-h-[80px] resize-y rounded-xl border border-[#dce5df] bg-white px-3 py-2.5 text-[13px] font-medium leading-6 text-[#203d33] placeholder:text-[13px] placeholder:font-normal placeholder:text-[#929f98] transition-all duration-200 hover:border-[#b8d5c8] focus:border-[#0e7a5a] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10";
 
 const triggerClass =
   "flex h-12 w-full items-center justify-between rounded-xl border border-[#dce5df] bg-white px-4 text-left text-[15px] font-medium text-[#203d33] transition-all duration-200 hover:border-[#b8d5c8] focus:border-[#0e7a5a] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]";
+
+function propertyHost(value: string) {
+  const normalized = value.startsWith("sc-domain:")
+    ? value.slice("sc-domain:".length)
+    : value;
+  try {
+    return new URL(normalized.includes("://") ? normalized : `https://${normalized}`)
+      .hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return normalized.toLowerCase().replace(/^www\./, "").split("/")[0];
+  }
+}
 
 function Field({
   label,
@@ -75,6 +93,7 @@ function Field({
   error,
   errorId,
   className = "",
+  compact = false,
   children,
 }: {
   label: string;
@@ -82,23 +101,26 @@ function Field({
   error?: string;
   errorId?: string;
   className?: string;
+  compact?: boolean;
   children: ReactNode;
 }) {
   const required = tag.startsWith("Required");
 
   return (
-    <label className={`flex min-w-0 flex-col gap-2.5 ${className}`}>
-      <span className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[#203d33]">
+    <label className={`flex min-w-0 flex-col ${compact ? "gap-1.5" : "gap-2.5"} ${className}`}>
+      <span className={`flex flex-wrap items-center gap-2 font-semibold text-[#203d33] ${compact ? "text-[12px]" : "text-[14px]"}`}>
         {label}
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-            required
-              ? "border border-[#dcebe2] bg-[#f0f7f3] text-[#0e7a5a]"
-              : "border border-[#e5eae8] bg-[#f6f8f7] text-[#82918b]"
-          }`}
-        >
-          {tag}
-        </span>
+        {!compact && (
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              required
+                ? "border border-[#dcebe2] bg-[#f0f7f3] text-[#0e7a5a]"
+                : "border border-[#e5eae8] bg-[#f6f8f7] text-[#82918b]"
+            }`}
+          >
+            {tag}
+          </span>
+        )}
       </span>
 
       {children}
@@ -120,31 +142,35 @@ function Section({
   title,
   description,
   icon,
+  compact = false,
   children,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
+  compact?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section className="flex w-full min-w-0 flex-col gap-6">
-      <div className="flex items-start gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#dcebe2] bg-[#f0f7f3] text-[#0e7a5a]">
-          {icon}
-        </span>
+    <section className={compact ? "contents" : "flex w-full min-w-0 flex-col gap-6"}>
+      {!compact && (
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#dcebe2] bg-[#f0f7f3] text-[#0e7a5a]">
+            {icon}
+          </span>
 
-        <div className="min-w-0">
-          <h3 className="text-[19px] font-bold tracking-[-0.3px] text-[#203d33]">
-            {title}
-          </h3>
-          <p className="mt-1 text-[14px] leading-6 text-[#82918b]">
-            {description}
-          </p>
+          <div className="min-w-0">
+            <h3 className="text-[19px] font-bold tracking-[-0.3px] text-[#203d33]">
+              {title}
+            </h3>
+            <p className="mt-1 text-[14px] leading-6 text-[#82918b]">
+              {description}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="grid w-full min-w-0 grid-cols-1 gap-5">
+      <div className={compact ? "contents" : "grid w-full min-w-0 grid-cols-1 gap-5"}>
         {children}
       </div>
     </section>
@@ -153,8 +179,16 @@ function Section({
 
 export function PublisherWebsiteForm({
   website,
+  compact = false,
+  googleConnected = false,
+  googleProperties = [],
+  bingConnected = false,
 }: {
   website?: PublisherWebsiteValues;
+  compact?: boolean;
+  googleConnected?: boolean;
+  googleProperties?: string[];
+  bingConnected?: boolean;
 }) {
   const submit = website
     ? updatePublisherWebsiteAction
@@ -164,6 +198,18 @@ export function PublisherWebsiteForm({
     PublisherActionState | undefined,
     FormData
   >(submit, undefined);
+
+  const [step, setStep] = useState<1 | 2>(1);
+  const [websiteName, setWebsiteName] = useState(website?.websiteName ?? "");
+  const [websiteUrl, setWebsiteUrl] = useState(website?.websiteUrl ?? "");
+  const [bingIsConnected, setBingIsConnected] = useState(bingConnected);
+  const [showBingKey, setShowBingKey] = useState(false);
+  const [bingApiKey, setBingApiKey] = useState("");
+  const [bingSaving, setBingSaving] = useState(false);
+  const [bingError, setBingError] = useState("");
+  const [shareSearchConsole, setShareSearchConsole] = useState(googleConnected);
+  const [stepError, setStepError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
 
   const savedNiche = website?.websiteNiche ?? "";
   const savedNicheIsPreset = nicheOptions.includes(savedNiche);
@@ -188,6 +234,41 @@ export function PublisherWebsiteForm({
   const filteredCountries = countryList.filter((country) =>
     country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
   );
+  const googlePropertyMatched = googleProperties.some(
+    (property) => propertyHost(property) === propertyHost(websiteUrl),
+  );
+
+  const continueToOwnership = () => {
+    const form = formRef.current;
+    if (!form?.reportValidity()) return;
+    if (!selectedNiche) {
+      setStepError("Choose a website niche before continuing.");
+      return;
+    }
+    setStepError("");
+    setStep(2);
+  };
+
+  const connectBing = async () => {
+    setBingSaving(true);
+    setBingError("");
+    try {
+      const response = await fetch("/api/integrations/bing/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: bingApiKey }),
+      });
+      const result = await response.json() as { message?: string };
+      if (!response.ok) throw new Error(result.message || "Couldn't connect Bing Webmaster Tools.");
+      setBingIsConnected(true);
+      setShowBingKey(false);
+      setBingApiKey("");
+    } catch (error) {
+      setBingError(error instanceof Error ? error.message : "Couldn't connect Bing Webmaster Tools.");
+    } finally {
+      setBingSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (!countryOpen) return;
@@ -212,15 +293,68 @@ export function PublisherWebsiteForm({
   }, [countryOpen]);
 
   return (
-    <form className="flex w-full max-w-none flex-col gap-9" action={action}>
+    <form
+      ref={formRef}
+      className={compact ? "grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]" : "flex w-full max-w-none flex-col gap-9"}
+      action={action}
+    >
       {website && (
         <input type="hidden" name="websiteId" value={website.id} />
       )}
 
+      {compact && (
+        <div className="col-span-full">
+          {step === 1 ? (
+            <Link
+              href="/publisher/websites"
+              className="mb-3 inline-flex items-center gap-2 text-[13px] font-medium text-[#52645d] transition-colors hover:text-[#0e7a5a]"
+            >
+              <ArrowLeft size={15} /> My websites
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className={`mb-3 inline-flex items-center gap-2 text-[13px] font-medium text-[#52645d] transition-colors hover:text-[#0e7a5a] ${focusRing}`}
+            >
+              <ArrowLeft size={15} /> Website details
+            </button>
+          )}
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#12211c]">
+            {step === 1 ? "Add a website" : websiteName || "Website details"}
+          </h1>
+          {step === 2 && (
+            <p className="mt-1 text-sm text-[#52645d]">
+              Connect a data source to prove the site is yours and show verified numbers.
+            </p>
+          )}
+          <ol aria-label="Website submission steps" className="mt-5 flex max-w-[590px] items-center gap-3 overflow-x-auto pb-1 text-xs sm:gap-4">
+            {(["Website details", "Prove ownership", "Submit for review"] as const).map((label, index) => {
+              const number = index + 1;
+              const complete = step === 2 && number === 1;
+              const current = number === step;
+              return (
+                <Fragment key={label}>
+                  {index > 0 && <span aria-hidden="true" className={`h-0.5 min-w-5 flex-1 ${step === 2 && index === 1 ? "bg-[#0e7a5a]" : "bg-[#d8e3dd]"}`} />}
+                  <li aria-current={current ? "step" : undefined} className={`flex shrink-0 items-center gap-2 ${current || complete ? "font-bold text-[#203d33]" : "text-[#52645d]"}`}>
+                    <span className={`grid size-6 place-items-center rounded-full text-[11px] ${current || complete ? "bg-[#0e7a5a] text-white" : "bg-[#e6ece8] font-bold text-[#718078]"}`}>
+                      {complete ? <Check size={13} /> : number}
+                    </span>
+                    {label}
+                  </li>
+                </Fragment>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      <div className={compact ? "min-w-0 rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:p-5" : "contents"}>
+
       {/* Form Error */}
       {state?.message && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-[#f0d2d2] bg-[#fff5f4] p-4"
+          className={`col-span-full flex items-start gap-3 rounded-2xl border border-[#f0d2d2] bg-[#fff5f4] p-4 ${compact ? "text-sm" : ""}`}
           role="alert"
         >
           <Info size={19} className="mt-0.5 shrink-0 text-[#b3261e]" />
@@ -230,22 +364,52 @@ export function PublisherWebsiteForm({
         </div>
       )}
 
+      {stepError && compact && step === 1 && (
+        <p className="mb-4 text-xs font-medium text-[#b3261e]" role="alert">{stepError}</p>
+      )}
+
+      {compact && step === 1 && (
+        <div className="mb-4 flex flex-col items-start justify-between gap-3 rounded-xl bg-[#e7f0ff] px-4 py-3 text-[#274b78] sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2.5">
+            <Info size={17} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="text-xs font-bold">Already in Google Search Console?</p>
+              <p className="mt-0.5 text-xs leading-5">Connect your account to share verified traffic data with advertisers.</p>
+            </div>
+          </div>
+          <Link
+            href={googleConnected ? "/publisher/search-console" : "/api/integrations/google/connect"}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-[#d5dfeb] bg-white px-3.5 text-xs font-bold text-[#203d33] transition-colors hover:bg-[#f7faff]"
+          >
+            {googleConnected ? "Review properties" : "Connect Google"}
+          </Link>
+        </div>
+      )}
+
+      <div className={compact ? (step === 1 ? "grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" : "hidden") : "contents"}>
+
       {/* Website Basics */}
       <Section
         title="Website basics"
         description="How advertisers will recognise and access your publication."
         icon={<Globe2 size={20} />}
+        compact={compact}
       >
-        <div className="grid w-full gap-5 md:grid-cols-2">
+        <div className={compact ? "contents" : "grid w-full gap-5 md:grid-cols-2"}>
           <Field
             label="Website name"
             tag="Required"
             error={state?.errors?.websiteName}
+            compact={compact}
+            className={compact ? "lg:order-1" : ""}
           >
             <input
               className={inputClass}
               name="websiteName"
               defaultValue={website?.websiteName ?? ""}
+              onChange={(event) => setWebsiteName(event.target.value)}
               placeholder="e.g. Tech Insider"
               required
               maxLength={191}
@@ -256,12 +420,15 @@ export function PublisherWebsiteForm({
             label="Website URL"
             tag="Required"
             error={state?.errors?.websiteUrl}
+            compact={compact}
+            className={compact ? "lg:order-2" : ""}
           >
             <input
               className={inputClass}
               name="websiteUrl"
               type="url"
               defaultValue={website?.websiteUrl ?? ""}
+              onChange={(event) => setWebsiteUrl(event.target.value)}
               placeholder="https://example.com"
               required
             />
@@ -269,21 +436,24 @@ export function PublisherWebsiteForm({
         </div>
       </Section>
 
-      <div className="h-px w-full bg-[#edf0ee]" />
+      <div className={compact ? "hidden" : "h-px w-full bg-[#edf0ee]"} />
 
       {/* Audience */}
       <Section
         title="Audience & niche"
         description="Tell advertisers what your website covers and who reads it."
         icon={<Users size={20} />}
+        compact={compact}
       >
-        <div className="grid w-full gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className={compact ? "contents" : "grid w-full gap-5 md:grid-cols-2 xl:grid-cols-3"}>
           {/* Niche */}
           <Field
             label="Website niche"
             tag="Required"
             error={state?.errors?.websiteNiche}
             errorId="website-niche-error"
+            compact={compact}
+            className={compact ? "lg:order-3" : ""}
           >
             <div
               className="relative"
@@ -417,36 +587,51 @@ export function PublisherWebsiteForm({
           </Field>
 
           <Field
-            label="Monthly traffic"
-            tag="Required"
-            error={state?.errors?.monthlyTraffic}
-          >
-            <input
-              className={inputClass}
-              name="monthlyTraffic"
-              type="number"
-              min="0"
-              step="1"
-              defaultValue={website?.monthlyTraffic ?? ""}
-              placeholder="e.g. 25000"
-              required
-            />
-          </Field>
-
-          <Field
             label="Website language"
             tag="Required"
             error={state?.errors?.websiteLanguage}
+            compact={compact}
+            className={compact ? "lg:order-4" : ""}
           >
-            <input
+            <select
               className={inputClass}
               name="websiteLanguage"
               defaultValue={website?.websiteLanguage ?? ""}
-              placeholder="e.g. English"
               required
-              maxLength={80}
-            />
+            >
+              <option value="" disabled>
+                Select website language
+              </option>
+              {[
+                "English",
+                "Hindi",
+                "Spanish",
+                "French",
+                "German",
+                "Arabic",
+                "Portuguese",
+                "Russian",
+                "Chinese",
+                "Japanese",
+                "Korean",
+                "Italian",
+                "Dutch",
+                "Turkish",
+                "Bengali",
+                "Urdu",
+                "Indonesian",
+                "Vietnamese",
+                "Thai",
+                "Polish",
+                "Other",
+              ].map((language) => (
+                <option key={language} value={language}>
+                  {language}
+                </option>
+              ))}
+            </select>
           </Field>
+
 
           {/* Target audience country */}
           <Field
@@ -454,6 +639,8 @@ export function PublisherWebsiteForm({
             tag="Required"
             error={state?.errors?.targetAudienceCountry}
             errorId="target-audience-country-error"
+            compact={compact}
+            className={compact ? "lg:order-5" : ""}
           >
             <div
               className="relative"
@@ -471,9 +658,9 @@ export function PublisherWebsiteForm({
                 if (event.key === "Escape") setCountryOpen(false);
               }}
             >
-              <div className="flex items-center gap-3">
+                <div className="relative">
                 <input
-                  className={inputClass}
+                  className={`${inputClass} pr-12`}
                   name="targetAudienceCountry"
                   value={selectedCountry}
                   onChange={(event) => setSelectedCountry(event.target.value)}
@@ -495,7 +682,7 @@ export function PublisherWebsiteForm({
                   aria-expanded={countryOpen}
                   aria-controls="target-audience-country-options"
                   onClick={() => setCountryOpen((open) => !open)}
-                  className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#dce5df] bg-white text-[#5f6f69] transition-all hover:border-[#b8d5c8] hover:bg-[#f3f8f5] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10"
+                  className="absolute right-0 top-0 grid size-10 place-items-center rounded-xl text-[#5f6f69] transition-colors hover:bg-[#f3f8f5] focus:outline-none focus:ring-4 focus:ring-[#0e7a5a]/10"
                 >
                   <ChevronDown
                     size={17}
@@ -551,28 +738,50 @@ export function PublisherWebsiteForm({
               )}
             </div>
           </Field>
+
+          <Field
+            label="Monthly traffic"
+            tag="Required"
+            error={state?.errors?.monthlyTraffic}
+            compact={compact}
+            className={compact ? "lg:order-6 lg:col-span-2" : ""}
+          >
+            <input
+              className={inputClass}
+              name="monthlyTraffic"
+              type="number"
+              min="0"
+              step="1"
+              defaultValue={website?.monthlyTraffic ?? ""}
+              placeholder="e.g. 25000"
+              required
+            />
+          </Field>
         </div>
       </Section>
 
-      <div className="h-px w-full bg-[#edf0ee]" />
+      <div className={compact ? "hidden" : "h-px w-full bg-[#edf0ee]"} />
 
       {/* About Website */}
       <Section
         title="About your website"
         description="Give advertisers a clear picture of your publication and brand."
         icon={<FileText size={20} />}
+        compact={compact}
       >
         <Field
           label="Website description"
           tag="Required"
           error={state?.errors?.websiteDescription}
+          compact={compact}
+          className={compact ? "lg:order-7 lg:col-span-4" : ""}
         >
           <textarea
             className={textareaClass}
             name="websiteDescription"
             defaultValue={website?.websiteDescription ?? ""}
             placeholder="Describe your website, its content, audience, and the type of publishing opportunities you offer..."
-            rows={5}
+            rows={compact ? 3 : 5}
             required
             maxLength={5000}
           />
@@ -587,6 +796,8 @@ export function PublisherWebsiteForm({
           label="Website logo URL"
           tag="Optional"
           error={state?.errors?.websiteLogo}
+          compact={compact}
+          className={compact ? "hidden" : ""}
         >
           <div className="relative">
             <Link2
@@ -604,19 +815,22 @@ export function PublisherWebsiteForm({
         </Field>
       </Section>
 
-      <div className="h-px w-full bg-[#edf0ee]" />
+      <div className={compact ? "hidden" : "h-px w-full bg-[#edf0ee]"} />
 
       {/* Authority Metrics */}
       <Section
         title="Authority metrics"
         description="Share your domain authority figures with potential advertisers."
         icon={<ChartNoAxesCombined size={20} />}
+        compact={compact}
       >
-        <div className="grid w-full gap-5 md:grid-cols-2">
+        <div className={compact ? "contents" : "grid w-full gap-5 md:grid-cols-2"}>
           <Field
             label="Domain Rating (DR)"
             tag="Optional"
             error={state?.errors?.domainRating}
+            compact={compact}
+            className={compact ? "lg:order-8 lg:col-span-2" : ""}
           >
             <input
               className={inputClass}
@@ -634,6 +848,8 @@ export function PublisherWebsiteForm({
             label="Domain Authority (DA)"
             tag="Optional"
             error={state?.errors?.domainAuthority}
+            compact={compact}
+            className={compact ? "lg:order-9 lg:col-span-2" : ""}
           >
             <input
               className={inputClass}
@@ -648,7 +864,7 @@ export function PublisherWebsiteForm({
           </Field>
         </div>
 
-        <div className="flex items-start gap-3 rounded-2xl border border-[#dcebe2] bg-[#f3f8f5] p-4">
+        <div className={compact ? "hidden" : "flex items-start gap-3 rounded-2xl border border-[#dcebe2] bg-[#f3f8f5] p-4"}>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0e7a5a]">
             <Info size={18} />
           </span>
@@ -666,10 +882,142 @@ export function PublisherWebsiteForm({
         </div>
       </Section>
 
+      </div>
+
+      {compact && step === 2 && (
+        <section className="space-y-4" aria-labelledby="data-sources-heading">
+          <h2 id="data-sources-heading" className="text-sm font-bold text-[#12211c]">Data sources</h2>
+
+          <div className="flex items-center gap-3 rounded-xl border border-[#e0e7e3] p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]"><Search size={18} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-[#203d33]">Google Search Console</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#718078]">Shares clicks, impressions and top queries. Read-only.</p>
+            </div>
+            {googleConnected ? (
+              <span className="shrink-0 rounded-full bg-[#e3f1ea] px-2.5 py-1 text-[11px] font-bold text-[#0a6149]">
+                {googlePropertyMatched ? "Property verified" : "Connected"}
+              </span>
+            ) : (
+              <Link
+                href="/api/integrations/google/connect"
+                target="_blank"
+                rel="noreferrer"
+                className={`inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#d5e0da] px-3 text-xs font-bold text-[#203d33] hover:bg-[#f3f8f5] ${focusRing}`}
+              >
+                Connect
+              </Link>
+            )}
+          </div>
+
+          {googleConnected && !googlePropertyMatched && (
+            <Link
+              href="/publisher/search-console"
+              target="_blank"
+              rel="noreferrer"
+              className={`inline-flex text-xs font-semibold text-[#0e7a5a] hover:underline ${focusRing}`}
+            >
+              Review connected properties
+            </Link>
+          )}
+
+          <div className="flex items-center gap-3 rounded-xl border border-[#e0e7e3] p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f0f7f3] text-[#0e7a5a]"><LineChart size={18} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-[#203d33]">Bing Webmaster Tools</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#718078]">Adds Bing search data. Uses your API key.</p>
+            </div>
+            {bingIsConnected ? (
+              <span className="shrink-0 rounded-full bg-[#e3f1ea] px-2.5 py-1 text-[11px] font-bold text-[#0a6149]">Connected</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowBingKey((shown) => !shown)}
+                className={`inline-flex min-h-10 shrink-0 items-center rounded-xl border border-[#d5e0da] px-3 text-xs font-bold text-[#203d33] hover:bg-[#f3f8f5] ${focusRing}`}
+              >
+                {showBingKey ? "Cancel" : "Connect"}
+              </button>
+            )}
+          </div>
+
+          {showBingKey && !bingIsConnected && (
+            <div className="rounded-xl bg-[#f7f9f8] p-3">
+              <label htmlFor="bing-webmaster-api-key" className="text-xs font-semibold text-[#52645d]">Bing Webmaster API key</label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="bing-webmaster-api-key"
+                  type="password"
+                  autoComplete="off"
+                  value={bingApiKey}
+                  onChange={(event) => setBingApiKey(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      connectBing();
+                    }
+                  }}
+                  className={`${inputClass} sm:flex-1`}
+                  placeholder="Paste your API key"
+                />
+                <button
+                  type="button"
+                  onClick={connectBing}
+                  disabled={!bingApiKey.trim() || bingSaving}
+                  className={`inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-4 text-xs font-bold text-white hover:bg-[#0a6149] disabled:opacity-50 ${focusRing}`}
+                >
+                  {bingSaving ? "Connecting…" : "Save key"}
+                </button>
+              </div>
+              {bingError && <p className="mt-2 text-xs text-[#b3261e]" role="alert">{bingError}</p>}
+            </div>
+          )}
+
+          <label className="flex items-start gap-2.5 pt-1">
+            <input
+              type="checkbox"
+              name="shareSearchConsoleDetails"
+              checked={shareSearchConsole}
+              disabled={!googleConnected}
+              onChange={(event) => setShareSearchConsole(event.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-[#0e7a5a]"
+            />
+            <span>
+              <span className="block text-xs font-semibold text-[#203d33]">Show Search Console charts to advertisers</span>
+              <span className="mt-0.5 block text-xs leading-5 text-[#718078]">They see totals and trends. They never get access to your Google account.</span>
+            </span>
+          </label>
+        </section>
+      )}
+
       {/* Submit */}
-      <div className="border-t border-[#edf0ee] pt-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          {website ? (
+      <div className={compact ? "col-span-full order-11 border-t border-[#edf0ee] pt-4" : "border-t border-[#edf0ee] pt-6"}>
+          {compact ? (
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {step === 1 ? (
+                <p className="text-xs leading-5 text-[#718078]">Your website will be reviewed before going live.</p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className={`inline-flex min-h-10 items-center gap-1 self-start text-xs font-semibold text-[#52645d] hover:text-[#0e7a5a] ${focusRing}`}
+                >
+                  <ChevronLeft size={15} /> Back to details
+                </button>
+              )}
+              <button
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-xs font-bold text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+                type={step === 1 ? "button" : "submit"}
+                onClick={step === 1 ? continueToOwnership : undefined}
+                disabled={pending}
+              >
+                {pending && <LoaderCircle className="animate-spin" size={16} />}
+                {pending ? "Submitting…" : step === 1 ? "Continue" : "Submit for review"}
+                {!pending && <ArrowRight size={15} />}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            {website ? (
             <p className="text-[13px] leading-6 text-[#82918b]">
               Approval decisions can only be changed by an administrator.
             </p>
@@ -699,8 +1047,53 @@ export function PublisherWebsiteForm({
 
             {!pending && <ArrowRight size={17} />}
           </button>
-        </div>
+          </div>
+        )}
       </div>
+      </div>
+
+      {compact && (
+        <aside className="rounded-2xl border border-[#e0e7e3] bg-white p-5" aria-labelledby="website-side-panel-heading">
+          {step === 1 ? (
+            <>
+              <h2 id="website-side-panel-heading" className="text-sm font-bold text-[#12211c]">What we check</h2>
+              <ul className="mt-3 space-y-4">
+                {[
+                  ["Live for at least 3 months", "With regular new articles"],
+                  ["Original content", "No scraped or auto-generated pages"],
+                  ["Honest numbers", "Traffic should match your analytics"],
+                ].map(([title, detail]) => (
+                  <li key={title} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0e7a5a] text-white"><Check size={12} /></span>
+                    <span><span className="block text-xs font-bold text-[#203d33]">{title}</span><span className="mt-0.5 block text-xs leading-5 text-[#718078]">{detail}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="website-side-panel-heading" className="text-sm font-bold text-[#12211c]">Verified numbers</h2>
+                <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${googlePropertyMatched ? "bg-[#e3f1ea] text-[#0a6149]" : "bg-[#eef3f0] text-[#52645d]"}`}>
+                  {googlePropertyMatched ? "Property verified" : "Not yet verified"}
+                </span>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-4">
+                {[["Clicks", "—"], ["Impressions", "—"], ["Click rate", "—"], ["Average position", "—"]].map(([label, value]) => (
+                  <div key={label}><dt className="text-[11px] text-[#718078]">{label}</dt><dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#203d33]">{value}</dd></div>
+                ))}
+              </dl>
+              <p className="mt-4 text-xs leading-5 text-[#718078]">
+                {googlePropertyMatched
+                  ? "This domain is in your Search Console account. Metrics appear after the first sync."
+                  : googleConnected
+                    ? "Select a matching Search Console property to verify ownership."
+                    : "Connect a data source to verify ownership. Metrics appear after the first sync."}
+              </p>
+            </>
+          )}
+        </aside>
+      )}
     </form>
   );
 }
