@@ -1,22 +1,18 @@
 import Link from "next/link";
-import {
-  Plus,
-  Globe2,
-  LayoutGrid,
-  List,
-  CheckCircle2,
-  Clock3,
-  BarChart3,
-  Pencil,
-  ArrowRight,
-  ExternalLink,
-  Layers3,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default async function PublisherWebsitesPage() {
+type PageProps = {
+  searchParams: Promise<{ status?: string }>;
+};
+
+export default async function PublisherWebsitesPage({
+  searchParams,
+}: PageProps) {
   const user = await requirePublisherProfile();
+  const params = await searchParams;
+  const activeFilter = params.status || "all";
 
   const websites = await prisma.publisherWebsite.findMany({
     where: {
@@ -27,331 +23,276 @@ export default async function PublisherWebsitesPage() {
       id: true,
       websiteName: true,
       websiteUrl: true,
-      websiteNiche: true,
       monthlyTraffic: true,
       approvalStatus: true,
       createdAt: true,
       services: {
-        orderBy: { serviceName: "asc" },
         select: { id: true, serviceName: true },
       },
     },
   });
 
-  const totalWebsites = websites.length;
-  const approvedWebsites = websites.filter(
-    (w) => w.approvalStatus.toLowerCase() === "approved",
-  ).length;
-  const pendingWebsites = websites.filter(
-    (w) => w.approvalStatus.toLowerCase() === "pending",
-  ).length;
-  const totalServices = websites.reduce(
-    (sum, w) => sum + w.services.length,
-    0,
-  );
-  const totalTraffic = websites.reduce(
-    (sum, w) => sum + w.monthlyTraffic,
-    0,
-  );
+  const getStatusKey = (status: string) => {
+    const value = status.toLowerCase().replaceAll("_", " ");
 
-  const formatNumber = (value: number) =>
-    new Intl.NumberFormat("en-US", {
-      notation: value >= 1000 ? "compact" : "standard",
-      maximumFractionDigits: 1,
-    }).format(value);
+    if (value === "approved") return "approved";
+    if (value === "pending" || value === "under review") return "pending";
+    if (
+      value === "rejected" ||
+      value === "needs changes" ||
+      value === "needs change"
+    ) return "changes";
 
-  const percent = (value: number, total: number) =>
-    total > 0 ? Math.round((value / total) * 100) : 0;
+    return "draft";
+  };
+
+  const counts = {
+    all: websites.length,
+    approved: websites.filter(
+      (w) => getStatusKey(w.approvalStatus) === "approved"
+    ).length,
+    pending: websites.filter(
+      (w) => getStatusKey(w.approvalStatus) === "pending"
+    ).length,
+    changes: websites.filter(
+      (w) => getStatusKey(w.approvalStatus) === "changes"
+    ).length,
+    draft: websites.filter(
+      (w) => getStatusKey(w.approvalStatus) === "draft"
+    ).length,
+  };
+
+  const filters = [
+    { key: "all", label: "All", count: counts.all },
+    { key: "approved", label: "Approved", count: counts.approved },
+    { key: "pending", label: "In review", count: counts.pending },
+    { key: "changes", label: "Needs changes", count: counts.changes },
+    { key: "draft", label: "Draft", count: counts.draft },
+  ];
+
+  const filteredWebsites =
+    activeFilter === "all"
+      ? websites
+      : websites.filter(
+          (website) => getStatusKey(website.approvalStatus) === activeFilter
+        );
 
   const getInitials = (name: string) =>
     name
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase())
+      .map((part) => part[0]?.toUpperCase())
       .join("");
 
-  const getStatus = (status: string) => {
-    const s = status.toLowerCase();
-    if (s === "approved") {
+  const formatNumber = (value: number) =>
+    new Intl.NumberFormat("en-US").format(value);
+
+  const formatDate = (date: Date) =>
+    date.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+    });
+
+  const getWebsiteDetails = (website: (typeof websites)[number]) => {
+    const status = getStatusKey(website.approvalStatus);
+
+    if (status === "approved") {
       return {
         label: "Approved",
-        className: "bg-[#e8f5ef] text-[#0a6149] border border-[#cce9dc]",
-        icon: <CheckCircle2 size={12} className="shrink-0" />,
+        badge: "bg-[#e8f5ef] text-[#267452]",
+        message: `${website.services.length} services, ${formatNumber(
+          website.monthlyTraffic
+        )} monthly visits`,
+        action: "Manage services",
+        actionClass:
+          "border border-[#d7dfda] bg-white text-[#263b32] hover:bg-[#f3f8f5]",
+        href: `/publisher/websites/${website.id}/services`,
       };
     }
-    if (s === "pending") {
+
+    if (status === "pending") {
       return {
-        label: "Under review",
-        className: "bg-[#fff8e9] text-[#936313] border border-[#f0dfb9]",
-        icon: <Clock3 size={12} className="shrink-0" />,
+        label: "In review",
+        badge: "bg-[#fff4d9] text-[#916313]",
+        message: `Submitted ${formatDate(
+          website.createdAt
+        )}. Reviews usually take 2 working days.`,
+        action: "View progress",
+        actionClass:
+          "border border-[#d7dfda] bg-white text-[#263b32] hover:bg-[#f3f8f5]",
+        href: `/publisher/websites/${website.id}`,
       };
     }
+
+    if (status === "changes") {
+      return {
+        label: "Needs changes",
+        badge: "bg-[#fcebea] text-[#ad413b]",
+        message: "Our reviewer has requested changes.",
+        action: "See what to fix",
+        actionClass:
+          "bg-[#0e7a5a] !text-white hover:bg-[#0a6149]",
+        href: `/publisher/websites/${website.id}/edit`,
+      };
+    }
+
     return {
-      label: status.replaceAll("_", " "),
-      className: "bg-[#f6f8f7] text-[#5f6f69] border border-[#e5eae8]",
-      icon: <Clock3 size={12} className="shrink-0" />,
+      label: "Draft",
+      badge: "bg-[#f0f1f1] text-[#56635d]",
+      message: "Not submitted yet.",
+      action: "Continue setup",
+      actionClass:
+        "border border-[#d7dfda] bg-white text-[#263b32] hover:bg-[#f3f8f5]",
+      href: `/publisher/websites/${website.id}/edit`,
     };
   };
 
   return (
-    <div className="h-full w-full bg-[#f3f6f4] text-[#12211c]">
-      <div className="mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {/* Page header */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="min-h-full w-full bg-[#f2f7f3] text-[#17251f]">
+      <div className="mx-auto w-full px-5 py-7 sm:px-7 lg:px-8 lg:py-9">
+
+        {/* Header */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-[26px] font-bold tracking-tight text-[#12211c] sm:text-[28px]">
+            <h1 className="text-[25px] font-bold tracking-tight text-[#17251f]">
               My websites
             </h1>
-            <p className="mt-1 text-[13px] leading-5 text-[#6b7c75]">
-              Manage your publications, approval status, and the services
-              advertisers can order.
+            <p className="mt-1 text-[13px] text-[#63746c]">
+              Only approved websites appear in the marketplace.
             </p>
           </div>
+
           <Link
             href="/publisher/websites/add"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-[13px] font-semibold !text-white shadow-sm transition hover:bg-[#0a6149]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[13px] font-semibold !text-white shadow-sm transition hover:bg-[#0a6149]"
           >
             <Plus size={16} />
             Add website
           </Link>
         </div>
 
-        {/* Stats row */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#6b7c75]">Websites</span>
-              <Globe2 size={18} className="text-[#0e7a5a]" />
-            </div>
-            <div className="mt-3 text-[28px] font-bold tracking-tight tabular-nums">
-              {totalWebsites}
-            </div>
-            <div className="mt-1 text-[12px] text-[#6b7c75]">
-              {approvedWebsites} approved · {pendingWebsites} under review
-            </div>
-          </div>
+        {/* Filter tabs */}
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          {filters.map((filter) => {
+            const isActive = activeFilter === filter.key;
 
-          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#6b7c75]">Active services</span>
-              <Layers3 size={18} className="text-[#0e7a5a]" />
-            </div>
-            <div className="mt-3 text-[28px] font-bold tracking-tight tabular-nums">
-              {totalServices}
-            </div>
-            <div className="mt-1 text-[12px] text-[#6b7c75]">
-              Across {totalWebsites} publication{totalWebsites === 1 ? "" : "s"}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#6b7c75]">Combined traffic</span>
-              <BarChart3 size={18} className="text-[#0e7a5a]" />
-            </div>
-            <div className="mt-3 text-[28px] font-bold tracking-tight tabular-nums">
-              {formatNumber(totalTraffic)}
-            </div>
-            <div className="mt-1 text-[12px] text-[#6b7c75]">
-              Self-reported monthly visits
-            </div>
-          </div>
+            return (
+              <Link
+                key={filter.key}
+                href={
+                  filter.key === "all"
+                    ? "/publisher/websites"
+                    : `/publisher/websites?status=${filter.key}`
+                }
+                scroll={false}
+                className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border px-4 text-[12px] font-semibold transition ${
+                  isActive
+                    ? "border-[#103d30] bg-[#103d30] !text-white"
+                    : "border-[#d8e0da] bg-white text-[#34463d] hover:border-[#9dbbad] hover:bg-[#f8fbf9]"
+                }`}
+              >
+                {filter.label}
+                <span>{filter.count}</span>
+              </Link>
+            );
+          })}
         </div>
 
-        {/* Publications header */}
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-[17px] font-bold text-[#12211c]">Publications</h2>
-            <p className="mt-0.5 text-[12px] text-[#6b7c75]">
-              Click any website to edit details or configure service pricing.
-            </p>
-          </div>
-          <div className="hidden items-center gap-1 rounded-lg border border-[#e0e7e3] bg-white p-0.5 sm:flex">
-            <button className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#eaf6f0] px-3 text-[12px] font-semibold text-[#0a6149]">
-              <LayoutGrid size={14} />
-              Cards
-            </button>
-            <button className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12px] font-medium text-[#6b7c75] hover:bg-[#f3f8f5]">
-              <List size={14} />
-              Table
-            </button>
-          </div>
-        </div>
+        {/* Website list */}
+        {filteredWebsites.length === 0 ? (
+          <div className="rounded-2xl border border-[#e0e7e2] bg-white px-5 py-16 text-center">
+            <h3 className="text-[17px] font-bold text-[#263b32]">
+              {websites.length === 0
+                ? "No websites yet"
+                : "No websites in this category"}
+            </h3>
 
-        {/* Website cards */}
-        {websites.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#c5d9ce] bg-white/60 py-16 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf6f0] text-[#0e7a5a]">
-              <Globe2 size={28} />
-            </div>
-            <h3 className="mt-5 text-[18px] font-bold">No websites yet</h3>
-            <p className="mt-2 max-w-sm text-[13px] text-[#6b7c75]">
-              List a new publication and set the services advertisers can buy.
+            <p className="mt-2 text-[13px] text-[#718078]">
+              {websites.length === 0
+                ? "Add your first publication to get started."
+                : "Websites with this status will appear here."}
             </p>
-            <Link
-              href="/publisher/websites/add"
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[13px]  !text-white font-semibold text-white hover:bg-[#0a6149]"
-            >
-              <Plus size={16} />
-              Add website
-            </Link>
+
+            {websites.length === 0 && (
+              <Link
+                href="/publisher/websites/add"
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[13px] font-semibold text-white hover:bg-[#0a6149]"
+              >
+                <Plus size={15} />
+                Add website
+              </Link>
+            )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {websites.map((website) => {
-              const status = getStatus(website.approvalStatus);
-              const share = percent(website.monthlyTraffic, totalTraffic);
+          <div className="flex flex-col gap-5">
+            {filteredWebsites.map((website) => {
+              const details = getWebsiteDetails(website);
+
+              const domain = website.websiteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+              const initials = getInitials(website.websiteName) || "W";
 
               return (
                 <article
                   key={website.id}
-                  className="group flex flex-col rounded-2xl border border-[#e0e7e3] bg-white p-5 shadow-[0_1px_3px_rgba(18,33,28,0.04)] transition hover:border-[#bfd9cc] hover:shadow-[0_8px_24px_-12px_rgba(14,122,90,0.18)]"
+                  className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-[#e0e7e2] bg-white px-5 py-5 transition hover:border-[#c5d9cd] sm:grid-cols-[minmax(210px,1fr)_minmax(220px,1.1fr)_auto] sm:gap-5 sm:px-6"
                 >
-                  {/* Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#dcebe2] bg-[#f0f7f3] text-[13px] font-bold text-[#0e7a5a]">
-                        {getInitials(website.websiteName)}
-                      </div>
-                      <div className="min-w-0">
-                        <Link
-                          href={`/publisher/websites/${website.id}`}
-                          className="block truncate text-[15px] font-bold text-[#12211c] hover:text-[#0e7a5a]"
-                        >
-                          {website.websiteName}
-                        </Link>
-                        <a
-                          href={website.websiteUrl.startsWith("http") ? website.websiteUrl : `https://${website.websiteUrl}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-0.5 flex items-center gap-1 truncate text-[12px] text-[#6b7c75] hover:text-[#0e7a5a]"
-                        >
-                          <span className="truncate">{website.websiteUrl.replace(/^https?:\/\//, "")}</span>
-                          <ExternalLink size={11} className="shrink-0 opacity-60" />
-                        </a>
-                      </div>
+                  {/* Website identity */}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e1eee7] text-[13px] font-bold text-[#27664d]">
+                      {initials}
                     </div>
-                    <Link
-                      href={`/publisher/websites/${website.id}/edit`}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e0e7e3] text-[#6b7c75] transition hover:border-[#bfd9cc] hover:bg-[#eaf6f0] hover:text-[#0e7a5a]"
-                      title="Edit"
-                    >
-                      <Pencil size={14} />
-                    </Link>
-                  </div>
 
-                  {/* Status + niche */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${status.className}`}
-                    >
-                      {status.icon}
-                      {status.label}
-                    </span>
-                    <span className="rounded-full bg-[#f3f6f4] px-2.5 py-1 text-[11px] font-medium text-[#5f6f69]">
-                      {website.websiteNiche || "Uncategorized"}
-                    </span>
-                  </div>
-
-                  {/* Traffic */}
-                  <div className="mt-5">
-                    <div className="flex items-end justify-between">
-                      <div>
-                        <div className="text-[11px] font-medium text-[#6b7c75]">
-                          Monthly traffic
-                        </div>
-                        <div className="mt-1 text-[22px] font-bold tabular-nums tracking-tight">
-                          {website.monthlyTraffic.toLocaleString()}
-                        </div>
-                      </div>
-                      <div className="text-right text-[12px] font-semibold text-[#0a6149]">
-                        {share}% of total
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Services */}
-                  <div className="mt-5 flex-1">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-[12px] font-semibold text-[#12211c]">
-                        Services ({website.services.length})
-                      </span>
+                    <div className="min-w-0">
                       <Link
-                        href={`/publisher/websites/${website.id}/services`}
-                        className="text-[12px] font-semibold text-[#0e7a5a] hover:text-[#0a6149]"
+                        href={`/publisher/websites/${website.id}`}
+                        className="block truncate text-[15px] font-bold text-[#1d2b25] hover:text-[#0e7a5a]"
                       >
-                        Manage
+                        {website.websiteName}
                       </Link>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {website.services.length > 0 ? (
-                        website.services.slice(0, 4).map((service) => (
-                          <span
-                            key={service.id}
-                            className="rounded-lg border border-[#dcebe2] bg-[#f3f8f5] px-2.5 py-1 text-[11px] font-medium text-[#28634d]"
-                          >
-                            {service.serviceName}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-[12px] text-[#6b7c75]">No services yet</span>
-                      )}
-                      {website.services.length > 4 && (
-                        <span className="rounded-lg bg-[#f3f6f4] px-2.5 py-1 text-[11px] font-medium text-[#5f6f69]">
-                          +{website.services.length - 4}
-                        </span>
-                      )}
+
+                      <a
+                        href={
+                          website.websiteUrl.startsWith("http")
+                            ? website.websiteUrl
+                            : `https://${website.websiteUrl}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 block truncate text-[12px] text-[#748078] hover:text-[#0e7a5a]"
+                      >
+                        {domain}
+                      </a>
                     </div>
                   </div>
 
-                  {/* Footer */}
-                  <div className="mt-5 flex items-center justify-between border-t border-[#edf0ee] pt-4">
-                    <span className="text-[11px] text-[#8a9791]">
-                      Added{" "}
-                      {website.createdAt.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                    <Link
-                      href={`/publisher/websites/${website.id}`}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0e7a5a] hover:text-[#0a6149]"
+                  {/* Website information */}
+                  <div className="text-[13px] leading-5 text-[#65746c] sm:px-2">
+                    {details.message}
+                  </div>
+
+                  {/* Status and action */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[11px] font-semibold ${details.badge}`}
                     >
-                      View website
-                      <ArrowRight size={13} />
+                      {details.label}
+                    </span>
+
+                    <Link
+                      href={details.href}
+                      className={`inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-4 text-[12px] font-semibold transition ${details.actionClass}`}
+                    >
+                      {details.action}
                     </Link>
                   </div>
                 </article>
               );
             })}
-
-            {/* Add another card */}
-            <Link
-              href="/publisher/websites/add"
-              className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[#c5d9ce] bg-white/50 p-6 text-center transition hover:border-[#0e7a5a] hover:bg-white"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf6f0] text-[#0e7a5a]">
-                <Plus size={22} />
-              </div>
-              <div className="text-[14px] font-bold text-[#12211c]">
-                Add another website
-              </div>
-              <p className="max-w-[200px] text-[12px] leading-5 text-[#6b7c75]">
-                List a new publication and set the services advertisers can buy.
-              </p>
-            </Link>
           </div>
         )}
 
-        {/* Footer note */}
-        <p className="mt-8 text-center text-[11px] text-[#8a9791]">
-          Traffic and domain metrics are self-reported unless verified via Google or Bing.
-        </p>
-        <p className="mt-1 text-center text-[11px] text-[#a0aaa5]">
-          © 2026 LinkLedger
-        </p>
       </div>
     </div>
   );

@@ -458,7 +458,7 @@ export function PublisherDashboardView({
   const items: SetupItem[] = [
     { id: "verify-email", title: "Verify your email", summary: "Verify your email for account updates and payment receipts.", description: "Your email is verified.", href: "#profile", cta: "Verified", done: true, auto: true },
     { id: "publisher-profile", title: "Complete your publisher profile", summary: "Complete your publisher profile.", description: "Name, country and a short introduction. Takes about 2 minutes.", href: "#profile", cta: "Complete profile", done: publisherSetup?.profileComplete ?? false, auto: true },
-    { id: "first-website", title: "Add your first website", summary: "Add your first website so advertisers can find it.", description: "Our team reviews every website before it is listed.", href: "/publisher/websites", cta: "Add website", done: publisherSetup?.hasWebsites ?? false, auto: true },
+    { id: "first-website", title: "Add your first website", summary: "Add your first website so advertisers can find it.", description: "Our team reviews every website before it is listed.", href: "/publisher/websites/add", cta: "Add website", done: publisherSetup?.hasWebsites ?? false, auto: true },
     { id: "add-service", title: "Add a service and price", summary: "Add a service and price for your website.", description: "You can prepare services while your website is in review.", href: "/publisher/websites", cta: "Add service", done: publisherSetup?.hasServices ?? false, auto: true },
   ];
 

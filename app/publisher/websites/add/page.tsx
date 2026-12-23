@@ -28,6 +28,7 @@ export default async function AddPublisherWebsitePage() {
       <div className="w-full px-5 pb-12 pt-6 sm:px-8 lg:px-8">
         <PublisherWebsiteForm
           compact
+          draftKey={user.id}
           googleConnected={Boolean(profile?.googleSearchConsoleIntegration)}
           googleProperties={googleProperties}
           bingConnected={Boolean(profile?.bingWebmasterIntegration)}

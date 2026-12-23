@@ -362,24 +362,90 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
             <FieldError id="email-error" message={state?.errors?.email} />
           </label>
 
-          {!isLogin && (
-            <label className="block">
+                   {!isLogin && (
+            <div className="block min-w-0">
               <span className={labelClass}>Country</span>
-              <select
-                name="country"
-                required
-                defaultValue=""
-                className={`${inputClass} appearance-auto`}
-                aria-invalid={Boolean(state?.errors?.country)}
-              >
-                <option value="" disabled>Select your country</option>
-                {countryList.map((country) => (
-                  <option key={country.code} value={country.name}>{country.name}</option>
-                ))}
-              </select>
+              <div ref={countryRef} className="relative">
+                <input type="hidden" name="country" value={selectedCountry} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCountryOpen((open) => !open);
+                    setCountrySearch("");
+                  }}
+                  aria-haspopup="listbox"
+                  aria-expanded={countryOpen}
+                  aria-invalid={Boolean(state?.errors?.country)}
+                  aria-describedby={state?.errors?.country ? "country-error" : undefined}
+                  className={`${inputClass} flex items-center justify-between text-left ${
+                    selectedCountry ? "text-[#12211c]" : "font-normal text-[#a0aaa5]"
+                  }`}
+                >
+                  <span className="truncate">
+                    {selectedCountry || "Select your country"}
+                  </span>
+                  <ChevronDown
+                    size={17}
+                    strokeWidth={1.8}
+                    className={`ml-3 shrink-0 text-[#5f6f69] transition-transform ${
+                      countryOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {countryOpen && (
+                  <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-full rounded-[12px] border border-[#cfdad5] bg-white p-2 shadow-[0_14px_34px_-12px_rgba(18,33,28,0.2)]">
+                    <input
+                      type="search"
+                      value={countrySearch}
+                      onChange={(event) => setCountrySearch(event.target.value)}
+                      placeholder="Search country..."
+                      autoFocus
+                      className="mb-1.5 h-[38px] w-full rounded-[8px] border border-[#dfe6e2] bg-[#f8faf9] px-3 text-[13px] text-[#12211c] outline-none placeholder:text-[#9aa59f] focus:border-[#0e7a5a] focus:bg-white focus:ring-2 focus:ring-[#0e7a5a]/10"
+                    />
+                    <div
+                      role="listbox"
+                      aria-label="Countries"
+                      className="max-h-52 overflow-y-auto overscroll-contain py-0.5"
+                    >
+                      {filteredCountries.length > 0 ? (
+                        filteredCountries.map((country) => {
+                          const isSelected = selectedCountry === country.name;
+                          return (
+                            <button
+                              key={country.code}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => {
+                                setSelectedCountry(country.name);
+                                setCountryOpen(false);
+                                setCountrySearch("");
+                              }}
+                              className={`flex min-h-9 w-full items-center justify-between rounded-[8px] px-3 text-left text-[13px] transition-colors ${
+                                isSelected
+                                  ? "bg-[#eaf5ef] font-semibold text-[#0a6149]"
+                                  : "text-[#203d33] hover:bg-[#f3f8f5]"
+                              }`}
+                            >
+                              <span>{country.name}</span>
+                              {isSelected && <CheckCircle2 size={15} className="text-[#0e7a5a]" />}
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <p className="px-3 py-2.5 text-[13px] text-[#82918b]">
+                          No countries found
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
               <FieldError id="country-error" message={state?.errors?.country} />
-            </label>
+            </div>
           )}
+
 
           <label className="block">
             <span className={labelClass}>Password</span>

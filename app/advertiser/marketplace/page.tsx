@@ -1,27 +1,18 @@
-
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  BarChart3,
-  CalendarDays,
+  Bell,
   CheckCircle2,
   ChevronDown,
-  Globe2,
   Search,
   ShoppingCart,
-  SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
-import { BuyNowButton } from "@/components/advertiser/BuyNowButton";
-import { AddToCartButton } from "@/components/advertiser/CartActions";
+
 import { MarketplaceFilterCheckbox } from "@/components/advertiser/MarketplaceFilterCheckbox";
-import { MarketplaceWebsitePreview } from "@/components/advertiser/MarketplaceWebsitePreview";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatServiceType } from "@/components/publisher/service-options";
@@ -50,6 +41,7 @@ function allowedValues<T extends string>(
 
 function boundedNumber(value: string, integer = false): number | undefined {
   if (!value.trim()) return undefined;
+
   const number = Number(value);
 
   return Number.isFinite(number) &&
@@ -64,12 +56,14 @@ function pageHref(params: SearchParams, page: number): string {
 
   for (const [key, value] of Object.entries(params)) {
     if (key === "page" || value === undefined) continue;
+
     for (const item of Array.isArray(value) ? value : [value]) {
       query.append(key, item);
     }
   }
 
   query.set("page", String(page));
+
   return `/advertiser/marketplace?${query.toString()}`;
 }
 
@@ -81,14 +75,19 @@ export default function AdvertiserMarketplacePage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f6f8f7] px-6 py-10">
-          <div className="mx-auto max-w-[1200px] animate-pulse">
-            <div className="h-64 rounded-3xl bg-[#e7eee9]" />
-            <div className="mt-8 h-32 rounded-2xl bg-white" />
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <div key={index} className="h-80 rounded-2xl bg-white" />
-              ))}
+        <div className="min-h-screen bg-[#f2f7f4] px-5 py-8">
+          <div className="animate-pulse">
+            <div className="mb-6 h-12 w-64 rounded-xl bg-[#e2ebe5]" />
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[169px_minmax(0,1fr)]">
+              <div className="h-[550px] rounded-xl bg-white" />
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-3 2xl:grid-cols-6">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-[230px] rounded-2xl bg-white"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -110,6 +109,7 @@ async function MarketplaceListings({
   const params = await searchParams;
 
   const search = valueOf(params, "q").trim().slice(0, 100);
+
   const selectedNiches = valuesOf(params, "niche").map((value) =>
     value.slice(0, 120),
   );
@@ -120,6 +120,7 @@ async function MarketplaceListings({
     "LINK_INSERTION",
     "BANNER_ADVERTISEMENT",
   ] as const;
+
   const selectedServiceTypes = allowedValues(
     params,
     "serviceType",
@@ -132,23 +133,33 @@ async function MarketplaceListings({
     "BOTH",
     "NOT_APPLICABLE",
   ] as const;
-  const selectedLinkTypes = allowedValues(params, "linkType", linkTypeOptions);
+
+  const selectedLinkTypes = allowedValues(
+    params,
+    "linkType",
+    linkTypeOptions,
+  );
+
   const writingOptions = ["yes", "no"] as const;
+
   const selectedWritingOptions = allowedValues(
     params,
     "contentWriting",
     writingOptions,
   );
+
   const contentWritingValues = selectedWritingOptions.map(
     (value) => value === "yes",
   );
 
   const minPrice = boundedNumber(valueOf(params, "minPrice"));
   const maxPrice = boundedNumber(valueOf(params, "maxPrice"));
+
   const minTraffic = boundedNumber(valueOf(params, "minTraffic"), true);
   const maxTraffic = boundedNumber(valueOf(params, "maxTraffic"), true);
 
   const sortValue = valueOf(params, "sort");
+
   const sort = [
     "price-asc",
     "price-desc",
@@ -158,21 +169,28 @@ async function MarketplaceListings({
     ? sortValue
     : "price-asc";
 
-  const requestedPage = boundedNumber(valueOf(params, "page"), true) ?? 1;
+  const requestedPage =
+    boundedNumber(valueOf(params, "page"), true) ?? 1;
+
   const pageSize = 12;
 
   const where = {
     isActive: true,
     archivedAt: null,
+
     ...(selectedServiceTypes.length
       ? { serviceType: { in: selectedServiceTypes } }
       : {}),
+
     ...(selectedLinkTypes.length
       ? { linkType: { in: selectedLinkTypes } }
       : {}),
-    ...(contentWritingValues.length === 0 || contentWritingValues.length === 2
+
+    ...(contentWritingValues.length === 0 ||
+    contentWritingValues.length === 2
       ? {}
       : { contentWritingIncluded: contentWritingValues[0] }),
+
     ...(minPrice !== undefined || maxPrice !== undefined
       ? {
           price: {
@@ -181,11 +199,14 @@ async function MarketplaceListings({
           },
         }
       : {}),
+
     website: {
       approvalStatus: "APPROVED" as const,
+
       ...(selectedNiches.length
         ? { websiteNiche: { in: selectedNiches } }
         : {}),
+
       ...(minTraffic !== undefined || maxTraffic !== undefined
         ? {
             monthlyTraffic: {
@@ -194,6 +215,7 @@ async function MarketplaceListings({
             },
           }
         : {}),
+
       ...(search
         ? {
             OR: [
@@ -207,20 +229,34 @@ async function MarketplaceListings({
 
   const orderBy =
     sort === "price-desc"
-      ? [{ price: "desc" as const }, { createdAt: "desc" as const }]
+      ? [
+          { price: "desc" as const },
+          { createdAt: "desc" as const },
+        ]
       : sort === "traffic-asc"
         ? [
-            { website: { monthlyTraffic: "asc" as const } },
+            {
+              website: {
+                monthlyTraffic: "asc" as const,
+              },
+            },
             { createdAt: "desc" as const },
           ]
         : sort === "traffic-desc"
           ? [
-              { website: { monthlyTraffic: "desc" as const } },
+              {
+                website: {
+                  monthlyTraffic: "desc" as const,
+                },
+              },
               { createdAt: "desc" as const },
             ]
-          : [{ price: "asc" as const }, { createdAt: "desc" as const }];
+          : [
+              { price: "asc" as const },
+              { createdAt: "desc" as const },
+            ];
 
-  const [total, niches, purchasedOrders, cartItems] = await Promise.all([
+  const [total, niches, cartItems] = await Promise.all([
     prisma.publisherService.count({ where }),
 
     prisma.publisherWebsite.findMany({
@@ -238,27 +274,12 @@ async function MarketplaceListings({
       select: { websiteNiche: true },
     }),
 
-    prisma.order.findMany({
-      where: {
-        advertiserId: user.id,
-        source: "DIRECT_PURCHASE",
-        paymentStatus: "PAID",
-        publisherServiceId: { not: null },
-      },
-      select: { publisherServiceId: true },
-    }),
-
     prisma.advertiserCartItem.findMany({
       where: { advertiserId: user.id },
       select: { publisherServiceId: true },
     }),
   ]);
 
-  const purchasedServiceIds = new Set(
-    purchasedOrders
-      .map((order) => order.publisherServiceId)
-      .filter((serviceId): serviceId is string => Boolean(serviceId)),
-  );
   const cartServiceIds = new Set(
     cartItems.map((item) => item.publisherServiceId),
   );
@@ -283,6 +304,7 @@ async function MarketplaceListings({
       maximumLinks: true,
       homepageLinkAvailable: true,
       description: true,
+
       website: {
         select: {
           id: true,
@@ -299,34 +321,19 @@ async function MarketplaceListings({
     },
   });
 
-  const serviceTypeLabels: Record<(typeof serviceTypeOptions)[number], string> = {
-    GUEST_POST: "Guest post",
-    SPONSORED_ARTICLE: "Sponsored article",
-    LINK_INSERTION: "Link insertion",
-    BANNER_ADVERTISEMENT: "Banner advertisement",
-  };
-  const linkTypeLabels: Record<(typeof linkTypeOptions)[number], string> = {
-    DOFOLLOW: "Do-follow",
-    NOFOLLOW: "No-follow",
-    BOTH: "Both",
-    NOT_APPLICABLE: "Not applicable",
-  };
-  const writingLabels = {
-    yes: "Writing included",
-    no: "Content supplied",
-  };
-  const serviceTypes = serviceTypeOptions.map((value) => [
-    value,
-    serviceTypeLabels[value],
-  ] as const);
-  const linkTypes = linkTypeOptions.map((value) => [
-    value,
-    linkTypeLabels[value],
-  ] as const);
-  const contentWritingOptions = writingOptions.map((value) => [
-    value,
-    writingLabels[value],
-  ] as const);
+  const serviceTypes = [
+    ["GUEST_POST", "Guest post"],
+    ["SPONSORED_ARTICLE", "Sponsored article"],
+    ["LINK_INSERTION", "Link insertion"],
+    ["BANNER_ADVERTISEMENT", "Banner"],
+  ] as const;
+
+  const linkTypes = [
+    ["DOFOLLOW", "Dofollow"],
+    ["NOFOLLOW", "Nofollow"],
+    ["BOTH", "Both"],
+    ["NOT_APPLICABLE", "Not applicable"],
+  ] as const;
 
   const hasActiveFilters = Boolean(
     search ||
@@ -341,75 +348,112 @@ async function MarketplaceListings({
       (sortValue && sortValue !== "price-asc"),
   );
 
-  const labelCls =
-    "text-[11px] font-bold uppercase tracking-[0.09em] text-[#65766e]";
-
   const inputCls =
-    "h-11 w-full rounded-xl border border-[#dfe8e2] bg-[#fbfdfb] px-3.5 text-[13px] font-medium text-[#203d33] outline-none transition-all placeholder:font-normal placeholder:text-[#9aa8a1] hover:border-[#b9cbbf] focus:border-[#0e7a5a] focus:bg-white focus:ring-4 focus:ring-[#0e7a5a]/10";
+    "h-[40px] w-full rounded-[11px] border border-[#d9e1dc] bg-white px-3 text-[13px] font-medium text-[#203d33] outline-none transition placeholder:text-[#98a49e] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10";
 
-  const selectCls = `${inputCls} cursor-pointer appearance-none pr-10`;
+  const labelCls = "text-[13px] font-bold text-[#263b32]";
+
+  const cardColors = [
+    {
+      background: "bg-[#d6e9df]",
+      text: "text-[#285a45]",
+    },
+    {
+      background: "bg-[#f3ddda]",
+      text: "text-[#91443e]",
+    },
+    {
+      background: "bg-[#e5ebc9]",
+      text: "text-[#59652b]",
+    },
+    {
+      background: "bg-[#dce5f2]",
+      text: "text-[#31517e]",
+    },
+    {
+      background: "bg-[#e7dff0]",
+      text: "text-[#62467f]",
+    },
+    {
+      background: "bg-[#f5e2d1]",
+      text: "text-[#92542e]",
+    },
+  ];
 
   return (
-    <main className="h-full w-full overflow-y-auto bg-[#f3f7f4] text-[#12211c] antialiased">
-      <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-10 lg:px-10">
-        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className="min-h-screen w-full overflow-y-auto bg-[#f2f7f4] text-[#172d24] antialiased">
+      <div className="mx-auto w-full px-4 pb-10 pt-5 sm:px-5">
+
+        {/* Header */}
+        <div className="mb-5 flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#0e7a5a]">Advertiser marketplace</p>
-            <h1 className="mt-2 text-[30px] font-bold leading-tight tracking-[-1px] text-[#12211c] sm:text-[40px]">Find a publisher</h1>
-            <p className="mt-2 max-w-[620px] text-sm leading-6 text-[#718078]">Discover approved websites, compare publishing opportunities and find the right fit for your campaign.</p>
+            <h1 className="text-[26px] font-bold leading-tight tracking-[-0.5px] text-[#172d24]">
+              Marketplace
+            </h1>
+
+            <p className="mt-1 text-[14px] text-[#718078]">
+              {total.toLocaleString()} services on websites our team has approved.
+            </p>
           </div>
-          <Link href="/advertiser/cart" className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dcebe2] bg-white px-4 text-sm font-semibold text-[#203d33] shadow-sm hover:bg-[#f3f8f5]">
-            <ShoppingCart size={16} className="text-[#0e7a5a]" /> Cart ({cartItems.length})
-          </Link>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/advertiser/cart"
+              aria-label="Shopping cart"
+              className="grid size-9 place-items-center rounded-xl border border-[#d9e1dc] bg-white text-[#263b32] transition hover:bg-[#edf5f0]"
+            >
+              <ShoppingCart size={16} />
+            </Link>
+
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="grid size-9 place-items-center rounded-xl border border-[#d9e1dc] bg-white text-[#263b32] transition hover:bg-[#edf5f0]"
+            >
+              <Bell size={16} />
+            </button>
+          </div>
         </div>
 
-        <div className="mb-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#e0e7e3] bg-[#e7ece9] lg:grid-cols-4">
-          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Services</span><BarChart3 size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{total.toLocaleString()}</p><p className="mt-1.5 text-xs text-[#82918b]">Available opportunities</p></div>
-          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Niches</span><Sparkles size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{niches.length}</p><p className="mt-1.5 text-xs text-[#82918b]">Website categories</p></div>
-          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Cart</span><ShoppingCart size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{cartItems.length}</p><p className="mt-1.5 text-xs text-[#82918b]">Items saved</p></div>
-          <div className="bg-white p-4 sm:p-5"><div className="flex items-center justify-between text-[#0e7a5a]"><span className="text-xs font-semibold text-[#52645d]">Page</span><CalendarDays size={16}/></div><p className="mt-2 text-[28px] font-bold leading-none tabular-nums">{page}/{totalPages}</p><p className="mt-1.5 text-xs text-[#82918b]">Marketplace results</p></div>
-        </div>
+        {/* Main layout */}
+        <div className="grid items-start gap-5 lg:grid-cols-[210px_minmax(0,1fr)]">
 
-        <div className="mt-7 grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)] xl:gap-8">
-          <aside className="relative z-10 lg:sticky lg:top-24">
+          {/* Sidebar filters */}
+          <aside className="relative z-10 lg:sticky lg:top-5">
             <form
               method="get"
-              className="max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-[#e3ebe6] bg-white shadow-[0_8px_30px_-24px_rgba(18,33,28,0.22)]"
+              className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-[#e0e7e2] bg-white"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-[#edf1ee] px-5 py-4">
-                <div className="flex items-center gap-2.5">
-                  <SlidersHorizontal size={17} className="text-[#0e7a5a]" />
-                  <h2 className="text-[14px] font-bold text-[#203d33]">
-                    Filters
-                  </h2>
+              <input
+                type="hidden"
+                name="sort"
+                value={sort}
+              />
+
+              <div className="border-b border-[#edf1ee] px-4 py-3">
+                <h2 className="text-[13px] font-bold text-[#263b32]">
+                  Search
+                </h2>
+
+                <div className="relative mt-2">
+                  <input
+                    className={inputCls}
+                    name="q"
+                    defaultValue={search}
+                    placeholder="Website or topic"
+                  />
                 </div>
-                {hasActiveFilters && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0e7a5a]">
-                    <CheckCircle2 size={12} /> Active
-                  </span>
-                )}
               </div>
 
-              <div className="space-y-5 p-5">
-                <label className="flex flex-col gap-2">
-                  <span className={labelCls}>Search websites</span>
-                  <span className="group relative block">
-                    <Search
-                      size={15}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#93a199] group-focus-within:text-[#0e7a5a]"
-                    />
-                    <input
-                      className={`${inputCls} h-10 pl-10 pr-3`}
-                      name="q"
-                      defaultValue={search}
-                      placeholder="Name or URL"
-                    />
-                  </span>
-                </label>
+              <div className="space-y-4 p-4">
 
-                <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Website niche</legend>
-                  <div className="mt-2 max-h-40 space-y-0.5 overflow-y-auto pr-1">
+                {/* Niche */}
+                <fieldset>
+                  <legend className={labelCls}>
+                    Niche
+                  </legend>
+
+                  <div className="mt-2 space-y-2">
                     {niches.map(({ websiteNiche }) => (
                       <MarketplaceFilterCheckbox
                         key={websiteNiche}
@@ -422,9 +466,13 @@ async function MarketplaceListings({
                   </div>
                 </fieldset>
 
+                {/* Service */}
                 <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Service type</legend>
-                  <div className="mt-2 space-y-0.5">
+                  <legend className={labelCls}>
+                    Service
+                  </legend>
+
+                  <div className="mt-2 space-y-2">
                     {serviceTypes.map(([value, label]) => (
                       <MarketplaceFilterCheckbox
                         key={value}
@@ -437,9 +485,13 @@ async function MarketplaceListings({
                   </div>
                 </fieldset>
 
+                {/* Link type */}
                 <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Link type</legend>
-                  <div className="mt-2 space-y-0.5">
+                  <legend className={labelCls}>
+                    Link type
+                  </legend>
+
+                  <div className="mt-2 space-y-2">
                     {linkTypes.map(([value, label]) => (
                       <MarketplaceFilterCheckbox
                         key={value}
@@ -452,413 +504,347 @@ async function MarketplaceListings({
                   </div>
                 </fieldset>
 
+                {/* Price */}
                 <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Content writing</legend>
-                  <div className="mt-2 space-y-0.5">
-                    {contentWritingOptions.map(([value, label]) => (
-                      <MarketplaceFilterCheckbox
-                        key={value}
-                        name="contentWriting"
-                        value={value}
-                        label={label}
-                        checked={selectedWritingOptions.includes(value)}
+                  <legend className={labelCls}>
+                    Price
+                  </legend>
+
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-[10px] font-semibold text-[#65766e]">
+                        From
+                      </span>
+
+                      <input
+                        className={inputCls}
+                        name="minPrice"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Min"
+                        defaultValue={valueOf(params, "minPrice")}
                       />
-                    ))}
+                    </label>
+
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-[10px] font-semibold text-[#65766e]">
+                        To
+                      </span>
+
+                      <input
+                        className={inputCls}
+                        name="maxPrice"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Max"
+                        defaultValue={valueOf(params, "maxPrice")}
+                      />
+                    </label>
                   </div>
                 </fieldset>
 
-                <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Price range</legend>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <input
-                      className={`${inputCls} px-2.5`}
-                      name="minPrice"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      aria-label="Minimum price"
-                      placeholder="Min"
-                      defaultValue={valueOf(params, "minPrice")}
-                    />
-                    <input
-                      className={`${inputCls} px-2.5`}
-                      name="maxPrice"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      aria-label="Maximum price"
-                      placeholder="Max"
-                      defaultValue={valueOf(params, "maxPrice")}
-                    />
-                  </div>
-                </fieldset>
+                {/* Verified metrics */}
+                <div className="border-t border-[#edf1ee] pt-3">
+                  <MarketplaceFilterCheckbox
+                    name="verified"
+                    value="true"
+                    label="Verified numbers only"
+                    checked={valueOf(params, "verified") === "true"}
+                  />
+                </div>
 
-                <fieldset className="border-t border-[#edf1ee] pt-4">
-                  <legend className={labelCls}>Monthly traffic</legend>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    <input
-                      className={`${inputCls} px-2.5`}
-                      name="minTraffic"
-                      type="number"
-                      min="0"
-                      step="1"
-                      aria-label="Minimum monthly traffic"
-                      placeholder="Min"
-                      defaultValue={valueOf(params, "minTraffic")}
-                    />
-                    <input
-                      className={`${inputCls} px-2.5`}
-                      name="maxTraffic"
-                      type="number"
-                      min="0"
-                      step="1"
-                      aria-label="Maximum monthly traffic"
-                      placeholder="Max"
-                      defaultValue={valueOf(params, "maxTraffic")}
-                    />
-                  </div>
-                </fieldset>
+                {/* Apply filters */}
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-[#0e7a5a] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+                >
+                  Show results
+                </button>
 
-                <label className="flex flex-col gap-2 border-t border-[#edf1ee] pt-4">
-                  <span className={labelCls}>Sort results</span>
-                  <span className="relative block">
-                    <select
-                      className={selectCls}
-                      name="sort"
-                      defaultValue={sort}
-                    >
-                      <option value="price-asc">Price: low to high</option>
-                      <option value="price-desc">Price: high to low</option>
-                      <option value="traffic-asc">Traffic: low to high</option>
-                      <option value="traffic-desc">Traffic: high to low</option>
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#899890]"
-                    />
-                  </span>
-                </label>
-
-                <div className="flex flex-col gap-2 border-t border-[#edf1ee] pt-4">
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-[12px] font-bold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
-                  >
-                    <Search size={14} />
-                    Apply filters
-                  </button>
+                {hasActiveFilters && (
                   <Link
                     href="/advertiser/marketplace"
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg text-[11px] font-semibold text-[#7a8981] transition-colors hover:bg-[#f2f7f3] hover:text-[#0e7a5a]"
+                    className="flex min-h-8 items-center justify-center gap-1 text-[10px] font-semibold text-[#78877f] hover:text-[#0e7a5a]"
                   >
-                    <X size={13} />
-                    Clear all filters
+                    <X size={12} />
+                    Clear filters
                   </Link>
-                </div>
+                )}
               </div>
             </form>
           </aside>
 
           {/* Marketplace results */}
-          <section id="marketplace-results" className="scroll-mt-24">
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#0e7a5a]">
-                <span className="size-1.5 rounded-full bg-[#0e7a5a]" />
-                EXPLORE PUBLISHERS
-              </div>
-              <h2 className="text-[25px] font-semibold tracking-[-0.035em] text-[#172d24] sm:text-[30px]">
-                Publishing opportunities
-              </h2>
-              <p className="mt-2 text-[13px] text-[#78877f]">
-                Compare services and find the right fit for your campaign.
+          <section
+            id="marketplace-results"
+            className="min-w-0 scroll-mt-5"
+          >
+
+            {/* Results heading and sorting */}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] text-[#65766e]">
+                <strong className="font-bold text-[#172d24]">
+                  {services.length} matches
+                </strong>
+                {" "}for your selected filters
               </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-xl border border-[#e2ebe5] bg-white px-3.5 py-2.5 text-[11px] font-semibold text-[#52665b] shadow-sm">
-                <BarChart3 size={14} className="text-[#0e7a5a]" />
-                {total.toLocaleString()} result{total === 1 ? "" : "s"}
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-xl border border-[#e2ebe5] bg-white px-3.5 py-2.5 text-[11px] font-semibold text-[#52665b] shadow-sm">
-                Page {page} / {totalPages}
-              </span>
-            </div>
-          </div>
+              <form
+                method="get"
+                className="flex items-center gap-2"
+              >
+                {Object.entries(params)
+                  .filter(
+                    ([key]) => key !== "sort" && key !== "page",
+                  )
+                  .flatMap(([key, value]) =>
+                    (Array.isArray(value)
+                      ? value
+                      : value
+                        ? [value]
+                        : []
+                    ).map((item, index) => (
+                      <input
+                        key={`${key}-${index}`}
+                        type="hidden"
+                        name={key}
+                        value={item}
+                      />
+                    )),
+                  )}
 
-          {services.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-              {services.map((service) => (
-                <article
-                  key={service.id}
-                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e3eae5] bg-white shadow-[0_3px_14px_-12px_rgba(18,33,28,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-[#b8d9cb] hover:shadow-[0_22px_38px_-25px_rgba(14,122,90,0.35)]"
+                <label
+                  htmlFor="marketplace-sort"
+                  className="text-[10px] font-semibold text-[#52665b]"
                 >
-                  {/* Website preview */}
-                  <div className="relative h-[158px] overflow-hidden bg-[#e8f0ea]">
-                    <MarketplaceWebsitePreview
-                      logoUrl={service.website.websiteLogo}
-                      websiteName={service.website.websiteName}
-                    />
+                  Sort by
+                </label>
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#102b21]/45 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+                <div className="relative">
+                  <select
+                    id="marketplace-sort"
+                    name="sort"
+                    defaultValue={sort}
+                    className="h-10 min-w-[190px] cursor-pointer appearance-none rounded-xl border border-[#d9e1dc] bg-white px-3 pr-9 text-[13px] font-medium text-[#263b32] outline-none focus:border-[#0e7a5a]"
+                  >
+                    <option value="traffic-desc">
+                      Traffic, high to low
+                    </option>
 
-                    <span className="absolute left-3.5 top-3.5 max-w-[58%] truncate rounded-lg border border-white/60 bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-[#40564c] shadow-sm backdrop-blur-sm">
-                      {service.website.websiteNiche}
-                    </span>
+                    <option value="traffic-asc">
+                      Traffic, low to high
+                    </option>
 
-                    <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0b2e24]/90 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm">
-                      <CheckCircle2 size={11} className="text-emerald-300" />
-                      {service.website.metricsVerified
-                        ? "Verified"
-                        : "Approved"}
-                    </span>
+                    <option value="price-asc">
+                      Price, low to high
+                    </option>
 
-                    <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 px-3.5 pb-3.5">
-                      {service.website.domainRating !== null && (
-                        <span className="rounded-lg border border-white/30 bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-[#264b3e] shadow-sm">
-                          DR{" "}
-                          <span className="text-[#0e7a5a]">
-                            {service.website.domainRating}
-                          </span>
-                        </span>
-                      )}
+                    <option value="price-desc">
+                      Price, high to low
+                    </option>
+                  </select>
 
-                      {service.website.domainAuthority !== null && (
-                        <span className="rounded-lg border border-white/30 bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-[#264b3e] shadow-sm">
-                          DA{" "}
-                          <span className="text-[#0e7a5a]">
-                            {service.website.domainAuthority}
-                          </span>
-                        </span>
-                      )}
+                  <ChevronDown
+                    size={14}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#78877f]"
+                  />
+                </div>
+              </form>
+            </div>
 
-                      <span className="rounded-lg border border-white/30 bg-white/95 px-2.5 py-1.5 text-[10px] font-bold text-[#264b3e] shadow-sm">
-                        <span className="text-[#0e7a5a]">
-                          {service.website.monthlyTraffic.toLocaleString()}
-                        </span>{" "}
-                        monthly visits
-                      </span>
-                    </div>
-                  </div>
+            {/* Service cards */}
+            {services.length ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
 
-                  {/* Card content */}
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex min-w-0 items-center justify-between gap-2">
-                      <Link
-                        href={`/advertiser/marketplace/${service.website.id}`}
-                        className="min-w-0 truncate text-[12px] font-bold text-[#426052] transition-colors hover:text-[#0e7a5a]"
-                      >
-                        {service.website.websiteName}
-                      </Link>
+                {services.map((service, index) => {
+                  const cardColor = cardColors[index % cardColors.length];
 
-                      <span className="shrink-0 rounded-md bg-[#f0f5f1] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#5e7467]">
-                        {formatServiceType(service.serviceType)}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 min-h-[48px] break-words text-[17px] font-bold leading-[1.4] tracking-[-0.02em] text-[#172d24] transition-colors group-hover:text-[#0e7a5a]">
-                      {service.serviceName}
-                    </h3>
-
-                    <a
-                      href={service.website.websiteUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-flex max-w-full items-center gap-1.5 truncate text-[11px] font-medium text-[#7b8c82] transition-colors hover:text-[#0e7a5a]"
+                  return (
+                    <article
+                      key={service.id}
+                      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e1e8e3] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#c5d9cc] hover:shadow-[0_10px_24px_-16px_rgba(18,33,28,0.25)]"
                     >
-                      <Globe2 size={12} className="shrink-0" />
-                      <span className="truncate">
-                        {service.website.websiteUrl}
-                      </span>
-                      <ArrowUpRight size={11} className="shrink-0" />
-                    </a>
 
-                    {/* <p className="mt-3 min-h-[4.7rem] line-clamp-3 whitespace-pre-wrap text-[12px] leading-[1.7] text-[#718078]">
-                      {service.description}
-                    </p> */}
+                      {/* Colored website header */}
+                      <div
+                        className={`relative flex h-[100px] flex-col justify-between p-4 ${cardColor.background}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`truncate text-[12px] font-semibold ${cardColor.text}`}
+                          >
+                            {service.website.websiteNiche}
+                          </span>
 
-                    {/* Service features */}
-                    {/* <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3 border-t border-[#edf1ee] py-4">
-                      <span className="inline-flex min-w-0 items-center gap-2 text-[10px] font-medium text-[#62736a]">
-                        <Clock3
-                          size={13}
-                          className="shrink-0 text-[#0e7a5a]"
-                        />
-                        <span className="truncate">
+                          <span
+                            className={`shrink-0 ${cardColor.text}`}
+                            aria-label="Website"
+                          >
+                            <svg
+                              width="17"
+                              height="17"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" />
+                            </svg>
+                          </span>
+                        </div>
+
+                        <Link
+                          href={`/advertiser/marketplace/${service.website.id}`}
+                          className={`truncate text-[20px] font-bold tracking-tight ${cardColor.text} hover:underline`}
+                        >
+                          {service.website.websiteName}
+                        </Link>
+                      </div>
+
+                      {/* Card details */}
+                      <div className="flex flex-1 flex-col p-3.5">
+
+                        <h3
+                          className="truncate text-[14px] font-bold text-[#172d24]"
+                          title={service.serviceName}
+                        >
+                          {service.serviceName}
+                        </h3>
+
+                        <p className="mt-1 text-[12px] text-[#718078]">
+                          {formatServiceType(service.serviceType)},{" "}
                           {service.deliveryTimeDays} day
                           {service.deliveryTimeDays === 1 ? "" : "s"}
-                        </span>
-                      </span>
+                        </p>
 
-                      <span className="inline-flex min-w-0 items-center gap-2 text-[10px] font-medium text-[#62736a]">
-                        <PenLine
-                          size={13}
-                          className="shrink-0 text-[#0e7a5a]"
-                        />
-                        <span className="truncate">
-                          {service.contentWritingIncluded
-                            ? "Writing included"
-                            : "Content supplied"}
-                        </span>
-                      </span>
+                        {/* Website metrics */}
+                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#edf1ee] pb-3 text-[12px] text-[#65766e]">
+                          <span className="whitespace-nowrap">
+                            <strong className="text-[#263b32]">
+                              {service.website.monthlyTraffic.toLocaleString()}
+                            </strong>{" "}
+                            visits
+                          </span>
 
-                      <span className="inline-flex min-w-0 items-center gap-2 text-[10px] font-medium text-[#62736a]">
-                        <Link2
-                          size={13}
-                          className="shrink-0 text-[#0e7a5a]"
-                        />
-                        <span className="truncate">
-                          {formatServiceLinkType(service.linkType)}
-                          {service.maximumLinks
-                            ? ` · ${service.maximumLinks} max`
-                            : ""}
-                        </span>
-                      </span>
+                          {service.website.domainRating !== null && (
+                            <span className="whitespace-nowrap">
+                              DR{" "}
+                              <strong className="text-[#263b32]">
+                                {service.website.domainRating}
+                              </strong>
+                            </span>
+                          )}
 
-                      <span className="inline-flex min-w-0 items-center gap-2 text-[10px] font-medium text-[#62736a]">
-                        <House
-                          size={13}
-                          className="shrink-0 text-[#0e7a5a]"
-                        />
-                        <span className="truncate">
-                          {service.homepageLinkAvailable
-                            ? "Homepage link"
-                            : "No homepage link"}
-                        </span>
-                      </span>
-                    </div> */}
+                          {service.website.domainAuthority !== null && (
+                            <span className="whitespace-nowrap">
+                              DA{" "}
+                              <strong className="text-[#263b32]">
+                                {service.website.domainAuthority}
+                              </strong>
+                            </span>
+                          )}
+                        </div>
 
-                    {/* Price and details */}
-                    <div className="mt-auto flex items-end justify-between gap-2 border-t border-[#edf1ee] pt-4">
-                      <div className="min-w-0">
-                        <span className="mb-1 block text-[10px] font-medium text-[#89978f]">
-                          Starting at
-                        </span>
-                        <strong className="whitespace-nowrap text-[22px] font-bold tracking-tight tabular-nums text-[#17382b]">
-                          {new Intl.NumberFormat("en", {
-                            style: "currency",
-                            currency: service.currency,
-                          }).format(Number(service.price))}
-                        </strong>
+                        {/* Price and website link */}
+                        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                          <strong className="whitespace-nowrap text-[18px] font-bold tracking-tight text-[#172d24]">
+                            {new Intl.NumberFormat("en", {
+                              style: "currency",
+                              currency: service.currency,
+                            }).format(Number(service.price))}
+                          </strong>
+
+                          <Link
+                            href={`/advertiser/marketplace/${service.website.id}`}
+                            aria-label={`View ${service.website.websiteName}`}
+                            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#d9e1dc] bg-white px-3.5 text-[12px] font-semibold text-[#263b32] transition hover:border-[#0e7a5a] hover:bg-[#f0f7f2] hover:text-[#0e7a5a]"
+                          >
+                            View site
+                          </Link>
+                        </div>
+
                       </div>
+                    </article>
+                  );
+                })}
 
-                      <Link
-                        href={`/advertiser/marketplace/${service.website.id}`}
-                        aria-label={`View ${service.website.websiteName} details`}
-                        className="group/details inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-bold text-[#0e7a5a] transition-colors hover:bg-[#edf6f0]"
-                      >
-                        Details
-                        <ArrowRight
-                          size={13}
-                          className="transition-transform group-hover/details:translate-x-0.5"
-                        />
-                      </Link>
-                    </div>
-
-                    {!purchasedServiceIds.has(service.id) && (
-                      <div className="mt-4">
-                        <AddToCartButton
-                          serviceId={service.id}
-                          alreadyInCart={cartServiceIds.has(service.id)}
-                        />
-                      </div>
-                    )}
-
-                    <div className="mt-2">
-                      <BuyNowButton
-                        serviceId={service.id}
-                        alreadyPurchased={purchasedServiceIds.has(service.id)}
-                      />
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="relative flex min-h-[350px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-dashed border-[#c5d9cc] bg-white px-6 py-12 text-center">
-              <div
-                aria-hidden="true"
-                className="absolute -right-16 -top-20 size-56 rounded-full bg-[#e8f3ed] blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -bottom-20 -left-16 size-56 rounded-full bg-[#edf5ef] blur-3xl"
-              />
-
-              <div className="relative">
-                <span className="mx-auto grid size-16 place-items-center rounded-2xl border border-[#dcebe0] bg-[#eaf5ed] text-[#0e7a5a] shadow-sm">
-                  <Globe2 size={28} />
+              </div>
+            ) : (
+              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#c5d9cc] bg-white px-6 py-12 text-center">
+                <span className="grid size-14 place-items-center rounded-2xl bg-[#eaf5ed] text-[#0e7a5a]">
+                  <Search size={24} />
                 </span>
 
-                <h3 className="mt-5 text-[22px] font-bold tracking-tight text-[#203d33]">
+                <h3 className="mt-4 text-[18px] font-bold text-[#203d33]">
                   No matching services found
                 </h3>
 
-                <p className="mx-auto mt-2 max-w-[440px] text-[13px] leading-6 text-[#78877f]">
-                  We couldn&apos;t find any services matching your current
-                  selection. Try adjusting your filters to discover more
-                  publishing opportunities.
+                <p className="mt-2 max-w-[380px] text-[12px] leading-6 text-[#78877f]">
+                  We couldn&apos;t find any services matching your
+                  current filters. Try adjusting your selection.
                 </p>
 
                 <Link
                   href="/advertiser/marketplace"
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[12px] font-bold !text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-md"
+                  className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-5 text-[11px] font-bold text-white transition hover:bg-[#0a6149]"
                 >
-                  <X size={14} />
                   Clear all filters
-                  <ArrowRight size={14} />
                 </Link>
-              </div>  
-            </div>
-          )}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <nav
-              aria-label="Marketplace pages"
-              className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#e3ebe6] bg-white px-5 py-4 shadow-sm sm:flex-row sm:px-6"
-            >
-              <p className="text-[11px] text-[#82918b]">
-                Showing page{" "}
-                <span className="font-bold text-[#203d33]">{page}</span> of{" "}
-                <span className="font-bold text-[#203d33]">{totalPages}</span>
-              </p>
-
-              <div className="flex items-center gap-2">
-                {page > 1 ? (
-                  <Link
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#e1e9e3] bg-white px-4 text-[12px] font-semibold text-[#52665b] transition-colors hover:border-[#b8d9cb] hover:bg-[#f1f7f2] hover:text-[#0e7a5a]"
-                    href={pageHref(params, page - 1)}
-                  >
-                    <ArrowLeft size={14} />
-                    Previous
-                  </Link>
-                ) : (
-                  <span />
-                )}
-
-                <span className="grid size-10 place-items-center rounded-xl bg-[#e8f3ed] text-[12px] font-bold text-[#0e7a5a]">
-                  {page}
-                </span>
-
-                {page < totalPages ? (
-                  <Link
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#0a6149]"
-                    href={pageHref(params, page + 1)}
-                  >
-                    Next
-                    <ArrowRight size={14} />
-                  </Link>
-                ) : (
-                  <span />
-                )}
               </div>
-            </nav>
-          )}
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <nav
+                aria-label="Marketplace pages"
+                className="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-[#e3ebe6] bg-white px-5 py-4 sm:flex-row"
+              >
+                <p className="text-[11px] text-[#82918b]">
+                  Showing page{" "}
+                  <strong className="text-[#203d33]">
+                    {page}
+                  </strong>{" "}
+                  of{" "}
+                  <strong className="text-[#203d33]">
+                    {totalPages}
+                  </strong>
+                </p>
+
+                <div className="flex items-center gap-2">
+                  {page > 1 && (
+                    <Link
+                      className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-[#e1e9e3] bg-white px-3 text-[11px] font-semibold text-[#52665b] transition hover:border-[#b8d9cb] hover:bg-[#f1f7f2] hover:text-[#0e7a5a]"
+                      href={pageHref(params, page - 1)}
+                    >
+                      <ArrowLeft size={13} />
+                      Previous
+                    </Link>
+                  )}
+
+                  <span className="grid size-9 place-items-center rounded-xl bg-[#e8f3ed] text-[11px] font-bold text-[#0e7a5a]">
+                    {page}
+                  </span>
+
+                  {page < totalPages && (
+                    <Link
+                      className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[#0e7a5a] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0a6149]"
+                      href={pageHref(params, page + 1)}
+                    >
+                      Next
+                      <ArrowRight size={13} />
+                    </Link>
+                  )}
+                </div>
+              </nav>
+            )}
+
           </section>
         </div>
       </div>
     </main>
   );
 }
- 

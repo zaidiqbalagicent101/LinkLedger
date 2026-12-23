@@ -10,6 +10,18 @@ export type SessionData = {
   googleOAuthIntent?: "signin" | "signup" | "connect";
   googleOAuthRole?: "ADVERTISER" | "PUBLISHER";
   pendingGoogleSearchConsoleRefreshToken?: string;
+  pendingWebsiteVerification?: {
+    userId: string;
+    hostname: string;
+    token: string;
+    expiresAt: number;
+  };
+  verifiedWebsiteOwnership?: {
+    userId: string;
+    hostname: string;
+    method: "file" | "meta" | "dns";
+    verifiedAt: number;
+  };
 };
 
 const sessionPassword = process.env.SESSION_PASSWORD;

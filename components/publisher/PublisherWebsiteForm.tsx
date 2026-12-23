@@ -21,10 +21,15 @@ import {
   LineChart,
   ChevronLeft,
   ArrowLeft,
+  Copy,
+  RefreshCw,
+  CheckCircle2,
 } from "lucide-react";
 import {
   createPublisherWebsiteAction,
+  createWebsiteOwnershipChallenge,
   updatePublisherWebsiteAction,
+  verifyWebsiteOwnership,
   type PublisherActionState,
 } from "@/lib/publisher-actions";
 
@@ -41,6 +46,8 @@ export type PublisherWebsiteValues = {
   domainRating: number | null;
   domainAuthority: number | null;
 };
+
+type VerificationMethod = "file" | "meta" | "dns";
 
 const countryList = countries
   .filter((country) => country.independent)
@@ -63,6 +70,12 @@ const nicheOptions = [
   "Gaming",
   "News & Politics",
   "Automotive",
+];
+
+const ownershipMethods: { id: VerificationMethod; label: string; description: string }[] = [
+  { id: "file", label: "Upload a file", description: "Easiest if you can reach your site's folders" },
+  { id: "meta", label: "Add a meta tag", description: "Easiest on WordPress and most site builders" },
+  { id: "dns", label: "Add a DNS record", description: "Use this if you manage the domain" },
 ];
 
 const inputClass =
@@ -180,12 +193,14 @@ function Section({
 export function PublisherWebsiteForm({
   website,
   compact = false,
+  draftKey = "",
   googleConnected = false,
   googleProperties = [],
   bingConnected = false,
 }: {
   website?: PublisherWebsiteValues;
   compact?: boolean;
+  draftKey?: string;
   googleConnected?: boolean;
   googleProperties?: string[];
   bingConnected?: boolean;
@@ -198,6 +213,7 @@ export function PublisherWebsiteForm({
     PublisherActionState | undefined,
     FormData
   >(submit, undefined);
+  const draftStorageKey = draftKey ? `ll:publisher-website-draft:${draftKey}` : "";
 
   const [step, setStep] = useState<1 | 2>(1);
   const [websiteName, setWebsiteName] = useState(website?.websiteName ?? "");
@@ -209,6 +225,15 @@ export function PublisherWebsiteForm({
   const [bingError, setBingError] = useState("");
   const [shareSearchConsole, setShareSearchConsole] = useState(googleConnected);
   const [stepError, setStepError] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
+  const [showOwnershipMethods, setShowOwnershipMethods] = useState(false);
+  const [verificationMethod, setVerificationMethod] = useState<VerificationMethod>("meta");
+  const [verificationToken, setVerificationToken] = useState("");
+  const [verificationLoading, setVerificationLoading] = useState(false);
+  const [verificationChecking, setVerificationChecking] = useState(false);
+  const [verificationPassed, setVerificationPassed] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   const savedNiche = website?.websiteNiche ?? "";
@@ -231,6 +256,65 @@ export function PublisherWebsiteForm({
   );
   const countryRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!compact || website || !draftStorageKey) return;
+    try {
+      const rawDraft = localStorage.getItem(draftStorageKey);
+      if (!rawDraft) return;
+      const draft = JSON.parse(rawDraft) as Record<string, unknown>;
+      const form = formRef.current;
+      if (!form) return;
+
+      let restoredWebsiteName = "";
+      let restoredWebsiteUrl = "";
+      let restoredCountry = "";
+      let restoredNiche = "";
+      let restoredShareSearchConsole = false;
+
+      for (const [name, value] of Object.entries(draft)) {
+        if (typeof value !== "string") continue;
+        if (name === "websiteName") {
+          restoredWebsiteName = value;
+          continue;
+        }
+        if (name === "websiteUrl") {
+          restoredWebsiteUrl = value;
+          continue;
+        }
+        if (name === "targetAudienceCountry") {
+          restoredCountry = value;
+          continue;
+        }
+        if (name === "websiteNiche") {
+          restoredNiche = value;
+          continue;
+        }
+        if (name === "shareSearchConsoleDetails") {
+          restoredShareSearchConsole = value === "true";
+          continue;
+        }
+        const field = form.elements.namedItem(name);
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) {
+          field.value = value;
+        }
+      }
+      queueMicrotask(() => {
+        setWebsiteName(restoredWebsiteName);
+        setWebsiteUrl(restoredWebsiteUrl);
+        setSelectedCountry(restoredCountry);
+        if (nicheOptions.includes(restoredNiche)) setSelectedNiche(restoredNiche);
+        else if (restoredNiche) {
+          setSelectedNiche("CUSTOM");
+          setCustomNiche(restoredNiche);
+        }
+        setShareSearchConsole(restoredShareSearchConsole);
+        setDraftNotice("Saved draft restored.");
+      });
+    } catch {
+      queueMicrotask(() => setDraftNotice("Could not restore the saved draft."));
+    }
+  }, [compact, draftStorageKey, website]);
+
   const filteredCountries = countryList.filter((country) =>
     country.name.toLowerCase().includes(countrySearch.trim().toLowerCase()),
   );
@@ -239,15 +323,30 @@ export function PublisherWebsiteForm({
   );
 
   const continueToOwnership = () => {
-    const form = formRef.current;
-    if (!form?.reportValidity()) return;
-    if (!selectedNiche) {
-      setStepError("Choose a website niche before continuing.");
+  const form = formRef.current;
+
+  if (!form) return;
+
+  // Validate only visible website detail fields.
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+    '[name="websiteName"], [name="websiteUrl"], [name="websiteLanguage"], [name="targetAudienceCountry"], [name="monthlyTraffic"], [name="websiteDescription"]'
+  );
+
+  for (const field of fields) {
+    if (!field.checkValidity()) {
+      field.reportValidity();
       return;
     }
-    setStepError("");
-    setStep(2);
-  };
+  }
+
+  if (!selectedNiche || (selectedNiche === "CUSTOM" && !customNiche.trim())) {
+    setStepError("Choose a valid website niche before continuing.");
+    return;
+  }
+
+  setStepError("");
+  setStep(2);
+};
 
   const connectBing = async () => {
     setBingSaving(true);
@@ -267,6 +366,80 @@ export function PublisherWebsiteForm({
       setBingError(error instanceof Error ? error.message : "Couldn't connect Bing Webmaster Tools.");
     } finally {
       setBingSaving(false);
+    }
+  };
+
+  const openOwnershipMethods = async () => {
+    setShowOwnershipMethods(true);
+    setVerificationMessage("");
+    if (verificationToken) return;
+
+    setVerificationLoading(true);
+    try {
+      const result = await createWebsiteOwnershipChallenge(websiteUrl);
+      if (!result.ok) {
+        setVerificationMessage(result.message);
+        return;
+      }
+      setVerificationToken(result.token);
+    } catch {
+      setVerificationMessage("We couldn't prepare a verification code. Please try again.");
+    } finally {
+      setVerificationLoading(false);
+    }
+  };
+
+  const verificationValue = verificationMethod === "file"
+    ? verificationToken
+    : verificationMethod === "meta"
+      ? `<meta name="linkledger-verification" content="${verificationToken}">`
+      : verificationToken;
+
+  const copyVerificationValue = async () => {
+    try {
+      await navigator.clipboard.writeText(verificationValue);
+      setCopyMessage("Copied");
+    } catch {
+      setCopyMessage("Copy unavailable");
+    }
+  };
+
+  const checkWebsiteOwnership = async () => {
+    if (!verificationToken) return;
+    setVerificationChecking(true);
+    setVerificationMessage("");
+    try {
+      const result = await verifyWebsiteOwnership({
+        websiteUrl,
+        token: verificationToken,
+        method: verificationMethod,
+      });
+      setVerificationPassed(result.verified);
+      setVerificationMessage(result.message);
+    } catch {
+      setVerificationMessage("We couldn't check this method right now. Please try again.");
+    } finally {
+      setVerificationChecking(false);
+    }
+  };
+
+  const saveDraft = () => {
+    const form = formRef.current;
+    if (!form || !draftStorageKey) return;
+    try {
+      const draft: Record<string, string> = {};
+      for (const [name, value] of new FormData(form).entries()) {
+        if (typeof value === "string") draft[name] = value;
+      }
+      draft.websiteName = websiteName;
+      draft.websiteUrl = websiteUrl;
+      draft.websiteNiche = selectedNiche === "CUSTOM" ? customNiche : selectedNiche;
+      draft.targetAudienceCountry = selectedCountry;
+      draft.shareSearchConsoleDetails = String(shareSearchConsole);
+      localStorage.setItem(draftStorageKey, JSON.stringify(draft));
+      setDraftNotice("Draft saved in this browser.");
+    } catch {
+      setDraftNotice("Could not save your draft in this browser.");
     }
   };
 
@@ -294,10 +467,25 @@ export function PublisherWebsiteForm({
 
   return (
     <form
-      ref={formRef}
-      className={compact ? "grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]" : "flex w-full max-w-none flex-col gap-9"}
-      action={action}
-    >
+  ref={formRef}
+  className={
+    compact
+      ? "grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]"
+      : "flex w-full max-w-none flex-col gap-9"
+  }
+  action={compact && step === 1 ? undefined : action}
+  onSubmit={(event) => {
+    if (compact && step === 1) {
+      event.preventDefault();
+      event.stopPropagation();
+      continueToOwnership();
+    } else if (compact && step === 2 && draftStorageKey) {
+      try {
+        localStorage.removeItem(draftStorageKey);
+      } catch {}
+    }
+  }}
+>
       {website && (
         <input type="hidden" name="websiteId" value={website.id} />
       )}
@@ -314,18 +502,27 @@ export function PublisherWebsiteForm({
           ) : (
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => {
+                if (showOwnershipMethods) setShowOwnershipMethods(false);
+                else setStep(1);
+              }}
               className={`mb-3 inline-flex items-center gap-2 text-[13px] font-medium text-[#52645d] transition-colors hover:text-[#0e7a5a] ${focusRing}`}
             >
-              <ArrowLeft size={15} /> Website details
+              <ArrowLeft size={15} /> {showOwnershipMethods ? "Prove ownership" : "Website details"}
             </button>
           )}
           <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#12211c]">
-            {step === 1 ? "Add a website" : websiteName || "Website details"}
+            {step === 1
+              ? "Add a website"
+              : showOwnershipMethods
+                ? `Verify ${propertyHost(websiteUrl)}`
+                : websiteName || "Website details"}
           </h1>
           {step === 2 && (
             <p className="mt-1 text-sm text-[#52645d]">
-              Connect a data source to prove the site is yours and show verified numbers.
+              {showOwnershipMethods
+                ? "No Search Console? Use one of these instead."
+                : "Connect a data source to prove the site is yours and show verified numbers."}
             </p>
           )}
           <ol aria-label="Website submission steps" className="mt-5 flex max-w-[590px] items-center gap-3 overflow-x-auto pb-1 text-xs sm:gap-4">
@@ -408,7 +605,7 @@ export function PublisherWebsiteForm({
             <input
               className={inputClass}
               name="websiteName"
-              defaultValue={website?.websiteName ?? ""}
+              value={websiteName}
               onChange={(event) => setWebsiteName(event.target.value)}
               placeholder="e.g. Tech Insider"
               required
@@ -427,7 +624,7 @@ export function PublisherWebsiteForm({
               className={inputClass}
               name="websiteUrl"
               type="url"
-              defaultValue={website?.websiteUrl ?? ""}
+              value={websiteUrl}
               onChange={(event) => setWebsiteUrl(event.target.value)}
               placeholder="https://example.com"
               required
@@ -884,7 +1081,7 @@ export function PublisherWebsiteForm({
 
       </div>
 
-      {compact && step === 2 && (
+      {compact && step === 2 && !showOwnershipMethods && (
         <section className="space-y-4" aria-labelledby="data-sources-heading">
           <h2 id="data-sources-heading" className="text-sm font-bold text-[#12211c]">Data sources</h2>
 
@@ -989,32 +1186,156 @@ export function PublisherWebsiteForm({
         </section>
       )}
 
+      {compact && step === 2 && showOwnershipMethods && (
+        <section className="space-y-4" aria-labelledby="ownership-methods-heading">
+          <div className="rounded-xl border border-[#e0e7e3] p-4 sm:p-5">
+            <h2 id="ownership-methods-heading" className="text-sm font-bold text-[#12211c]">Prove you control the site</h2>
+            <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Ownership verification method">
+              {ownershipMethods.map((method) => (
+                <button
+                  key={method.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={verificationMethod === method.id}
+                  onClick={() => {
+                    setVerificationMethod(method.id);
+                    setVerificationPassed(false);
+                    setVerificationMessage("");
+                    setCopyMessage("");
+                  }}
+                  className={`min-h-10 rounded-xl border px-3.5 text-xs font-bold transition-colors ${focusRing} ${
+                    verificationMethod === method.id
+                      ? "border-[#0e7a5a] bg-[#082f26] text-white"
+                      : "border-[#d5e0da] bg-white text-[#203d33] hover:bg-[#f3f8f5]"
+                  }`}
+                >
+                  {method.label}
+                </button>
+              ))}
+            </div>
+
+            <p className="mt-4 text-xs leading-5 text-[#52645d]">
+              {verificationLoading
+                ? "Preparing your secure verification code…"
+                : verificationMethod === "file"
+                  ? "Upload this file to your website's public root, then select Check now."
+                  : verificationMethod === "meta"
+                    ? "Paste this tag inside the <head> of your home page, then select Check now."
+                    : "Add a TXT record to your domain's DNS, then select Check now."}
+            </p>
+
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#dce5df] bg-[#f3f7f4] p-3 font-mono text-xs leading-5 text-[#203d33]" aria-live="polite">
+              {verificationLoading ? (
+                <span className="text-[#718078]">Generating code…</span>
+              ) : verificationToken ? (
+                verificationMethod === "file" ? (
+                  <span className="whitespace-pre-wrap">{`/.well-known/linkledger-verification.txt\n${verificationToken}`}</span>
+                ) : verificationMethod === "meta" ? (
+                  <code>{verificationValue}</code>
+                ) : (
+                  <span className="whitespace-pre-wrap">{`Name: _linkledger-verification\nType: TXT\nValue: ${verificationToken}`}</span>
+                )
+              ) : (
+                <span className="text-[#b3261e]">{verificationMessage || "Could not generate the verification code."}</span>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={copyVerificationValue}
+                disabled={!verificationToken || verificationLoading}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#d5e0da] bg-white px-3.5 text-xs font-bold text-[#203d33] hover:bg-[#f3f8f5] disabled:opacity-50 ${focusRing}`}
+              >
+                <Copy size={14} /> {copyMessage || (verificationMethod === "meta" ? "Copy tag" : verificationMethod === "dns" ? "Copy value" : "Copy file contents")}
+              </button>
+              <button
+                type="button"
+                onClick={checkWebsiteOwnership}
+                disabled={!verificationToken || verificationLoading || verificationChecking}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-xs font-bold text-white hover:bg-[#0a6149] disabled:opacity-60 ${focusRing}`}
+              >
+                {verificationChecking ? <LoaderCircle size={14} className="animate-spin" /> : verificationPassed ? <CheckCircle2 size={14} /> : <RefreshCw size={14} />}
+                {verificationChecking ? "Checking…" : verificationPassed ? "Verified" : "Check now"}
+              </button>
+            </div>
+            {verificationMessage && verificationToken && (
+              <p className={`mt-3 text-xs leading-5 ${verificationPassed ? "text-[#0a6149]" : "text-[#b3261e]"}`} role="status">
+                {verificationMessage}
+              </p>
+            )}
+          </div>
+          <p className="rounded-xl border border-[#e0e7e3] bg-white p-4 text-xs leading-5 text-[#718078]">
+            You can close this page. Your tag stays the same, and you can check again at any time.
+          </p>
+        </section>
+      )}
+
       {/* Submit */}
       <div className={compact ? "col-span-full order-11 border-t border-[#edf0ee] pt-4" : "border-t border-[#edf0ee] pt-6"}>
           {compact ? (
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              {step === 1 ? (
-                <p className="text-xs leading-5 text-[#718078]">Your website will be reviewed before going live.</p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className={`inline-flex min-h-10 items-center gap-1 self-start text-xs font-semibold text-[#52645d] hover:text-[#0e7a5a] ${focusRing}`}
-                >
-                  <ChevronLeft size={15} /> Back to details
-                </button>
-              )}
-              <button
-                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-xs font-bold text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-                type={step === 1 ? "button" : "submit"}
-                onClick={step === 1 ? continueToOwnership : undefined}
-                disabled={pending}
-              >
-                {pending && <LoaderCircle className="animate-spin" size={16} />}
-                {pending ? "Submitting…" : step === 1 ? "Continue" : "Submit for review"}
-                {!pending && <ArrowRight size={15} />}
-              </button>
-            </div>
+            <div className="flex flex-wrap items-center gap-3">
+  {step === 1 ? (
+    <>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs leading-5 text-[#718078]">
+          Your website will be reviewed before going live.
+        </p>
+        {draftNotice && (
+          <p className="mt-1 text-xs text-[#0a6149]" role="status">
+            {draftNotice}
+          </p>
+        )}
+      </div>
+
+      { !website && (
+        <button
+          type="button"
+          onClick={saveDraft}
+          className={`inline-flex min-h-10 items-center justify-center rounded-xl border border-[#d5e0da] bg-white px-4 text-xs font-bold text-[#203d33] transition-colors hover:bg-[#f3f8f5] ${focusRing}`}
+        >
+          Save draft
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={continueToOwnership}
+        disabled={pending}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-sm font-bold text-white transition-colors hover:bg-[#0a6149] disabled:opacity-70"
+      >
+        Continue
+        <ArrowRight size={15} />
+      </button>
+    </>
+  ) : (
+    <>
+      <button
+        type="submit"
+        disabled={pending}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-sm font-bold text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {pending && <LoaderCircle size={16} className="animate-spin" />}
+        {pending ? "Submitting…" : "Submit for review"}
+        {!pending && <ArrowRight size={15} />}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          if (showOwnershipMethods) {
+            setShowOwnershipMethods(false);
+          } else {
+            void openOwnershipMethods();
+          }
+        }}
+        className={`inline-flex min-h-11 items-center justify-center px-4 text-sm font-bold text-[#0e7a5a] transition-colors hover:text-[#0a6149] hover:underline ${focusRing}`}
+      >
+        {showOwnershipMethods ? "Back to data sources" : "Verify another way"}
+      </button>
+    </>
+  )}
+</div>
           ) : (
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             {website ? (
@@ -1052,9 +1373,61 @@ export function PublisherWebsiteForm({
       </div>
       </div>
 
+      {compact && step === 2 && showOwnershipMethods && (
+        <aside className="rounded-2xl border border-[#e0e7e3] bg-white p-5" aria-labelledby="verification-choice-heading">
+          <h2 id="verification-choice-heading" className="text-sm font-bold text-[#12211c]">Which one should I use?</h2>
+          <ol className="mt-3 space-y-3">
+            {ownershipMethods.map((method, index) => (
+              <li key={method.id} className="relative">
+                {index < ownershipMethods.length - 1 && <span aria-hidden="true" className="absolute left-[9px] top-5 h-8 w-px bg-[#d8e3dd]" />}
+                <button
+                  type="button"
+                  aria-pressed={verificationMethod === method.id}
+                  onClick={() => {
+                    setVerificationMethod(method.id);
+                    setVerificationPassed(false);
+                    setVerificationMessage("");
+                    setCopyMessage("");
+                  }}
+                  className={`relative flex w-full items-start gap-3 text-left ${focusRing}`}
+                >
+                  <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 bg-white ${verificationMethod === method.id ? "border-[#0e7a5a]" : "border-[#d5e0da]"}`}>
+                    {verificationMethod === method.id && <span className="size-2.5 rounded-full bg-[#0e7a5a]" />}
+                  </span>
+                  <span>
+                    <span className={`block text-xs font-bold ${verificationMethod === method.id ? "text-[#203d33]" : "text-[#52645d]"}`}>{method.label}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-[#718078]">{method.description}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
+
       {compact && (
         <aside className="rounded-2xl border border-[#e0e7e3] bg-white p-5" aria-labelledby="website-side-panel-heading">
-          {step === 1 ? (
+          {step === 2 && showOwnershipMethods ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="website-side-panel-heading" className="text-sm font-bold text-[#12211c]">Verified numbers</h2>
+                {verificationPassed && (
+                  <span className="rounded-full bg-[#e3f1ea] px-2.5 py-1 text-[10px] font-bold text-[#0a6149]">Verified</span>
+                )}
+              </div>
+              <p className="mt-3 text-xs leading-5 text-[#718078]">
+                These methods prove ownership only. Your traffic will show as “Publisher reported” until you connect Search Console.
+              </p>
+              <Link
+                href="/api/integrations/google/connect"
+                target="_blank"
+                rel="noreferrer"
+                className={`mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#d5e0da] px-3 text-xs font-bold text-[#203d33] hover:bg-[#f3f8f5] ${focusRing}`}
+              >
+                Connect Search Console
+              </Link>
+            </>
+          ) : step === 1 ? (
             <>
               <h2 id="website-side-panel-heading" className="text-sm font-bold text-[#12211c]">What we check</h2>
               <ul className="mt-3 space-y-4">

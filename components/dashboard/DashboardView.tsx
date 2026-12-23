@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Banknote,
+  Bell,
   BarChart3,
   ChevronLeft,
   ChevronRight,
@@ -29,6 +30,7 @@ import {
   Search,
   SearchX,
   ShieldCheck,
+  ShoppingCart,
   SlidersHorizontal,
   Star,
   UserRound,
@@ -107,6 +109,20 @@ type SearchConsoleDailyPoint = {
   impressions: number;
   clickThroughRate: number;
   position: number;
+};
+
+export type AdvertiserDashboardData = {
+  activeOrders: number;
+  openRequests: number;
+  liveLinks: number;
+  spentThisMonth: number;
+  waitingRequests: {
+    id: string;
+    title: string;
+    subtitle: string;
+    action: string;
+    href: string;
+  }[];
 };
 
 export type AdvertiserWebsite = {
@@ -869,7 +885,7 @@ function SiteCard({
         {metrics.map(([label, value, hint]) => (
           <div key={label} title={hint}>
             <dt className="text-[11px] text-[#718078]">{label}</dt>
-            <dd className="text-sm font-bold tabular-nums text-[#203d33]">{value}</dd>
+            <dd className="mt-1 text-sm font-bold tabular-nums text-[#203d33]">{value}</dd>
           </div>
         ))}
       </dl>
@@ -1028,7 +1044,15 @@ const TRAFFIC_STEPS = [
 const PAGE_SIZE = 12;
 const MAX_COMPARE = 3;
 
-export function AdvertiserWorkspace({ websites }: { websites: AdvertiserWebsite[] }) {
+export function AdvertiserWorkspace({
+  websites,
+  user,
+  dashboard,
+}: {
+  websites: AdvertiserWebsite[];
+  user: AuthenticatedUser;
+  dashboard: AdvertiserDashboardData;
+}) {
   const [query, setQuery] = useState("");
   const [niche, setNiche] = useState("All");
   const [language, setLanguage] = useState("All");
@@ -1045,13 +1069,16 @@ export function AdvertiserWorkspace({ websites }: { websites: AdvertiserWebsite[
 
   // Remember the shortlist and layout between visits.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("ll:shortlist");
-      if (raw) setStarred(new Set(JSON.parse(raw) as string[]));
-      const savedView = localStorage.getItem("ll:view");
-      if (savedView === "cards" || savedView === "table") setView(savedView);
-    } catch {}
-    setReady(true);
+    const timeout = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem("ll:shortlist");
+        if (raw) setStarred(new Set(JSON.parse(raw) as string[]));
+        const savedView = localStorage.getItem("ll:view");
+        if (savedView === "cards" || savedView === "table") setView(savedView);
+      } catch {}
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(timeout);
   }, []);
 
   useEffect(() => {
@@ -1131,7 +1158,10 @@ export function AdvertiserWorkspace({ websites }: { websites: AdvertiserWebsite[
     return [...list].sort(sorters[sort]);
   }, [websites, query, niche, language, country, minTraffic, connectedOnly, shortlistOnly, starred, sort]);
 
-  useEffect(() => setVisible(PAGE_SIZE), [query, niche, language, country, minTraffic, connectedOnly, shortlistOnly, sort]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setVisible(PAGE_SIZE), 0);
+    return () => window.clearTimeout(timeout);
+  }, [query, niche, language, country, minTraffic, connectedOnly, shortlistOnly, sort]);
 
   const activeFilters =
     (query ? 1 : 0) + (niche !== "All" ? 1 : 0) + (language !== "All" ? 1 : 0) +
@@ -1171,227 +1201,275 @@ export function AdvertiserWorkspace({ websites }: { websites: AdvertiserWebsite[
 
   const selectClass = `h-10 rounded-xl border border-[#e0e7e3] bg-white px-3 text-sm text-[#203d33] ${focusRing}`;
 
-  const summary = [
-    { label: "Websites", value: String(websites.length), hint: "Approved and ready to order", icon: Globe2 },
-    { label: "With search data", value: String(totals.connected), hint: "Google or Bing connected", icon: CheckCircle2 },
-    { label: "Services", value: String(totals.services), hint: "Across all websites", icon: Layers3 },
-    { label: "Monthly traffic", value: formatNumber(totals.traffic), hint: "Combined, self-reported", icon: Clock3 },
-  ];
-
-  const advancedCount =
-    (language !== "All" ? 1 : 0) + (country !== "All" ? 1 : 0) + (minTraffic ? 1 : 0) + (connectedOnly ? 1 : 0);
-
   const openIndex = openSite ? filtered.findIndex((w) => w.id === openSite.id) : -1;
   const goTo = (index: number) => {
     const target = filtered[index];
     if (target) setOpenId(target.id);
   };
 
+  const firstName = user.fullName.trim().split(/\s+/)[0] || "there";
+  const shortlistSites = websites.filter((site) => starred.has(site.id)).slice(0, 3);
+  const overviewSites = shortlistSites.length > 0 ? shortlistSites : websites.slice(0, 3);
+  const currency = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+
   return (
-    <section aria-labelledby="websites-heading" className="mt-8">
-      <SummaryStrip items={summary} />
-
-      {/* Toolbar */}
-      <div className="mt-8">
+    <section aria-labelledby="websites-heading" className="mt-0">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="websites-heading" className="text-2xl font-bold tracking-tight text-[#12211c]">Find a website</h2>
-          <p className="mt-1 text-sm text-[#718078]">Search, then compare up to {MAX_COMPARE} sites side by side.</p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#12211c]">
+            Hello, {firstName}
+          </h1>
+          <p className="mt-1 text-[13px] text-[#52645d]">Two things need you today.</p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
-            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#82918b]" />
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              type="search"
-              placeholder="Search by name, topic or URL"
-              aria-label="Search websites"
-              className={`h-11 w-full rounded-xl border border-[#e0e7e3] bg-white pl-10 pr-10 text-sm text-[#203d33] placeholder:text-[#82918b] ${focusRing}`}
-            />
-            {!query && (
-              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#e0e7e3] bg-[#f7f9f8] px-1.5 text-[11px] text-[#82918b] sm:block">/</kbd>
-            )}
-          </div>
-
+        <div className="flex items-center gap-2">
+          <Link
+            href="/advertiser/marketplace"
+            className={`inline-flex h-11 items-center gap-2 rounded-lg bg-[#0e7a5a] px-4 text-[13px] font-bold !text-white transition-colors hover:bg-[#0a6149] ${focusRing}`}
+          >
+            <Search size={15} /> Find websites
+          </Link>
+          <Link
+            href="/advertiser/cart"
+            aria-label="Open cart"
+            className={`grid size-11 place-items-center rounded-lg border border-[#d5e0da] bg-white text-[#52645d] transition-colors hover:bg-[#eef5f1] ${focusRing}`}
+          >
+            <ShoppingCart size={17} />
+          </Link>
           <button
             type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-            aria-controls="more-filters"
-            className={`inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${focusRing} ${
-              showFilters || advancedCount ? "border-[#0e7a5a] bg-[#f0f8f3] text-[#0a6149]" : "border-[#e0e7e3] bg-white text-[#203d33] hover:bg-[#f3f8f5]"
-            }`}
+            aria-label="Notifications"
+            className={`grid size-11 place-items-center rounded-lg border border-[#d5e0da] bg-white text-[#52645d] transition-colors hover:bg-[#eef5f1] ${focusRing}`}
           >
-            <SlidersHorizontal size={16} />
-            Filters
-            {advancedCount > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#0e7a5a] px-1 text-[11px] font-bold text-white">{advancedCount}</span>
-            )}
-          </button>
-
-          <select className={`${selectClass} h-11`} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort by">
-            <option value="recommended">Recommended</option>
-            <option value="traffic">Most traffic</option>
-            <option value="dr">Highest domain rating</option>
-            <option value="da">Highest domain authority</option>
-            <option value="services">Most services</option>
-            <option value="google">Most Google clicks</option>
-            <option value="name">Name A–Z</option>
-          </select>
-
-          <div className="inline-flex rounded-xl border border-[#e0e7e3] bg-white p-1" role="group" aria-label="Layout">
-            {([["cards", LayoutGrid, "Cards"], ["table", Rows3, "Table"]] as const).map(([id, Icon, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setView(id)}
-                aria-pressed={view === id}
-                aria-label={`${label} view`}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors ${focusRing} ${view === id ? "bg-[#0e7a5a] text-white" : "text-[#52645d] hover:bg-[#f3f8f5]"}`}
-              >
-                <Icon size={14} /> <span className="hidden sm:inline">{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {showFilters && (
-          <div id="more-filters" className="ll-rise mt-3 grid gap-4 rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="block text-xs font-semibold text-[#52645d]">
-              Language
-              <select className={`${selectClass} mt-1.5 w-full`} value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="All">Any language</option>
-                {languages.map((l) => <option key={l}>{l}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-semibold text-[#52645d]">
-              Audience country
-              <select className={`${selectClass} mt-1.5 w-full`} value={country} onChange={(e) => setCountry(e.target.value)}>
-                <option value="All">Any country</option>
-                {countries.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-semibold text-[#52645d]">
-              Monthly traffic
-              <select className={`${selectClass} mt-1.5 w-full`} value={minTraffic} onChange={(e) => setMinTraffic(Number(e.target.value))}>
-                {TRAFFIC_STEPS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-              </select>
-            </label>
-            <label className="flex items-end gap-2 pb-2.5 text-sm font-semibold text-[#203d33]">
-              <input type="checkbox" checked={connectedOnly} onChange={(e) => setConnectedOnly(e.target.checked)} className="h-4 w-4 rounded accent-[#0e7a5a]" />
-              Only sites with Google or Bing data
-            </label>
-          </div>
-        )}
-
-        <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Topics">
-          {["All", ...niches.map(([n]) => n)].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setNiche(n)}
-              aria-pressed={niche === n}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${focusRing} ${
-                niche === n ? "border-[#0e7a5a] bg-[#0e7a5a] text-white" : "border-[#e0e7e3] bg-white text-[#52645d] hover:border-[#b8d5c8]"
-              }`}
-            >
-              {n === "All" ? "All topics" : n}
-            </button>
-          ))}
-          <span className="mx-1 w-px shrink-0 bg-[#e0e7e3]" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={() => setShortlistOnly((v) => !v)}
-            aria-pressed={shortlistOnly}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${focusRing} ${
-              shortlistOnly ? "border-[#f09a19] bg-[#fff6e8] text-[#94621b]" : "border-[#e0e7e3] bg-white text-[#52645d] hover:border-[#b8d5c8]"
-            }`}
-          >
-            <Star size={12} className={shortlistOnly ? "fill-[#f09a19] text-[#f09a19]" : ""} />
-            Shortlist{starred.size ? ` (${starred.size})` : ""}
+            <Bell size={17} />
           </button>
         </div>
+      </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-[#52645d]" aria-live="polite">
-          <span>
-            <strong className="text-[#12211c]">{filtered.length}</strong> {filtered.length === 1 ? "website" : "websites"}
-            {activeFilters > 0 && " match your filters"}
+      <div className="mt-6 rounded-2xl border border-[#e0e7e3] bg-white px-6 py-5">
+  <h2 className="text-[15px] font-bold text-[#12211c]">
+    Waiting for you
+  </h2>
+
+  <div className="mt-3 divide-y divide-[#edf0ef]">
+    {dashboard.waitingRequests.length > 0 ? (
+      dashboard.waitingRequests.map((item, index) => (
+        <div
+          key={item.id}
+          className="flex items-center gap-3 py-4 first:pt-4 last:pb-4"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e0eee6] text-[12px] font-bold uppercase text-[#0e7a5a]">
+            {item.title
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => word[0])
+              .join("") || "N"}
           </span>
-          {activeFilters > 0 && (
-            <button type="button" onClick={resetFilters} className={`inline-flex items-center gap-1 text-sm font-semibold text-[#0e7a5a] hover:underline ${focusRing}`}>
-              <X size={14} /> Clear filters
-            </button>
-          )}
+
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[14px] font-bold text-[#12211c]">
+              {item.title}
+            </p>
+            <p className="mt-0.5 truncate text-[12px] text-[#718078]">
+              {item.subtitle}
+            </p>
+          </div>
+
+          <Link
+            href={item.href}
+            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-xl px-5 text-[13px] font-bold transition-colors ${focusRing} ${
+              index === 0
+                ? "bg-[#0e7a5a] !text-white hover:bg-[#0a6149]"
+                : "border border-[#d5e0da] bg-white text-[#263b32] hover:bg-[#f3f8f5]"
+            }`}
+          >
+            {item.action}
+          </Link>
+        </div>
+      ))
+    ) : (
+      <div className="flex items-center gap-3 py-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf3ef] text-[#0e7a5a]">
+          <Check size={17} />
+        </span>
+        <div>
+          <p className="text-[14px] font-bold text-[#12211c]">
+            You’re all caught up
+          </p>
+          <p className="mt-0.5 text-[12px] text-[#718078]">
+            No drafts or offers need your attention.
+          </p>
         </div>
       </div>
+    )}
+  </div>
+</div>
 
-      {/* Results */}
-      <div className="mt-4">
-        {websites.length === 0 ? (
-          <EmptyState
-            icon={Globe2}
-            title="No websites available yet"
-            body="No approved websites with active services are listed yet. Check back soon, or browse the marketplace."
-            action={<PrimaryLink href="/advertiser/marketplace">Browse marketplace</PrimaryLink>}
-          />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={SearchX}
-            title="No websites match these filters"
-            body="Try removing a filter or searching for something broader."
-            action={
-              <button type="button" onClick={resetFilters} className={`inline-flex min-h-11 items-center rounded-xl bg-[#0e7a5a] px-5 text-sm font-bold text-white hover:bg-[#0a6149] ${focusRing}`}>
-                Clear all filters
-              </button>
-            }
-          />
-        ) : view === "cards" ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.slice(0, visible).map((site) => (
-              <SiteCard
-                key={site.id}
-                site={site}
-                starred={starred.has(site.id)}
-                compared={compared.includes(site.id)}
-                compareDisabled={compared.length >= MAX_COMPARE}
-                onOpen={() => setOpenId(site.id)}
-                onToggleStar={() => toggleStar(site.id)}
-                onToggleCompare={() => toggleCompare(site.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <SitesTable
-            sites={filtered.slice(0, visible)}
-            sort={sort}
-            onSort={setSort}
-            starred={starred}
-            compared={compared}
-            compareFull={compared.length >= MAX_COMPARE}
-            onOpen={setOpenId}
-            onToggleStar={toggleStar}
-            onToggleCompare={toggleCompare}
-          />
-        )}
-
-        {filtered.length > visible && (
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              className={`rounded-xl border border-[#e0e7e3] bg-white px-5 py-2.5 text-sm font-bold text-[#203d33] hover:bg-[#f3f8f5] ${focusRing}`}
-            >
-              Show {Math.min(PAGE_SIZE, filtered.length - visible)} more
-            </button>
-          </div>
-        )}
-      </div>
-
-      <p className="mt-6 text-xs leading-5 text-[#82918b]">
-        Traffic, DR and DA are entered by publishers. Google and Bing numbers come from the publisher&apos;s connected accounts. A dash means the data isn&apos;t available.
+      <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#dce5df] bg-white lg:grid-cols-4">
+  {[
+    [
+      "Active orders",
+      dashboard.activeOrders,
+      `${dashboard.waitingRequests.length} waiting for you`,
+    ],
+    [
+      "Open requests",
+      dashboard.openRequests,
+      `${dashboard.openRequests} counter-offers`,
+    ],
+    [
+      "Links live",
+      dashboard.liveLinks,
+      "Since January",
+    ],
+    [
+      "Spent this month",
+      currency.format(dashboard.spentThisMonth),
+      `Across ${dashboard.spentOrderCount ?? dashboard.activeOrders} orders`,
+    ],
+  ].map(([label, value, hint], index) => (
+    <div
+      key={String(label)}
+      className={`min-w-0 px-5 py-5 ${
+        index !== 0 ? "border-l border-[#e0e7e3]" : ""
+      }`}
+    >
+      <p className="text-[12px] font-semibold text-[#52645d]">
+        {label}
       </p>
+
+      <p className="mt-2 text-[27px] font-bold leading-none tracking-tight text-[#12211c] tabular-nums">
+        {value}
+      </p>
+
+      <p className="mt-2 text-[12px] text-[#718078]">
+        {hint}
+      </p>
+    </div>
+  ))}
+</div>
+
+    {overviewSites.length > 0 && (
+  <div className="mt-7">
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-[15px] font-bold text-[#12211c]">
+        From your shortlist
+      </h2>
+
+      <Link
+        href="/advertiser/marketplace"
+        className={`text-[12px] font-bold text-[#0e7a5a] hover:underline ${focusRing}`}
+      >
+        See all
+      </Link>
+    </div>
+
+    <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {overviewSites.map((site, index) => {
+        const tones = [
+          {
+            bg: "bg-[#dce5f5]",
+            text: "text-[#31558c]",
+          },
+          {
+            bg: "bg-[#f3dedb]",
+            text: "text-[#93443d]",
+          },
+          {
+            bg: "bg-[#f7e3d3]",
+            text: "text-[#925327]",
+          },
+        ][index % 3];
+
+        const service = site.services[0];
+
+        return (
+          <article
+            key={site.id}
+            className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e0e7e3] bg-white"
+          >
+            {/* Colored header */}
+            <div className={`relative min-h-[104px] p-5 ${tones.bg}`}>
+              <p className={`text-[12px] font-bold ${tones.text}`}>
+                {site.websiteNiche || "General"}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => toggleStar(site.id)}
+                aria-label={
+                  starred.has(site.id)
+                    ? `Remove ${site.websiteName} from shortlist`
+                    : `Add ${site.websiteName} to shortlist`
+                }
+                className={`absolute right-4 top-4 grid size-9 place-items-center rounded-lg transition-colors hover:bg-white/30 ${tones.text} ${focusRing}`}
+              >
+                <Star
+                  size={19}
+                  className={starred.has(site.id) ? "fill-current" : ""}
+                />
+              </button>
+
+              <h3 className={`mt-6 truncate pr-8 text-[20px] font-bold tracking-tight ${tones.text}`}>
+                {site.websiteName}
+              </h3>
+            </div>
+
+            {/* White card content */}
+            <div className="flex flex-1 flex-col p-[18px]">
+              <p className="text-[14px] font-bold text-[#12211c]">
+                {service ? "Available publisher service" : "Website listing"}
+              </p>
+
+              <p className="mt-1 text-[12px] text-[#718078]">
+                {formatNumber(site.monthlyTraffic)} monthly visits
+              </p>
+
+              {/* Website metrics */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#52645d]">
+                <span>
+                  <strong className="text-[#12211c]">
+                    {formatNumber(site.monthlyTraffic)}
+                  </strong>{" "}
+                  visits
+                </span>
+
+                <span>
+                  DR{" "}
+                  <strong className="text-[#12211c]">
+                    {site.domainRating ?? "—"}
+                  </strong>
+                </span>
+
+                <span>
+                  DA{" "}
+                  <strong className="text-[#12211c]">
+                    {site.domainAuthority ?? "—"}
+                  </strong>
+                </span>
+              </div>
+
+              {/* Bottom action */}
+              <div className="mt-4 flex items-center justify-end border-t border-[#edf0ee] pt-3">
+                <Link
+                  href="/advertiser/marketplace"
+                  className={`inline-flex h-11 items-center justify-center rounded-xl border border-[#d5e0da] bg-white px-4 text-[12px] font-bold text-[#263b32] transition-colors hover:bg-[#f3f8f5] ${focusRing}`}
+                >
+                  View site
+                </Link>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+)}
+
+
 
       {/* Compare tray */}
       {comparedSites.length > 0 && (
@@ -1706,6 +1784,7 @@ export function DashboardView({
   googleSearchConsole,
   bingWebmaster,
   advertiserWebsites,
+  advertiserDashboard,
   publisherOrdersReport,
   publisherSetup,
   profile,
@@ -1719,6 +1798,7 @@ export function DashboardView({
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   advertiserWebsites?: AdvertiserWebsite[];
+  advertiserDashboard?: AdvertiserDashboardData;
   publisherOrdersReport?: PublisherOrdersReport;
   profile?: PublisherProfileValues;
   publisherSetup?: PublisherSetup;
@@ -1759,18 +1839,26 @@ export function DashboardView({
         {isProfileSetup ? (
           <PublisherProfileSetupView profile={profile} onBack={closeProfileSetup} />
         ) : (
-          <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-8 sm:pt-10 lg:px-10">
-            <h1 className={isPublisher ? "text-2xl font-bold leading-tight tracking-tight sm:text-[26px]" : "text-[30px] font-bold leading-tight tracking-[-1px] sm:text-[40px]"}>
-              {isPublisher ? "Welcome" : "Welcome back"}, {firstName}
-            </h1>
+          <div className="mx-auto w-full px-4 pb-16 pt-6 sm:px-6 sm:pt-6 lg:px-6">
             {isPublisher && (
-              <p className="mt-2 text-sm text-[#52645d]">
-                {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices
-                  ? "Your profile is ready for advertisers."
-                  : "Four steps until advertisers can find you."}
-              </p>
+              <>
+                <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#12211c]">
+                  Hello, {firstName}
+                </h1>
+                <p className="mt-2 text-sm text-[#52645d]">
+                  {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices
+                    ? "Your profile is ready for advertisers."
+                    : "Four steps until advertisers can find you."}
+                </p>
+              </>
             )}
-            {isAdvertiser && <AdvertiserWorkspace websites={advertiserWebsites ?? []} />}
+            {isAdvertiser && (
+              <AdvertiserWorkspace
+                websites={advertiserWebsites ?? []}
+                user={user}
+                dashboard={advertiserDashboard ?? { activeOrders: 0, openRequests: 0, liveLinks: 0, spentThisMonth: 0, waitingRequests: [] }}
+              />
+            )}
             {isPublisher && (
               <PublisherDashboardView
                 email={user.email}

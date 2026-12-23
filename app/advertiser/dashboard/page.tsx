@@ -69,6 +69,56 @@ async function AdvertiserDashboard() {
     },
   });
 
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+
+  const [activeOrders, openRequests, liveLinks, spentThisMonth, waitingRequests] = await Promise.all([
+    prisma.order.count({
+      where: {
+        advertiserId: user.id,
+        status: { notIn: ["COMPLETED", "PUBLISHED", "APPROVED", "CANCELLED"] },
+      },
+    }),
+    prisma.collaborationRequest.count({
+      where: {
+        advertiserId: user.id,
+        status: { in: ["PENDING", "NEGOTIATION"] },
+      },
+    }),
+    prisma.order.count({
+      where: {
+        advertiserId: user.id,
+        status: { in: ["PUBLISHED", "COMPLETED"] },
+      },
+    }),
+    prisma.order.aggregate({
+      where: {
+        advertiserId: user.id,
+        createdAt: { gte: monthStart },
+        paymentStatus: "PAID",
+      },
+      _sum: { agreedPrice: true },
+    }),
+    prisma.collaborationRequest.findMany({
+      where: {
+        advertiserId: user.id,
+        status: { in: ["PENDING", "NEGOTIATION", "ACCEPTED"] },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 2,
+      select: {
+        id: true,
+        websiteNameSnapshot: true,
+        serviceNameSnapshot: true,
+        status: true,
+        proposedBudget: true,
+        proposedCurrency: true,
+        updatedAt: true,
+      },
+    }),
+  ]);
+
   const advertiserWebsites = websites.map((website) => ({
     ...website,
     searchConsoleMetric: website.shareSearchConsoleDetails && website.searchConsoleMetric
@@ -119,5 +169,31 @@ async function AdvertiserDashboard() {
       : null,
   })) as Parameters<typeof DashboardView>[0]["advertiserWebsites"];
 
-  return <DashboardView user={user} advertiserWebsites={advertiserWebsites} />;
+  return (
+    <DashboardView
+      user={user}
+      advertiserWebsites={advertiserWebsites}
+      advertiserDashboard={{
+        activeOrders,
+        openRequests,
+        liveLinks,
+        spentThisMonth: Number(spentThisMonth._sum.agreedPrice ?? 0),
+        waitingRequests: waitingRequests.map((request) => ({
+          id: request.id,
+          title:
+            request.status === "ACCEPTED"
+              ? `Review the approved ${request.serviceNameSnapshot}`
+              : `${request.websiteNameSnapshot} sent an update`,
+          subtitle: `${request.serviceNameSnapshot} · ${request.proposedCurrency} ${Number(request.proposedBudget).toFixed(2)}`,
+          action:
+            request.status === "ACCEPTED"
+              ? "Review"
+              : request.status === "NEGOTIATION"
+                ? "See offer"
+                : "View request",
+          href: `/advertiser/requests`,
+        })),
+      }}
+    />
+  );
 }

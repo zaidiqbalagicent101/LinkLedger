@@ -1,6 +1,10 @@
 "use server";
 
 import "server-only";
+import { randomBytes } from "node:crypto";
+import { lookup, resolveTxt } from "node:dns/promises";
+import { isIP } from "node:net";
+import https from "node:https";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -140,6 +144,172 @@ async function publisherProfileId(userId: string): Promise<string> {
   return profile.id;
 }
 
+type WebsiteOwnershipMethod = "file" | "meta" | "dns";
+
+function ownershipHostname(websiteUrl: string) {
+  let url: URL;
+  try {
+    url = new URL(websiteUrl);
+  } catch {
+    throw new Error("Enter a valid website URL first.");
+  }
+  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    isIP(hostname) ||
+    !hostname.includes(".") ||
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost")
+  ) {
+    throw new Error("Ownership checks require a public website domain.");
+  }
+  return hostname;
+}
+
+function isPublicIpv4(address: string) {
+  const octets = address.split(".").map(Number);
+  if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  const [first, second, third] = octets;
+  return !(
+    first === 0 || first === 10 || first === 127 || first >= 224 ||
+    (first === 100 && second >= 64 && second <= 127) ||
+    (first === 169 && second === 254) ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && (second === 168 || (second === 0 && third === 0) || (second === 0 && third === 2))) ||
+    (first === 198 && (second === 18 || second === 19 || (second === 51 && third === 100))) ||
+    (first === 203 && second === 0 && third === 113)
+  );
+}
+
+async function fetchOwnershipResource(hostname: string, pathname: string) {
+  const addresses = await lookup(hostname, { all: true, verbatim: true });
+  const address = addresses.find((record) => record.family === 4 && isPublicIpv4(record.address));
+  if (!address) throw new Error("This domain does not resolve to a public IPv4 address.");
+
+  return new Promise<string>((resolve, reject) => {
+    let body = "";
+    const request = https.get(
+      {
+        hostname,
+        path: pathname,
+        servername: hostname,
+        agent: false,
+        headers: { Accept: "text/html,text/plain;q=0.9,*/*;q=0.1" },
+        lookup: (_host, _options, callback) => callback(null, address.address, 4),
+      },
+      (response) => {
+        if (!response.statusCode || response.statusCode < 200 || response.statusCode >= 300) {
+          response.resume();
+          reject(new Error("The verification file could not be reached."));
+          return;
+        }
+        response.setEncoding("utf8");
+        response.on("data", (chunk: string) => {
+          body += chunk;
+          if (body.length > 512_000) request.destroy(new Error("The verification response is too large."));
+        });
+        response.on("end", () => resolve(body));
+      },
+    );
+    request.setTimeout(5000, () => request.destroy(new Error("The verification request timed out.")));
+    request.on("error", reject);
+  });
+}
+
+export async function createWebsiteOwnershipChallenge(websiteUrl: string) {
+  const user = await requireRole("PUBLISHER");
+  let hostname: string;
+  try {
+    hostname = ownershipHostname(websiteUrl);
+  } catch (error) {
+    return { ok: false as const, message: error instanceof Error ? error.message : "Invalid website URL." };
+  }
+
+  const session = await getSession();
+  const existingChallenge = session.pendingWebsiteVerification;
+  if (
+    existingChallenge?.userId === user.id &&
+    existingChallenge.hostname === hostname &&
+    existingChallenge.expiresAt > Date.now()
+  ) {
+    return { ok: true as const, hostname, token: existingChallenge.token };
+  }
+
+  const token = randomBytes(18).toString("hex");
+  session.pendingWebsiteVerification = {
+    userId: user.id,
+    hostname,
+    token,
+    expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+  };
+  delete session.verifiedWebsiteOwnership;
+  await session.save();
+
+  return { ok: true as const, hostname, token };
+}
+
+export async function verifyWebsiteOwnership(input: {
+  websiteUrl: string;
+  token: string;
+  method: WebsiteOwnershipMethod;
+}) {
+  const user = await requireRole("PUBLISHER");
+  let hostname: string;
+  try {
+    hostname = ownershipHostname(input.websiteUrl);
+  } catch (error) {
+    return { verified: false, message: error instanceof Error ? error.message : "Invalid website URL." };
+  }
+
+  const session = await getSession();
+  const challenge = session.pendingWebsiteVerification;
+  if (
+    !challenge ||
+    challenge.userId !== user.id ||
+    challenge.hostname !== hostname ||
+    challenge.token !== input.token ||
+    challenge.expiresAt < Date.now()
+  ) {
+    return { verified: false, message: "This verification code has expired. Generate a new one and try again." };
+  }
+
+  try {
+    let verified = false;
+    if (input.method === "dns") {
+      const records = await resolveTxt(`_linkledger-verification.${hostname}`);
+      verified = records.some((record) => record.join("").trim() === challenge.token);
+    } else if (input.method === "file") {
+      const body = await fetchOwnershipResource(hostname, "/.well-known/linkledger-verification.txt");
+      verified = body.trim() === challenge.token;
+    } else {
+      const html = await fetchOwnershipResource(hostname, "/");
+      const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+      verified = tags.some((tag) => {
+        const name = /\bname\s*=\s*(["'])(.*?)\1/i.exec(tag)?.[2];
+        const content = /\bcontent\s*=\s*(["'])(.*?)\1/i.exec(tag)?.[2];
+        return name?.toLowerCase() === "linkledger-verification" && content === challenge.token;
+      });
+    }
+
+    if (!verified) {
+      return { verified: false, message: "We couldn't find the verification code yet. Check the instructions and try again." };
+    }
+
+    session.verifiedWebsiteOwnership = {
+      userId: user.id,
+      hostname,
+      method: input.method,
+      verifiedAt: Date.now(),
+    };
+    await session.save();
+    return { verified: true, message: "Website ownership verified." };
+  } catch {
+    return { verified: false, message: "We couldn't check this method right now. Confirm the setup and try again." };
+  }
+}
+
 export async function createPublisherWebsiteAction(
   _previousState: PublisherActionState | undefined,
   formData: FormData,
@@ -150,9 +320,10 @@ export async function createPublisherWebsiteAction(
   if (!result.success) return fieldErrors(result.error);
 
   const profileId = await publisherProfileId(user.id);
+  let createdWebsiteId: string;
 
   try {
-    await prisma.publisherWebsite.create({
+    const website = await prisma.publisherWebsite.create({
       data: {
         ...result.data,
         publisherProfileId: profileId,
@@ -161,12 +332,13 @@ export async function createPublisherWebsiteAction(
       },
       select: { id: true },
     });
+    createdWebsiteId = website.id;
   } catch (error) {
     if (isUniqueConstraint(error)) return { message: "This website has already been submitted." };
     return { message: "We couldn't submit this website. Please try again." };
   }
 
-  redirect("/publisher/websites");
+  redirect(`/publisher/websites/${createdWebsiteId}`);
 }
 
 export async function updatePublisherWebsiteAction(
