@@ -3,11 +3,20 @@ import { connection } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default async function AdminPaymentsPage() {
+export default async function AdminPaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ orderId?: string | string[] }>;
+}) {
   await connection();
   await requireRole("ADMIN");
+  const query = await searchParams;
+  const requestedOrderId = Array.isArray(query.orderId) ? query.orderId[0] : query.orderId;
   const orders = await prisma.order.findMany({
-    where: { OR: [{ razorpayOrderId: { not: null } }, { paymentAttempts: { some: { provider: "STRIPE" } } }] },
+    where: {
+      ...(requestedOrderId ? { id: requestedOrderId } : {}),
+      OR: [{ razorpayOrderId: { not: null } }, { paymentAttempts: { some: { provider: "STRIPE" } } }],
+    },
     orderBy: { createdAt: "desc" },
     take: 100,
     select: {

@@ -9,6 +9,7 @@ import {
   Globe2,
   LogOut,
   Menu,
+  MessageSquareText,
   UserRound,
   X,
 } from "lucide-react";
@@ -33,6 +34,7 @@ type PublisherSidebarProps = {
   organization?: string;
   websiteCount?: number;
   orderCount?: number;
+  requestCount?: number;
   children: React.ReactNode;
 };
 
@@ -41,12 +43,14 @@ function SidebarContent({
   organization,
   websiteCount,
   orderCount,
+  requestCount,
   onNavigate,
 }: Omit<PublisherSidebarProps, "children"> & { onNavigate?: () => void }) {
   const pathname = usePathname();
   const nav: { href: string; label: string; icon: LucideIcon; badge?: number }[] = [
     { href: "/publisher/dashboard", label: "Overview", icon: BarChart3 },
     { href: "/publisher/websites", label: "My websites", icon: Globe2, badge: websiteCount },
+    { href: "/publisher/requests", label: "Requests", icon: MessageSquareText, badge: requestCount },
     { href: "/publisher/orders", label: "Orders", icon: ClipboardList, badge: orderCount },
     { href: "/publisher/wallet", label: "Wallet", icon: BarChart3 },
     { href: "/publisher/onboarding", label: "Profile", icon: UserRound },

@@ -224,7 +224,7 @@ export default async function PublisherWebsiteDetailsPage({
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href={`/publisher/websites/${website.id}/services`}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-4 text-xs font-bold text-white hover:bg-[#0a6149]"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-4 text-xs font-bold !text-white hover:bg-[#0a6149]"
                 >
                   Prepare your services
                 </Link>

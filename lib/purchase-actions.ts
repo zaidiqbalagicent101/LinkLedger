@@ -30,6 +30,20 @@ const purchaseSchema = z.object({
   idempotencyKey: z.string().uuid(),
   provider: z.enum(["STRIPE", "RAZORPAY"]).default("RAZORPAY"),
 });
+const purchaseBriefSchema = z.object({
+  topic: z.string().trim().min(1).max(191),
+  targetUrl: z.string().trim().url().max(2048).refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "http:" || protocol === "https:";
+    } catch {
+      return false;
+    }
+  }),
+  anchorText: z.string().trim().min(1).max(191),
+  contentRequirements: z.string().trim().max(5000),
+  additionalInstructions: z.string().trim().max(5000),
+});
 
 const verifySchema = z.object({
   orderId: z.string().cuid(),
@@ -59,6 +73,7 @@ const existingOrderSelect = {
 type StripeCheckoutOrder = {
   id: string;
   advertiserId: string;
+  publisherServiceId: string | null;
   serviceNameSnapshot: string;
   websiteNameSnapshot: string;
 };
@@ -71,13 +86,17 @@ async function createStripeCheckout(
 ): Promise<PurchaseActionState> {
   const stripe = getStripeClient();
   const baseUrl = getAppBaseUrl(requestOrigin);
+  if (!order.publisherServiceId) {
+    throw new Error("This checkout is missing its publisher service.");
+  }
+  const successUrl = `${baseUrl}/advertiser/cart/${order.publisherServiceId}?orderId=${order.id}&payment=processing`;
   let session = attempt.stripeCheckoutSessionId
     ? await stripe.checkout.sessions.retrieve(attempt.stripeCheckoutSessionId)
     : null;
 
   if (session?.status === "open" && session.url) {
     const existingReturnOrigin = session.success_url ? new URL(session.success_url).origin : null;
-    if (existingReturnOrigin === baseUrl) {
+    if (existingReturnOrigin === baseUrl && session.success_url === successUrl) {
       return { checkout: { provider: "STRIPE", orderId: order.id, checkoutUrl: session.url } };
     }
     await stripe.checkout.sessions.expire(session.id);
@@ -116,7 +135,7 @@ async function createStripeCheckout(
     payment_intent_data: {
       metadata: { orderId: order.id, paymentAttemptId: attempt.id },
     },
-    success_url: `${baseUrl}/advertiser/orders/${order.id}?payment=processing`,
+    success_url: successUrl,
     cancel_url: `${baseUrl}/advertiser/orders/${order.id}?payment=cancelled`,
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
   }, {
@@ -222,6 +241,14 @@ export async function buyPublisherServiceAction(
   const result = purchaseSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!result.success) return { message: "This service could not be purchased. Please try again." };
 
+  const briefFields = ["topic", "targetUrl", "anchorText", "contentRequirements", "additionalInstructions"] as const;
+  const hasBrief = briefFields.some((field) => formData.has(field));
+  const parsedBrief = hasBrief
+    ? purchaseBriefSchema.safeParse(Object.fromEntries(briefFields.map((field) => [field, formData.get(field)])))
+    : undefined;
+  if (parsedBrief && !parsedBrief.success) return { message: "Please complete the brief before paying." };
+  const brief = parsedBrief?.success ? parsedBrief.data : undefined;
+
   const { serviceId, idempotencyKey, provider } = result.data;
   const paidPurchase = await prisma.order.findFirst({
     where: {
@@ -262,6 +289,18 @@ export async function buyPublisherServiceAction(
 
   if (existing && (existing.advertiserId !== user.id || existing.publisherServiceId !== serviceId)) {
     return { message: "This service could not be purchased. Please try again." };
+  }
+  if (existing && brief && existing.paymentStatus !== "PAID") {
+    await prisma.order.updateMany({
+      where: { id: existing.id, advertiserId: user.id, paymentStatus: { not: "PAID" } },
+      data: {
+        topic: brief.topic,
+        targetUrl: brief.targetUrl,
+        anchorText: brief.anchorText,
+        contentRequirements: brief.contentRequirements,
+        additionalInstructions: brief.additionalInstructions,
+      },
+    });
   }
   if (existing?.paymentStatus === "PAID") {
     return { message: "Purchase confirmed successfully!", success: true };
@@ -369,7 +408,7 @@ export async function buyPublisherServiceAction(
         return { message: "Payment status is changing. Refresh before retrying.", pending: true };
       }
       paymentAttempt = reopened;
-      order = await prisma.order.findUnique({ where: { id: existing.id }, select: { id: true, advertiserId: true, serviceNameSnapshot: true, websiteNameSnapshot: true } });
+      order = await prisma.order.findUnique({ where: { id: existing.id }, select: { id: true, advertiserId: true, publisherServiceId: true, serviceNameSnapshot: true, websiteNameSnapshot: true } });
     } else {
       const created = await prisma.order.create({
         data: {
@@ -392,12 +431,15 @@ export async function buyPublisherServiceAction(
           agreedPrice: service.price, agreedCurrency: service.currency, agreedDeliveryTimeDays: service.deliveryTimeDays,
           agreedContentWritingIncluded: service.contentWritingIncluded, agreedLinkType: service.linkType,
           agreedNumberOfLinks: service.maximumLinks, agreedHomepageLinkAvailable: service.homepageLinkAvailable,
-          contentRequirements: "", additionalInstructions: "", paymentAmount: minorAmount, paymentCurrency: service.currency,
+          topic: brief?.topic ?? null, targetUrl: brief?.targetUrl ?? null, anchorText: brief?.anchorText ?? null,
+          contentRequirements: brief?.contentRequirements ?? "", additionalInstructions: brief?.additionalInstructions ?? "",
+          paymentAmount: minorAmount, paymentCurrency: service.currency,
           paymentAttempts: { create: { idempotencyKey, provider, amount: minorAmount, currency: service.currency } },
         },
         select: {
           id: true,
           advertiserId: true,
+          publisherServiceId: true,
           serviceNameSnapshot: true,
           websiteNameSnapshot: true,
           paymentAttempts: { orderBy: { createdAt: "desc" }, take: 1 },

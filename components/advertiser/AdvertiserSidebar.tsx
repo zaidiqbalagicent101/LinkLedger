@@ -8,6 +8,7 @@ import {
   ClipboardList,
   LogOut,
   Menu,
+  MessageSquareText,
   Search,
   ShoppingCart,
   X,
@@ -44,6 +45,7 @@ function SidebarContent({
     { href: "/advertiser/dashboard", label: "Overview", icon: BarChart3 },
     { href: "/advertiser/marketplace", label: "Marketplace", icon: Search },
     { href: "/advertiser/orders", label: "Orders", icon: ClipboardList },
+    { href: "/advertiser/requests", label: "Requests", icon: MessageSquareText },
     { href: "/advertiser/cart", label: "Cart", icon: ShoppingCart, badge: cartCount },
   ];
 

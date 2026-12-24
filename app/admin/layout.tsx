@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { requireRole } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,5 +13,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
 async function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
   await requireRole("ADMIN");
-  return <AdminShell>{children}</AdminShell>;
+  const pendingWebsiteCount = await prisma.publisherWebsite.count({ where: { approvalStatus: "PENDING" } });
+  return <AdminShell pendingWebsiteCount={pendingWebsiteCount}>{children}</AdminShell>;
 }

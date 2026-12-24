@@ -1,49 +1,179 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bell } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AdminReviewForm } from "@/components/admin/AdminReviewForm";
 import { prisma } from "@/lib/prisma";
 
-type AdminWebsitePageProps = { params: Promise<{ websiteId: string }> };
+function trafficResult(claimed: number, evidence: number | null) {
+  if (evidence === null || evidence === 0 || claimed === 0) return "Check by hand";
+  return Math.abs(claimed - evidence) / claimed <= 0.15 ? "Close enough" : "Check by hand";
+}
 
-export default async function AdminWebsiteDetailsPage({ params }: AdminWebsitePageProps) {
+export default async function AdminWebsiteDetailsPage({
+  params,
+}: {
+  params: Promise<{ websiteId: string }>;
+}) {
   await connection();
   const { websiteId } = await params;
   const website = await prisma.publisherWebsite.findUnique({
     where: { id: websiteId },
     include: {
-      publisherProfile: { include: { user: { select: { id: true, fullName: true, email: true, createdAt: true } } } },
+      publisherProfile: {
+        include: { user: { select: { id: true, fullName: true, email: true, createdAt: true } } },
+      },
       reviewedBy: { select: { fullName: true, email: true } },
-      reviews: { orderBy: { reviewedAt: "desc" }, include: { admin: { select: { fullName: true, email: true } } } },
+      reviews: {
+        orderBy: { reviewedAt: "desc" },
+        include: { admin: { select: { fullName: true, email: true } } },
+      },
+      searchConsoleMetric: { select: { clicks: true, impressions: true, propertyUrl: true } },
+      bingWebmasterMetric: { select: { clicks: true, impressions: true, propertyUrl: true } },
+      services: { where: { archivedAt: null }, select: { id: true, isActive: true } },
     },
   });
 
   if (!website) notFound();
 
+  const waitingCount = await prisma.publisherWebsite.count({ where: { approvalStatus: "PENDING" } });
+  const ownershipProof = Boolean(website.searchConsoleMetric || website.bingWebmasterMetric || website.metricsVerified);
+  const source = website.searchConsoleMetric
+    ? { label: "Search Console", clicks: website.searchConsoleMetric.clicks, propertyUrl: website.searchConsoleMetric.propertyUrl }
+    : website.bingWebmasterMetric
+      ? { label: "Bing Webmaster", clicks: website.bingWebmasterMetric.clicks, propertyUrl: website.bingWebmasterMetric.propertyUrl }
+      : null;
+  const activeServices = website.services.filter((service) => service.isActive).length;
+
   return (
-    <section className="admin-content">
-      <Link className="back-link" href="/admin/websites"><ArrowLeft size={15} /> All websites</Link>
-      <div className="admin-page-heading"><div><p className="eyebrow">Website review</p><h1>{website.websiteName}</h1><a className="table-secondary" href={website.websiteUrl} target="_blank" rel="noreferrer">{website.websiteUrl}<ExternalLink size={13} /></a></div><span className={`status-label status-label--${website.approvalStatus.toLowerCase()}`}>{website.approvalStatus.toLowerCase()}</span></div>
-      <div className="admin-detail-columns">
-        <div className="admin-detail-main">
-          <section className="admin-section"><h2>Submitted details</h2><dl className="details-grid">
-            <div><dt>Niche</dt><dd>{website.websiteNiche}</dd></div>
-            <div><dt>Monthly traffic</dt><dd>{website.monthlyTraffic.toLocaleString()} <small>self-reported</small></dd></div>
-            <div><dt>Language</dt><dd>{website.websiteLanguage}</dd></div>
-            <div><dt>Target audience country</dt><dd>{website.targetAudienceCountry}</dd></div>
-            <div><dt>Domain Rating</dt><dd>{website.domainRating ?? "Not provided"} <small>self-reported</small></dd></div>
-            <div><dt>Domain Authority</dt><dd>{website.domainAuthority ?? "Not provided"} <small>self-reported</small></dd></div>
-            <div><dt>Website logo</dt><dd>{website.websiteLogo ? <a href={website.websiteLogo} target="_blank" rel="noreferrer">View submitted logo <ExternalLink size={13} /></a> : "Not provided"}</dd></div>
-            <div className="details-grid__wide"><dt>Description</dt><dd>{website.websiteDescription}</dd></div>
-            <div><dt>Submitted</dt><dd>{website.createdAt.toLocaleString()}</dd></div>
-            <div><dt>Latest review</dt><dd>{website.reviewedAt?.toLocaleString() ?? "Not reviewed"}{website.reviewedBy ? ` by ${website.reviewedBy.fullName}` : ""}</dd></div>
-          </dl><p className="metrics-disclaimer">Traffic, DR, and DA are publisher-reported and have not been independently verified.</p></section>
-          <section className="admin-section"><h2>Review history</h2>{website.reviews.length ? <ol className="review-history">{website.reviews.map((review) => <li key={review.id}><span className={`status-label status-label--${review.status.toLowerCase()}`}>{review.status.toLowerCase()}</span><span>{review.admin.fullName}</span><time>{review.reviewedAt.toLocaleString()}</time>{review.rejectionReason && <p>{review.rejectionReason}</p>}</li>)}</ol> : <p className="muted-copy">No decisions have been recorded.</p>}</section>
-        </div>
-        <aside className="admin-side-card"><p className="eyebrow">Publisher</p><h2>{website.publisherProfile.publisherName}</h2><p>{website.publisherProfile.user.fullName}</p><a href={`mailto:${website.publisherProfile.user.email}`}>{website.publisherProfile.user.email}</a><dl><div><dt>Country</dt><dd>{website.publisherProfile.country}</dd></div><div><dt>Member since</dt><dd>{website.publisherProfile.user.createdAt.toLocaleDateString()}</dd></div></dl><Link className="text-link" href={`/admin/users/${website.publisherProfile.user.id}`}>View publisher account <ExternalLink size={14} /></Link></aside>
+    <section className="w-full px-5 py-5 sm:px-7 lg:px-9">
+      <header className="flex items-center justify-between gap-4">
+        <Link href="/admin/websites/pending" className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#718078] hover:text-[#0e7a5a]"><ArrowLeft size={14} /> Website reviews</Link>
+        <Link href="/admin/dashboard" aria-label="Admin dashboard" className="grid size-10 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#52645d] hover:text-[#0e7a5a]"><Bell size={16} /></Link>
+      </header>
+
+      <div className="mt-3">
+        <h1 className="text-[26px] font-bold tracking-[-0.5px]">{website.websiteName}</h1>
+        <p className="mt-1 text-[12px] text-[#718078]">
+          {website.approvalStatus === "PENDING" ? `${waitingCount ? `1 of ${waitingCount} waiting` : "Waiting"}. ` : ""}
+          Submitted on {website.createdAt.toLocaleDateString("en", { day: "numeric", month: "long" })} by {website.publisherProfile.user.fullName}.
+        </p>
       </div>
-      <section className="admin-section admin-review-panel"><div><p className="eyebrow">Decision</p><h2>Review this submission</h2><p>Changing a decision adds a new item to the review history.</p></div><AdminReviewForm websiteId={website.id} /></section>
+
+      <div className="mt-5 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-3">
+          <section className="rounded-xl border border-[#dfe7e2] bg-white p-5">
+            <h2 className="text-[15px] font-semibold">Claims and evidence</h2>
+            <div className="mt-3 overflow-hidden rounded-xl border border-[#dfe7e2]">
+              <div className="grid grid-cols-[minmax(140px,1.3fr)_repeat(3,minmax(100px,1fr))] gap-3 bg-[#f2f7f4] px-3 py-2.5 text-[10px] font-semibold text-[#718078] sm:px-4">
+                <span />
+                <span className="text-right">Publisher entered</span>
+                <span className="text-right">{source?.label ?? "Evidence"}</span>
+                <span className="text-right">Result</span>
+              </div>
+              <EvidenceRow
+                label="Monthly visits"
+                claim={website.monthlyTraffic.toLocaleString()}
+                evidence={source?.clicks.toLocaleString() ?? "Not available"}
+                result={trafficResult(website.monthlyTraffic, source?.clicks ?? null)}
+              />
+              <EvidenceRow
+                label="Owns the site"
+                claim="Yes"
+                evidence={ownershipProof ? "Verified property" : "No proof connected"}
+                result={ownershipProof ? "Confirmed" : "Not proven"}
+                warning={!ownershipProof}
+              />
+              <EvidenceRow
+                label="Main country"
+                claim={website.targetAudienceCountry}
+                evidence={website.searchConsoleMetric ? "Search Console connected" : website.bingWebmasterMetric ? "Bing data connected" : "Not available"}
+                result={source ? "Check by hand" : "No evidence"}
+              />
+              <EvidenceRow
+                label="Domain rating"
+                claim={website.domainRating?.toString() ?? "Not provided"}
+                evidence="Not available"
+                result="Check by hand"
+                last
+              />
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-[#dfe7e2] bg-white p-5">
+            <h2 className="text-[15px] font-semibold">Listing</h2>
+            <dl className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <ListingValue label="Niche" value={website.websiteNiche} />
+              <ListingValue label="Language" value={website.websiteLanguage} />
+              <ListingValue label="Services" value={`${activeServices} prepared`} />
+              <ListingValue label="Connected data" value={source?.label ?? "No connected data"} />
+            </dl>
+            <p className="mt-4 text-[12px] leading-5 text-[#34443d]">{website.websiteDescription}</p>
+            <div className="mt-3 flex flex-wrap gap-3 text-[11px]">
+              <a href={website.websiteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#0e7a5a] hover:underline">Open website <ArrowUpRight size={12} /></a>
+              {source && <a href={source.propertyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#0e7a5a] hover:underline">Open verified property <ArrowUpRight size={12} /></a>}
+            </div>
+          </section>
+        </div>
+
+        <aside className="space-y-3">
+          <section className="rounded-xl border border-[#dfe7e2] bg-white p-4">
+            <h2 className="text-[15px] font-semibold">Checklist</h2>
+            <p className="mt-1 text-[11px] text-[#718078]">Mark each item reviewed before approval.</p>
+          </section>
+          <AdminReviewForm websiteId={website.id} ownershipVerified={ownershipProof} />
+        </aside>
+      </div>
+
+      {website.reviews.length > 0 && (
+        <section className="mt-5 rounded-xl border border-[#dfe7e2] bg-white p-5">
+          <h2 className="text-[15px] font-semibold">Review history</h2>
+          <ol className="mt-3 divide-y divide-[#edf1ee]">
+            {website.reviews.map((review) => (
+              <li key={review.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-3 text-[11px]">
+                <span className="font-semibold">{review.admin.fullName}</span>
+                <span className="text-[#718078]">{review.status === "PENDING" && review.rejectionReason ? "Asked for changes" : review.status.toLowerCase()}</span>
+                <time className="text-[#89958e]">{review.reviewedAt.toLocaleDateString()}</time>
+                {review.rejectionReason && <p className="w-full text-[#53635b]">{review.rejectionReason}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </section>
   );
+}
+
+function EvidenceRow({
+  label,
+  claim,
+  evidence,
+  result,
+  warning = false,
+  last = false,
+}: {
+  label: string;
+  claim: string;
+  evidence: string;
+  result: string;
+  warning?: boolean;
+  last?: boolean;
+}) {
+  const resultClass = result === "Confirmed" || result === "Close enough" || result === "Matches"
+    ? "bg-[#e2f2e9] text-[#16734e]"
+    : warning || result === "No evidence"
+      ? "bg-[#fde9e7] text-[#b42318]"
+      : "bg-[#fff2d8] text-[#98620d]";
+  return (
+    <div className={`grid grid-cols-[minmax(140px,1.3fr)_repeat(3,minmax(100px,1fr))] items-center gap-3 px-3 py-3 text-[11px] sm:px-4 ${last ? "" : "border-b border-[#edf1ee]"}`}>
+      <span className="font-medium text-[#34443d]">{label}</span>
+      <span className="text-right tabular-nums">{claim}</span>
+      <span className="text-right text-[#68776f]">{evidence}</span>
+      <span className={`justify-self-end rounded-full px-2.5 py-1 text-[10px] font-semibold ${resultClass}`}>{result}</span>
+    </div>
+  );
+}
+
+function ListingValue({ label, value }: { label: string; value: string }) {
+  return <div><dt className="text-[11px] text-[#718078]">{label}</dt><dd className="mt-1 text-[12px] font-semibold text-[#20372d]">{value}</dd></div>;
 }

@@ -1,5 +1,4 @@
 
-import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 
@@ -28,6 +27,7 @@ export default async function AddWebsiteServicePage({
     select: {
       id: true,
       websiteName: true,
+      approvalStatus: true,
     },
   });
 
@@ -40,6 +40,7 @@ export default async function AddWebsiteServicePage({
       <PublisherServiceForm
         websiteId={website.id}
         websiteName={website.websiteName}
+        websiteApprovalStatus={website.approvalStatus}
         currencyOptions={currencyOptions}
       />
     </main>

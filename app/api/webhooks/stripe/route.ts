@@ -79,6 +79,14 @@ export async function POST(request: Request) {
               failureMessage: null,
             },
           });
+          if (attempt.order.publisherServiceId) {
+            await transaction.advertiserCartItem.deleteMany({
+              where: {
+                advertiserId: attempt.order.advertiserId,
+                publisherServiceId: attempt.order.publisherServiceId,
+              },
+            });
+          }
           await recordCapturedPublisherEarning(transaction, attempt.orderId, attempt.id);
         });
       }
@@ -112,6 +120,14 @@ export async function POST(request: Request) {
             where: { id: attempt.id },
             data: { status: "PAID", lastVerifiedAt: new Date(), failureCode: null, failureMessage: null },
           });
+          if (attempt.order.publisherServiceId) {
+            await transaction.advertiserCartItem.deleteMany({
+              where: {
+                advertiserId: attempt.order.advertiserId,
+                publisherServiceId: attempt.order.publisherServiceId,
+              },
+            });
+          }
           await recordCapturedPublisherEarning(transaction, attempt.orderId, attempt.id);
         });
       }

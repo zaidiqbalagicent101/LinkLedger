@@ -1,223 +1,228 @@
-
 import Link from "next/link";
 import { connection } from "next/server";
-import {
-  ArrowRight,
-  Users,
-  CircleUserRound,
-  Building2,
-  Globe2,
-  Clock3,
-  BadgeCheck,
-  XCircle,
-  ClipboardCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getAdminDashboardTimeBounds, getAgeInDays } from "@/lib/admin-dashboard-policy";
+
+function formatCurrency(amount: number, currency: string) {
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
 
 export default async function AdminDashboardPage() {
   await connection();
-
+  const { monthStart, paymentAttentionCutoff } = getAdminDashboardTimeBounds();
   const [
-    totalUsers,
-    publishers,
-    advertisers,
-    websites,
-    pending,
-    approved,
-    rejected,
+    pendingWebsiteCount,
+    oldestPendingWebsite,
+    pendingPayoutGroups,
+    activePublisherCount,
+    publishersJoinedThisMonth,
+    activeAdvertiserCount,
+    advertisersJoinedThisMonth,
+    approvedWebsiteCount,
+    activeServiceCount,
+    monthlyPaidGroups,
+    paymentCandidates,
   ] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { role: "PUBLISHER" } }),
-    prisma.user.count({ where: { role: "ADVERTISER" } }),
-    prisma.publisherWebsite.count(),
     prisma.publisherWebsite.count({ where: { approvalStatus: "PENDING" } }),
+    prisma.publisherWebsite.findFirst({
+      where: { approvalStatus: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    }),
+    prisma.payoutRequest.groupBy({
+      by: ["currency"],
+      where: { status: "PENDING" },
+      _count: { _all: true },
+      _sum: { amount: true },
+    }),
+    prisma.user.count({ where: { role: "PUBLISHER", status: "ACTIVE" } }),
+    prisma.user.count({ where: { role: "PUBLISHER", createdAt: { gte: monthStart } } }),
+    prisma.user.count({ where: { role: "ADVERTISER", status: "ACTIVE" } }),
+    prisma.user.count({ where: { role: "ADVERTISER", createdAt: { gte: monthStart } } }),
     prisma.publisherWebsite.count({ where: { approvalStatus: "APPROVED" } }),
-    prisma.publisherWebsite.count({ where: { approvalStatus: "REJECTED" } }),
+    prisma.publisherService.count({
+      where: { isActive: true, archivedAt: null, website: { approvalStatus: "APPROVED" } },
+    }),
+    prisma.order.groupBy({
+      by: ["paymentCurrency"],
+      where: {
+        paymentStatus: "PAID",
+        paymentCapturedAt: { gte: monthStart },
+        paymentCurrency: { not: null },
+      },
+      _count: { _all: true },
+      _sum: { paymentAmount: true },
+    }),
+    prisma.order.findMany({
+      where: {
+        OR: [
+          { paymentStatus: "PENDING", createdAt: { lte: paymentAttentionCutoff } },
+          { paymentStatus: "FAILED", paymentAttempts: { some: { status: "FAILED" } } },
+        ],
+      },
+      orderBy: { updatedAt: "asc" },
+      take: 100,
+      select: {
+        id: true,
+        createdAt: true,
+        paymentStatus: true,
+        paymentAmount: true,
+        paymentCurrency: true,
+        paymentFailureCode: true,
+        serviceNameSnapshot: true,
+        websiteNameSnapshot: true,
+        paymentAttempts: {
+          orderBy: { createdAt: "desc" },
+          select: { provider: true, amount: true, currency: true, status: true },
+        },
+      },
+    }),
   ]);
 
-  const metrics = [
-    {
-      label: "Total users",
-      value: totalUsers,
-      href: "/admin/users",
-      icon: Users,
-      description: "All registered accounts",
-    },
-    {
-      label: "Publishers",
-      value: publishers,
-      href: "/admin/users?role=PUBLISHER",
-      icon: CircleUserRound,
-      description: "Publisher accounts",
-    },
-    {
-      label: "Advertisers",
-      value: advertisers,
-      href: "/admin/users?role=ADVERTISER",
-      icon: Building2,
-      description: "Advertiser accounts",
-    },
-    {
-      label: "Total websites",
-      value: websites,
-      href: "/admin/websites",
-      icon: Globe2,
-      description: "Submitted websites",
-    },
-    {
-      label: "Pending approvals",
-      value: pending,
-      href: "/admin/websites/pending",
-      icon: Clock3,
-      description: "Awaiting admin review",
-    },
-    {
-      label: "Approved websites",
-      value: approved,
-      href: "/admin/websites/approved",
-      icon: BadgeCheck,
-      description: "Approved for marketplace",
-    },
-    {
-      label: "Rejected websites",
-      value: rejected,
-      href: "/admin/websites/rejected",
-      icon: XCircle,
-      description: "Rejected submissions",
-    },
-  ];
+  const paymentAttention = paymentCandidates.flatMap((order) => {
+    const failedAttempts = order.paymentAttempts.filter((attempt) => attempt.status === "FAILED").length;
+    if (order.paymentStatus === "FAILED" && failedAttempts < 2) return [];
+    if (order.paymentStatus !== "PENDING" && order.paymentStatus !== "FAILED") return [];
+
+    const latestAttempt = order.paymentAttempts[0];
+    const amountMinor = order.paymentAmount ?? latestAttempt?.amount ?? null;
+    return [{
+      ...order,
+      provider: latestAttempt?.provider ?? "RAZORPAY",
+      amount: amountMinor === null ? null : amountMinor / 100,
+      currency: order.paymentCurrency ?? latestAttempt?.currency ?? "USD",
+      issue: order.paymentStatus === "PENDING" ? "Pending for 40+ minutes" : "Failed twice",
+      issueStyle: order.paymentStatus === "PENDING"
+        ? "bg-[#fff2d8] text-[#98620d]"
+        : "bg-[#fde9e7] text-[#b42318]",
+    }];
+  });
+
+  const pendingPayoutCount = pendingPayoutGroups.reduce((total, group) => total + group._count._all, 0);
+  const payoutSummary = pendingPayoutGroups.length === 0
+    ? "No payouts awaiting review"
+    : pendingPayoutGroups.map((group) => `${formatCurrency(Number(group._sum.amount ?? 0), group.currency)} ${group.currency}`).join(" · ");
+  const monthlyPaidCount = monthlyPaidGroups.reduce((total, group) => total + group._count._all, 0);
+  const monthlyOrderValue = monthlyPaidGroups.length === 1
+    ? formatCurrency(Number(monthlyPaidGroups[0]._sum.paymentAmount ?? 0) / 100, monthlyPaidGroups[0].paymentCurrency ?? "USD")
+    : monthlyPaidGroups.length > 1
+      ? "Multiple currencies"
+      : formatCurrency(0, "USD");
 
   return (
-    <section className="mx-auto w-full max-w-[1200px] px-5 py-8 sm:px-7 sm:py-10 lg:px-9">
+    <section className="w-full px-5 py-5 sm:px-7 lg:px-9">
+      <h1 className="mb-5 text-[25px] font-bold tracking-[-0.5px] text-[#12211c]">Work waiting for you</h1>
 
-      {/* Page Heading */}
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dcebe3] bg-[#eaf5ef] px-3 py-1 text-[11px] font-semibold text-[#0a6149]">
-            <ClipboardCheck size={13} />
-            Administration overview
-          </span>
-
-          <h1 className="mt-4 text-[28px] font-semibold tracking-[-1px] text-[#12211c] sm:text-[34px]">
-            Admin dashboard
-          </h1>
-
-          <p className="mt-2 text-sm leading-relaxed text-[#5f6f69]">
-            A current view of LinkLedger accounts and publisher submissions.
-          </p>
-        </div>
-
-        <span className="text-xs font-medium text-[#82918b]">
-          Platform overview
-        </span>
+      <div className="grid gap-3 md:grid-cols-3">
+        <ActionCard
+          count={pendingWebsiteCount}
+          title="Websites to review"
+          detail={oldestPendingWebsite ? `Oldest: ${getAgeInDays(oldestPendingWebsite.createdAt)} days` : "No pending websites"}
+          href="/admin/websites/pending"
+          action="Start reviewing"
+          tone="green"
+        />
+        <ActionCard
+          count={pendingPayoutCount}
+          title="Payouts to approve"
+          detail={payoutSummary}
+          href="/admin/payouts"
+          action="Review payouts"
+          tone="green"
+        />
+        <ActionCard
+          count={0}
+          title="Dispute to decide"
+          detail="No dispute workflow is configured"
+          action="Unavailable"
+          tone="muted"
+        />
       </div>
 
-      {/* Metrics */}
-      <div className="mb-8">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-[#203d33]">
-            Platform statistics
-          </h2>
-          <span className="text-xs text-[#82918b]">
-            {metrics.length} key metrics
-          </span>
+      <section className="mt-5 overflow-hidden rounded-xl border border-[#dfe7e2] bg-white">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[790px] border-collapse text-left">
+            <thead className="bg-[#f2f7f4] text-[10px] font-semibold text-[#718078]">
+              <tr>
+                <th className="px-4 py-3">Payments that need attention</th>
+                <th className="px-4 py-3">Provider</th>
+                <th className="px-4 py-3">Problem</th>
+                <th className="px-4 py-3 text-right">Amount</th>
+                <th className="px-4 py-3"><span className="sr-only">Check payment</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#edf1ee]">
+              {paymentAttention.map((order) => (
+                <tr key={order.id} className="text-[11px]">
+                  <td className="px-4 py-3">
+                    <span className="block font-bold">LL-{order.id.slice(-6).toUpperCase()}</span>
+                    <span className="mt-0.5 block text-[10px] text-[#718078]">{order.serviceNameSnapshot} · {order.websiteNameSnapshot}</span>
+                  </td>
+                  <td className="px-4 py-3">{order.provider === "STRIPE" ? "Stripe" : "Razorpay"}</td>
+                  <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${order.issueStyle}`}>{order.issue}</span>{order.paymentFailureCode && <span className="ml-2 text-[10px] text-[#718078]">{order.paymentFailureCode}</span>}</td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums">{order.amount === null ? "—" : formatCurrency(order.amount, order.currency)}</td>
+                  <td className="px-4 py-3 text-right"><Link href={`/admin/payments?orderId=${encodeURIComponent(order.id)}`} className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#dce5df] px-3 text-[11px] font-semibold text-[#34443d] hover:bg-[#f6f8f7]">Check</Link></td>
+                </tr>
+              ))}
+              {paymentAttention.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-[12px] text-[#718078]">No payments need attention.</td></tr>}
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {metrics.map((metric) => {
-            const Icon = metric.icon;
-
-            return (
-              <Link
-                href={metric.href}
-                key={metric.label}
-                className="group rounded-xl border border-[#e5eae8] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b8d9cb] hover:shadow-[0_12px_28px_-20px_rgba(18,33,28,0.3)] sm:p-6"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="grid size-11 place-items-center rounded-xl bg-[#eaf5ef] text-[#0e7a5a] transition-colors group-hover:bg-[#dcefe4]">
-                    <Icon size={20} />
-                  </div>
-
-                  <ArrowRight
-                    size={17}
-                    className="mt-1 text-[#a4b0a9] transition-all group-hover:translate-x-1 group-hover:text-[#0e7a5a]"
-                  />
-                </div>
-
-                <p className="mt-6 text-[13px] font-medium text-[#5f6f69]">
-                  {metric.label}
-                </p>
-
-                <strong className="mt-1 block text-[30px] font-semibold tracking-tight tabular-nums text-[#12211c]">
-                  {metric.value.toLocaleString()}
-                </strong>
-
-                <p className="mt-1 text-[11px] text-[#929d97]">
-                  {metric.description}
-                </p>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Approval Workflow */}
-      <div className="overflow-hidden rounded-xl border border-[#dcebe3] bg-white">
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="flex items-start gap-4">
-            <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eaf5ef] text-[#0e7a5a]">
-              <ClipboardCheck size={23} />
-            </div>
-
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.2px] text-[#0a6149]">
-                Publisher-first workflow
-              </p>
-
-              <h2 className="mt-2 text-[20px] font-semibold tracking-tight text-[#12211c] sm:text-[23px]">
-                {pending
-                  ? `${pending} website${pending === 1 ? "" : "s"} need review`
-                  : "Review queue is clear"}
-              </h2>
-
-              <p className="mt-2 max-w-[520px] text-sm leading-relaxed text-[#5f6f69]">
-                Only approved websites are eligible for future marketplace visibility.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/admin/websites/pending"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0e7a5a] px-5 text-sm font-semibold !text-white "
-          >
-            Open approvals
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-3 border-t border-[#e5eae8] bg-[#fbfcfb]">
-          <div className="px-3 py-4 text-center sm:px-5">
-            <p className="text-[11px] text-[#82918b]">Pending</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-amber-600">
-              {pending.toLocaleString()}
-            </p>
-          </div>
-
-          <div className="border-x border-[#e5eae8] px-3 py-4 text-center sm:px-5">
-            <p className="text-[11px] text-[#82918b]">Approved</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-[#0e7a5a]">
-              {approved.toLocaleString()}
-            </p>
-          </div>
-
-          <div className="px-3 py-4 text-center sm:px-5">
-            <p className="text-[11px] text-[#82918b]">Rejected</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-red-600">
-              {rejected.toLocaleString()}
-            </p>
-          </div>
-        </div>
-      </div>
+      <section className="mt-5 grid overflow-hidden rounded-xl border border-[#dfe7e2] bg-white sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Order value this month" value={monthlyOrderValue} detail={`${monthlyPaidCount.toLocaleString()} paid orders`} />
+        <Metric label="Active publishers" value={activePublisherCount.toLocaleString()} detail={`${publishersJoinedThisMonth} joined this month`} />
+        <Metric label="Active advertisers" value={activeAdvertiserCount.toLocaleString()} detail={`${advertisersJoinedThisMonth} joined this month`} />
+        <Metric label="Approved websites" value={approvedWebsiteCount.toLocaleString()} detail={`${activeServiceCount.toLocaleString()} active services`} />
+      </section>
     </section>
   );
+}
+
+function ActionCard({
+  count,
+  title,
+  detail,
+  href,
+  action,
+  tone,
+}: {
+  count: number;
+  title: string;
+  detail: string;
+  href?: string;
+  action: string;
+  tone: "green" | "muted";
+}) {
+  const content = (
+    <>
+      <strong className="block text-[38px] font-semibold leading-none tabular-nums text-[#12211c]">{count.toLocaleString()}</strong>
+      <span className="mt-2 block text-[13px] font-semibold text-[#20372d]">{title}</span>
+      <span className="mt-1 block min-h-4 text-[12px] text-[#718078]">{detail}</span>
+      <span className={`mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold ${tone === "green" ? "text-[#0e7a5a]" : "text-[#87938c]"}`}>
+        {action}{href && <ArrowRight size={14} />}
+      </span>
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className="min-h-[168px] rounded-xl border border-[#dfe7e2] bg-white p-5 transition-colors hover:border-[#b8d5c6]">
+      {content}
+    </Link>
+  ) : (
+    <div aria-disabled="true" className="min-h-[168px] rounded-xl border border-[#dfe7e2] bg-white p-5">
+      {content}
+    </div>
+  );
+}
+
+function Metric({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return <div className="border-b border-[#e7ede9] px-5 py-4 sm:border-r xl:border-b-0 last:border-r-0"><p className="text-[11px] font-semibold text-[#718078]">{label}</p><p className="mt-1 text-[25px] font-semibold leading-tight tabular-nums text-[#12211c]">{value}</p><p className="mt-1 text-[11px] text-[#718078]">{detail}</p></div>;
 }

@@ -14,10 +14,14 @@ export type AdminActionState = {
 
 const reviewSchema = z.object({
   websiteId: z.string().min(1),
-  decision: z.enum(["APPROVED", "REJECTED"]),
+  decision: z.enum(["APPROVED", "CHANGES_REQUESTED", "REJECTED"]),
   rejectionReason: z.string().trim().max(5000).optional(),
-}).refine((value) => value.decision !== "REJECTED" || Boolean(value.rejectionReason?.length), {
-  message: "Add a reason when rejecting a website.",
+  checklistOriginalContent: z.string().optional(),
+  checklistProhibitedContent: z.string().optional(),
+  checklistSponsoredLabels: z.string().optional(),
+  checklistContactEditor: z.string().optional(),
+}).refine((value) => !["REJECTED", "CHANGES_REQUESTED"].includes(value.decision) || Boolean(value.rejectionReason?.length), {
+  message: "Add a message explaining what needs to change.",
   path: ["rejectionReason"],
 });
 
@@ -43,12 +47,27 @@ export async function reviewWebsiteAction(
   const result = reviewSchema.safeParse({
     websiteId: formData.get("websiteId"),
     decision: formData.get("decision"),
-    rejectionReason: formData.get("rejectionReason"),
+    rejectionReason: formData.get("rejectionReason") ?? undefined,
+    checklistOriginalContent: formData.get("checklistOriginalContent") ?? undefined,
+    checklistProhibitedContent: formData.get("checklistProhibitedContent") ?? undefined,
+    checklistSponsoredLabels: formData.get("checklistSponsoredLabels") ?? undefined,
+    checklistContactEditor: formData.get("checklistContactEditor") ?? undefined,
   });
 
   if (!result.success) return formErrors(result.error);
 
-  const rejectionReason = result.data.decision === "REJECTED"
+  const website = await prisma.publisherWebsite.findUnique({
+    where: { id: result.data.websiteId },
+    select: {
+      id: true,
+      metricsVerified: true,
+      searchConsoleMetric: { select: { id: true } },
+      bingWebmasterMetric: { select: { id: true } },
+    },
+  });
+  if (!website) return { message: "Website not found." };
+
+  const rejectionReason = result.data.decision !== "APPROVED"
     ? result.data.rejectionReason?.trim()
     : null;
 
@@ -57,7 +76,7 @@ export async function reviewWebsiteAction(
       await transaction.publisherWebsite.update({
         where: { id: result.data.websiteId },
         data: {
-          approvalStatus: result.data.decision,
+          approvalStatus: result.data.decision === "APPROVED" ? "APPROVED" : result.data.decision === "REJECTED" ? "REJECTED" : "PENDING",
           rejectionReason,
           reviewedAt: new Date(),
           reviewedById: admin.id,
@@ -69,7 +88,7 @@ export async function reviewWebsiteAction(
         data: {
           publisherWebsiteId: result.data.websiteId,
           adminId: admin.id,
-          status: result.data.decision,
+          status: result.data.decision === "CHANGES_REQUESTED" ? "PENDING" : result.data.decision,
           rejectionReason,
         },
         select: { id: true },
@@ -87,7 +106,12 @@ export async function reviewWebsiteAction(
   revalidatePath(`/admin/websites/${result.data.websiteId}`);
   revalidatePath("/publisher/websites");
   revalidatePath(`/publisher/websites/${result.data.websiteId}`);
-  redirect(`/admin/websites/${result.data.websiteId}`);
+  const nextWebsite = await prisma.publisherWebsite.findFirst({
+    where: { approvalStatus: "PENDING", id: { not: result.data.websiteId } },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+  redirect(nextWebsite ? `/admin/websites/${nextWebsite.id}` : "/admin/websites/pending");
 }
 
 export async function updateUserStatusAction(

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowLeft, Bell, CheckCircle2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, Bell, CheckCircle2, Clock3 } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { PublisherServiceControls } from "@/components/publisher/PublisherServiceControls";
@@ -35,6 +35,7 @@ export default async function PublisherServiceDetailsPage({
         select: {
           websiteName: true,
           websiteUrl: true,
+          approvalStatus: true,
         },
       },
     },
@@ -43,6 +44,9 @@ export default async function PublisherServiceDetailsPage({
   if (!service) notFound();
 
   const archived = service.archivedAt !== null;
+  const approvalPending = service.website.approvalStatus === "PENDING";
+  const websiteRejected = service.website.approvalStatus === "REJECTED";
+  const websiteApproved = service.website.approvalStatus === "APPROVED";
 
   const price = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -51,15 +55,34 @@ export default async function PublisherServiceDetailsPage({
 
   const statusLabel = archived
     ? "Archived"
-    : service.isActive
+    : approvalPending
+      ? "Awaiting admin approval"
+      : websiteRejected
+        ? "Website not approved"
+    : service.isActive && websiteApproved
       ? "Active"
       : "Paused";
 
   const statusBadgeClass = archived
     ? "bg-[#fff5e9] text-[#895b27]"
-    : service.isActive
+    : approvalPending
+      ? "bg-[#fff5e9] text-[#895b27]"
+      : websiteRejected
+        ? "bg-[#fff0ed] text-[#a33d31]"
+    : service.isActive && websiteApproved
       ? "bg-[#e3f3ea] text-[#0e7a5a]"
       : "bg-[#eef1f0] text-[#5e6d66]";
+
+  const statusBannerClass = archived
+    ? "border-[#f0dfc9] bg-[#fff8ef]"
+    : approvalPending
+      ? "border-[#f0dfc9] bg-[#fff8ef]"
+      : websiteRejected
+        ? "border-[#f0d2cd] bg-[#fff4f2]"
+        : service.isActive && websiteApproved
+          ? "border-[#c7e5d5] bg-[#e5f4ec]"
+          : "border-[#dce4e0] bg-white";
+  const StatusIcon = approvalPending ? Clock3 : websiteRejected ? AlertCircle : CheckCircle2;
 
   const linkSummary =
     service.maximumLinks && service.linkType !== "NOT_APPLICABLE"
@@ -121,21 +144,19 @@ export default async function PublisherServiceDetailsPage({
         <div className="mt-5 space-y-4">
           {/* Status Banner */}
           <div
-            className={`flex flex-col gap-3 rounded-xl border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
-              archived
-                ? "border-[#f0dfc9] bg-[#fff8ef]"
-                : service.isActive
-                  ? "border-[#c7e5d5] bg-[#e5f4ec]"
-                  : "border-[#dce4e0] bg-white"
-            }`}
+            className={`flex flex-col gap-3 rounded-xl border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between ${statusBannerClass}`}
           >
             <div className="flex items-start gap-3">
-              <CheckCircle2
+              <StatusIcon
                 size={18}
                 className={`mt-0.5 shrink-0 ${
                   archived
                     ? "text-[#9c6621]"
-                    : service.isActive
+                    : approvalPending
+                      ? "text-[#9c6621]"
+                      : websiteRejected
+                        ? "text-[#a33d31]"
+                    : service.isActive && websiteApproved
                       ? "text-[#0e7a5a]"
                       : "text-[#6b7c75]"
                 }`}
@@ -152,14 +173,22 @@ export default async function PublisherServiceDetailsPage({
                 >
                   {archived
                     ? "This service is archived"
-                    : service.isActive
+                    : approvalPending
+                      ? "Your website is awaiting admin approval"
+                      : websiteRejected
+                        ? "Your website was not approved by admin"
+                    : service.isActive && websiteApproved
                       ? "Your service is live"
                       : "Your service is paused"}
                 </p>
                 <p className="mt-0.5 text-[12px] text-[#3f554d]">
                   {archived
                     ? `Archived on ${service.archivedAt?.toLocaleDateString()}. It is hidden from new orders.`
-                    : service.isActive
+                    : approvalPending
+                      ? "Advertisers cannot see or order this service until the website is approved."
+                      : websiteRejected
+                        ? "This service is hidden from advertisers because the website has not been approved. Check your website review for details."
+                    : service.isActive && websiteApproved
                       ? "Advertisers can add it to their cart or send you an offer."
                       : "Paused services stay hidden from the marketplace. Orders already paid are not affected."}
                 </p>

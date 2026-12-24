@@ -23,7 +23,8 @@ import {
   Bookmark,
 } from "lucide-react";
 import { notFound } from "next/navigation";
-import { BuyNowButton } from "@/components/advertiser/BuyNowButton";
+import { AddToCartButton } from "@/components/advertiser/CartActions";
+import { MakeOfferButton } from "@/components/advertiser/MakeOfferButton";
 import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import {
   formatServiceLinkType,
@@ -131,6 +132,14 @@ async function MarketplaceWebsiteDetails({
 
   if (!website) notFound();
 
+  const cartItems = await prisma.advertiserCartItem.findMany({
+    where: {
+      advertiserId: user.id,
+      publisherServiceId: { in: website.services.map((service) => service.id) },
+    },
+    select: { publisherServiceId: true },
+  });
+  const cartServiceIds = new Set(cartItems.map((item) => item.publisherServiceId));
   const formatPrice = (price: number, currency: string) =>
     new Intl.NumberFormat("en", {
       style: "currency",
@@ -378,10 +387,15 @@ async function MarketplaceWebsiteDetails({
                     </strong>
                   </div>
 
-                  <div className="mt-2">
-                    <BuyNowButton
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <AddToCartButton
                       serviceId={service.id}
+                      alreadyInCart={cartServiceIds.has(service.id)}
                       alreadyPurchased={purchasedServiceIds.has(service.id)}
+                    />
+                    <MakeOfferButton
+                      websiteId={website.id}
+                      serviceId={service.id}
                     />
                   </div>
                 </article>

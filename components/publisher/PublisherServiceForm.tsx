@@ -492,6 +492,7 @@ function PublisherServiceEditor({
 export function PublisherServiceForm({
   websiteId,
   websiteName = "",
+  websiteApprovalStatus = "APPROVED",
   websiteCategory,
   websiteVisits,
   domainRating,
@@ -501,6 +502,7 @@ export function PublisherServiceForm({
 }: {
   websiteId: string;
   websiteName?: string;
+  websiteApprovalStatus?: "PENDING" | "APPROVED" | "REJECTED";
   websiteCategory?: string;
   websiteVisits?: string;
   domainRating?: string | number;
@@ -513,6 +515,7 @@ export function PublisherServiceForm({
       <PublisherServiceWizard
         websiteId={websiteId}
         websiteName={websiteName}
+        websiteApprovalStatus={websiteApprovalStatus}
         currencyOptions={currencyOptions}
       />
     );

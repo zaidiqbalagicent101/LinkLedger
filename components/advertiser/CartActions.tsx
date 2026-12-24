@@ -68,7 +68,7 @@ export function AddToCartButton({
             ? "Already purchased"
             : added
               ? "In cart"
-              : "Add to Cart"}
+              : "Add to cart"}
       </button>
     </div>
   );

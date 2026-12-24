@@ -4,14 +4,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity,
-  BadgeCheck,
-  Building2,
-  CircleUserRound,
   LayoutDashboard,
   ListChecks,
   Users,
-  XCircle,
   ShieldCheck,
   CreditCard,
   Wallet,
@@ -21,44 +16,19 @@ import { logoutAction } from "@/lib/auth-actions";
 
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/websites", label: "Website reviews", icon: ListChecks },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/payouts", label: "Payout requests", icon: Wallet },
   { href: "/admin/users", label: "Manage users", icon: Users },
-  {
-    href: "/admin/users?role=PUBLISHER",
-    label: "Manage publishers",
-    icon: CircleUserRound,
-  },
-  {
-    href: "/admin/users?role=ADVERTISER",
-    label: "Manage advertisers",
-    icon: Building2,
-  },
-  {
-    href: "/admin/websites",
-    label: "Manage websites",
-    icon: Activity,
-  },
-  {
-    href: "/admin/websites/pending",
-    label: "Pending approvals",
-    icon: ListChecks,
-  },
-  {
-    href: "/admin/websites/approved",
-    label: "Approved websites",
-    icon: BadgeCheck,
-  },
-  {
-    href: "/admin/websites/rejected",
-    label: "Rejected websites",
-    icon: XCircle,
-  },
+  { href: "/admin/users?role=PUBLISHER", label: "Publishers", icon: Users },
+  { href: "/admin/users?role=ADVERTISER", label: "Advertisers", icon: Users },
 ];
 
 export function AdminShell({
+  pendingWebsiteCount = 0,
   children,
 }: {
+  pendingWebsiteCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -68,6 +38,10 @@ export function AdminShell({
 
     if (href === "/admin/dashboard") {
       return pathname === path;
+    }
+
+    if (href === "/admin/websites") {
+      return pathname === path || pathname?.startsWith(`${path}/`);
     }
 
     if (href === "/admin/users") {
@@ -118,6 +92,7 @@ export function AdminShell({
           >
             {links.map(({ href, label, icon: Icon }) => {
               const active = isActive(href);
+              const badge = href === "/admin/websites" ? pendingWebsiteCount : undefined;
 
               return (
                 <Link
@@ -139,6 +114,7 @@ export function AdminShell({
                     }`}
                   />
                   <span className="whitespace-nowrap">{label}</span>
+                  {badge !== undefined && badge > 0 && <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white">{badge}</span>}
                 </Link>
               );
             })}

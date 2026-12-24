@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Clock3,
   Check,
   CheckCircle2,
   FileText,
@@ -13,6 +14,7 @@ import {
   Link2,
   LoaderCircle,
   PenLine,
+  XCircle,
   Star,
 } from "lucide-react";
 import {
@@ -69,6 +71,7 @@ function money(value: string, currency: string) {
 export function PublisherServiceWizard({
   websiteId,
   websiteName,
+  websiteApprovalStatus,
   currencyOptions,
   websiteCategory = "Publisher service",
   websiteVisits,
@@ -77,6 +80,7 @@ export function PublisherServiceWizard({
 }: {
   websiteId: string;
   websiteName: string;
+  websiteApprovalStatus: "PENDING" | "APPROVED" | "REJECTED";
   currencyOptions: { value: string; label: string }[];
   websiteCategory?: string;
   websiteVisits?: string;
@@ -186,6 +190,10 @@ export function PublisherServiceWizard({
   const steps = ["Type", "Details and price", "Rules", "Publish"] as const;
   const displayedType =
     serviceTypeOptions.find((option) => option.value === serviceType)?.label ?? "Service";
+  const websiteApproved = websiteApprovalStatus === "APPROVED";
+  const websiteRejected = websiteApprovalStatus === "REJECTED";
+  const ApprovalIcon = websiteApproved ? CheckCircle2 : websiteRejected ? XCircle : Clock3;
+  const publishActionLabel = websiteApproved ? "Publish service" : "Save service";
   const hasStats =
     Boolean(websiteVisits) || domainRating !== undefined || domainAuthority !== undefined;
 
@@ -559,15 +567,22 @@ export function PublisherServiceWizard({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-xl border border-[#c9e6d7] bg-[#e6f4ec] px-4 py-3.5">
-              <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#0e7a5a]" />
+            <div className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 ${websiteApproved ? "border-[#c9e6d7] bg-[#e6f4ec]" : websiteRejected ? "border-[#f0d2cd] bg-[#fff4f2]" : "border-[#f0dfc9] bg-[#fff8ef]"}`}>
+              <ApprovalIcon size={17} className={`mt-0.5 shrink-0 ${websiteApproved ? "text-[#0e7a5a]" : websiteRejected ? "text-[#a33d31]" : "text-[#9c6621]"}`} />
               <div>
-                <p className="text-[13px] font-bold text-[#0e7a5a]">
-                  {websiteName} is approved
+                <p className={`text-[13px] font-bold ${websiteApproved ? "text-[#0e7a5a]" : websiteRejected ? "text-[#a33d31]" : "text-[#895b27]"}`}>
+                  {websiteApproved
+                    ? `${websiteName} is approved`
+                    : websiteRejected
+                      ? `${websiteName} is not approved by admin`
+                      : `${websiteName} is awaiting admin approval`}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[#355449]">
-                  This service appears in the marketplace as soon as you publish. On a
-                  website still in review, it waits for approval.
+                <p className={`mt-0.5 text-[12px] ${websiteApproved ? "text-[#355449]" : websiteRejected ? "text-[#844c44]" : "text-[#795e35]"}`}>
+                  {websiteApproved
+                    ? "This service appears in the marketplace as soon as you publish."
+                    : websiteRejected
+                      ? "This service will stay hidden from advertisers until your website is approved. Check your website review for details."
+                      : "You can save the service now, but advertisers cannot see or order it until your website is approved."}
                 </p>
               </div>
             </div>
@@ -697,7 +712,7 @@ export function PublisherServiceWizard({
                 className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-xs font-bold text-white hover:bg-[#0a6149] disabled:opacity-60 ${focusRing}`}
               >
                 {pending && <LoaderCircle className="animate-spin" size={14} />}
-                {pending ? "Publishing…" : "Publish service"}
+                {pending ? (websiteApproved ? "Publishing…" : "Saving…") : publishActionLabel}
               </button>
               <button
                 type="submit"

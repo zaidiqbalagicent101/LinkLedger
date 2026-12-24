@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     return Response.json({ message: "Too many payment requests. Please wait and try again." }, { status: 429 });
   }
 
-  const body = await request.json().catch(() => null) as { serviceId?: string; idempotencyKey?: string; provider?: unknown } | null;
+  const body = await request.json().catch(() => null) as { serviceId?: string; idempotencyKey?: string; provider?: unknown; brief?: unknown } | null;
   if (!body?.serviceId || !body.idempotencyKey) {
     return Response.json({ message: "Invalid purchase request." }, { status: 400 });
   }
@@ -19,6 +19,16 @@ export async function POST(request: Request) {
   formData.set("serviceId", body.serviceId);
   formData.set("idempotencyKey", body.idempotencyKey);
   formData.set("provider", String(body.provider ?? "RAZORPAY"));
+  if (body.brief !== undefined) {
+    if (typeof body.brief !== "object" || body.brief === null || Array.isArray(body.brief)) {
+      return Response.json({ message: "Invalid brief." }, { status: 400 });
+    }
+    for (const key of ["topic", "targetUrl", "anchorText", "contentRequirements", "additionalInstructions"]) {
+      const value = (body.brief as Record<string, unknown>)[key];
+      if (typeof value !== "string") return Response.json({ message: "Invalid brief." }, { status: 400 });
+      formData.set(key, value);
+    }
+  }
   const result = await buyPublisherServiceAction(undefined, formData, request.headers.get("origin"));
   if (result.checkout) return Response.json(result);
   return Response.json(result, { status: 409 });

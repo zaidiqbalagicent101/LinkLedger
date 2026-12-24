@@ -51,6 +51,7 @@ export async function POST(request: Request) {
     select: {
       id: true,
       paymentStatus: true,
+      publisherServiceId: true,
       paymentAttempts: {
         where: { provider: "STRIPE" },
         orderBy: { createdAt: "desc" },
@@ -113,6 +114,14 @@ export async function POST(request: Request) {
           failureMessage: null,
         },
       });
+      if (order.publisherServiceId) {
+        await transaction.advertiserCartItem.deleteMany({
+          where: {
+            advertiserId: user.id,
+            publisherServiceId: order.publisherServiceId,
+          },
+        });
+      }
       await recordCapturedPublisherEarning(transaction, order.id, attempt.id);
     });
 

@@ -67,6 +67,14 @@ export async function POST(request: Request) {
               await prisma.$transaction(async (transaction) => {
                 await transaction.order.update({ where: { id: attempt.orderId }, data: { paymentStatus: "PAID", razorpayPaymentId: paymentId, paymentAmount: attempt.amount, paymentCurrency: attempt.currency, paymentCapturedAt: new Date(), paymentUpdatedAt: new Date(), paymentFailureCode: null, paymentFailureMessage: null } });
                 await transaction.paymentAttempt.update({ where: { id: attempt.id }, data: { razorpayPaymentId: paymentId, status: "PAID", lastVerifiedAt: new Date() } });
+                if (attempt.order.publisherServiceId) {
+                  await transaction.advertiserCartItem.deleteMany({
+                    where: {
+                      advertiserId: attempt.order.advertiserId,
+                      publisherServiceId: attempt.order.publisherServiceId,
+                    },
+                  });
+                }
                 await recordCapturedPublisherEarning(transaction, attempt.orderId, attempt.id);
               });
             } catch (error) {

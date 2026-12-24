@@ -1,450 +1,327 @@
-
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
-  ArrowLeft,
   ArrowUpRight,
-  Inbox,
-  Globe2,
-  CalendarDays,
-  Wallet,
-  FileText,
+  Bell,
   MessageSquareText,
-  CheckCircle2,
-  Clock3,
-  XCircle,
-  Handshake,
+  ShoppingCart,
 } from "lucide-react";
 import {
   AdvertiserCancelRequestForm,
   AdvertiserProposalResponseForm,
 } from "@/components/CollaborationForms";
-import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
-import { formatServiceType } from "@/components/publisher/service-options";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export default function AdvertiserRequestsPage() {
+const COUNTER_OFFER_WINDOW_MS = 5 * 24 * 60 * 60 * 1000;
+
+export default function AdvertiserRequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ requestId?: string | string[] }>;
+}) {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen animate-pulse bg-[#f6f8f7]" />
-      }
-    >
-      <AdvertiserRequestsContent />
+    <Suspense fallback={<main className="min-h-full animate-pulse bg-[#f3f7f4]" />}>
+      <AdvertiserRequestsContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdvertiserRequestsContent() {
+async function AdvertiserRequestsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ requestId?: string | string[] }>;
+}) {
   await connection();
-
   const user = await requireRole("ADVERTISER");
+  const [query, requests] = await Promise.all([
+    searchParams,
+    prisma.collaborationRequest.findMany({
+      where: { advertiserId: user.id },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        publisherWebsiteId: true,
+        publisherServiceId: true,
+        websiteNameSnapshot: true,
+        websiteUrlSnapshot: true,
+        serviceNameSnapshot: true,
+        originalPrice: true,
+        originalCurrency: true,
+        topic: true,
+        proposedBudget: true,
+        proposedCurrency: true,
+        additionalInstructions: true,
+        status: true,
+        publisherResponse: true,
+        revisedPrice: true,
+        revisedCurrency: true,
+        revisedTerms: true,
+        revisedAt: true,
+        createdAt: true,
+        website: {
+          select: { publisherProfile: { select: { publisherName: true } } },
+        },
+        service: {
+          select: {
+            deliveryTimeDays: true,
+            isActive: true,
+            archivedAt: true,
+          },
+        },
+      },
+    }),
+  ]);
 
-  const requests = await prisma.collaborationRequest.findMany({
-    where: { advertiserId: user.id },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      websiteNameSnapshot: true,
-      websiteUrlSnapshot: true,
-      serviceNameSnapshot: true,
-      serviceTypeSnapshot: true,
-      originalPrice: true,
-      originalCurrency: true,
-      topic: true,
-      targetUrl: true,
-      anchorText: true,
-      proposedBudget: true,
-      proposedCurrency: true,
-      contentRequirements: true,
-      additionalInstructions: true,
-      status: true,
-      publisherResponse: true,
-      revisedPrice: true,
-      revisedCurrency: true,
-      revisedTerms: true,
-      revisedAt: true,
-      acceptedAt: true,
-      createdAt: true,
-    },
-  });
+  const requestedId = Array.isArray(query.requestId) ? query.requestId[0] : query.requestId;
+  const canRespond = (request: (typeof requests)[number]) =>
+    request.status === "NEGOTIATION" &&
+    request.revisedPrice !== null;
+  const featuredRequest =
+    requests.find((request) => request.id === requestedId && canRespond(request)) ??
+    requests.find(canRespond);
+  const otherRequests = featuredRequest
+    ? requests.filter((request) => request.id !== featuredRequest.id)
+    : requests;
 
-  const statusStyles: Record<string, string> = {
-    PENDING: "border-amber-200 bg-amber-50 text-amber-700",
-    ACCEPTED: "border-green-200 bg-green-50 text-green-700",
-    REJECTED: "border-red-200 bg-red-50 text-red-700",
-    NEGOTIATION: "border-blue-200 bg-blue-50 text-blue-700",
-    CANCELLED: "border-gray-200 bg-gray-100 text-gray-600",
+  const statusLabel: Record<string, string> = {
+    PENDING: "Waiting for publisher",
+    ACCEPTED: "Accepted",
+    REJECTED: "Declined",
+    NEGOTIATION: "Counter-offer",
+    CANCELLED: "Cancelled",
   };
-
-  const statusIcons: Record<string, typeof Clock3> = {
-    PENDING: Clock3,
-    ACCEPTED: CheckCircle2,
-    REJECTED: XCircle,
-    NEGOTIATION: Handshake,
-    CANCELLED: XCircle,
+  const statusClass: Record<string, string> = {
+    PENDING: "bg-[#edf1f2] text-[#52636b]",
+    ACCEPTED: "bg-[#e6f4eb] text-[#16734e]",
+    REJECTED: "bg-[#fde9e7] text-[#b42318]",
+    NEGOTIATION: "bg-[#fff2d8] text-[#98620d]",
+    CANCELLED: "bg-[#edf1ee] text-[#68776f]",
   };
 
   return (
-    <main className="min-h-screen bg-[#f6f8f7] text-[#12211c] antialiased">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e5eae8] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] w-[calc(100%-40px)] max-w-[1040px] items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight"
-          >
-            <span className="grid size-8 place-items-center rounded-lg bg-[#0e7a5a] text-[17px] text-white">
-              L
-            </span>
-            LinkLedger
+    <main className="min-h-full bg-[#f3f7f4] px-4 py-5 text-[#17251f] antialiased sm:px-6 lg:px-8">
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="text-[25px] font-bold tracking-[-0.5px]">Requests</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link href="/advertiser/marketplace" className="inline-flex min-h-10 items-center rounded-lg border border-[#dce5df] bg-white px-3 text-[11px] font-semibold text-[#34443d] hover:bg-[#f8faf8] sm:px-4 sm:text-[12px]">
+            Find websites
           </Link>
-
-          <AdvertiserAccountMenu />
+          <Link href="/advertiser/cart" aria-label="Shopping cart" className="grid size-10 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#52645d] hover:text-[#0e7a5a]">
+            <ShoppingCart size={16} />
+          </Link>
+          <Link href="/advertiser/notifications" aria-label="Notifications" className="grid size-10 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#52645d] hover:text-[#0e7a5a]">
+            <Bell size={16} />
+          </Link>
         </div>
       </header>
 
-      {/* Main Content */}
-      <section className="mx-auto w-[calc(100%-40px)] max-w-[1040px] py-9 sm:py-12">
-        {/* Breadcrumb */}
-        <Link
-          href="/advertiser/dashboard"
-          className="mb-7 inline-flex items-center gap-2 text-[13px] font-medium text-[#82918b] transition-colors hover:text-[#0e7a5a]"
-        >
-          <ArrowLeft size={15} />
-          Advertiser dashboard
-        </Link>
+      {featuredRequest && (
+        <FeaturedCounterOffer
+          request={featuredRequest}
+          formatPrice={formatPrice}
+          offerHref={getOfferHref(featuredRequest)}
+        />
+      )}
 
-        {/* Page Heading */}
-        <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dcebe3] bg-[#eaf5ef] px-3 py-1 text-[11px] font-semibold text-[#0a6149]">
-              <Handshake size={13} />
-              Advertiser workspace
-            </span>
-
-            <h1 className="mt-4 text-[30px] font-semibold tracking-[-1px] sm:text-[36px]">
-              My requests
-            </h1>
-
-            <p className="mt-2 text-sm leading-relaxed text-[#5f6f69]">
-              Track your collaboration requests and publisher responses.
-            </p>
+      {otherRequests.length > 0 ? (
+        <section className="mt-5 overflow-hidden rounded-xl border border-[#dfe7e2] bg-white">
+          <div className="grid min-w-[660px] grid-cols-[minmax(0,1.7fr)_140px_190px_120px] items-center gap-4 border-b border-[#e7ede9] bg-[#f2f7f4] px-4 py-3 text-[10px] font-semibold text-[#718078] sm:px-5">
+            <h2>Other requests</h2>
+            <span className="text-right">Your offer</span>
+            <span>Status</span>
+            <span />
           </div>
+          <div className="overflow-x-auto">
+            <div className="min-w-[660px] divide-y divide-[#edf1ee]">
+              {otherRequests.map((request) => {
+                const serviceAvailable = Boolean(
+                  request.publisherWebsiteId &&
+                    request.publisherServiceId &&
+                    request.service?.isActive &&
+                    !request.service.archivedAt,
+                );
+                const offerHref = getOfferHref(request);
 
-          <Link
-            href="/advertiser/marketplace"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0e7a5a] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0a6149]"
-          >
-            Browse marketplace
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-
-        {/* Request Summary */}
-        <div className="mb-7 flex items-center justify-between rounded-xl border border-[#e5eae8] bg-white px-5 py-4">
-          <div>
-            <p className="text-xs text-[#82918b]">Total collaboration requests</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {requests.length}
-            </p>
-          </div>
-          <div className="grid size-11 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-            <Inbox size={21} />
-          </div>
-        </div>
-
-        {/* Request List */}
-        {requests.length ? (
-          <div className="flex flex-col gap-5">
-            {requests.map((request) => {
-              const StatusIcon = statusIcons[request.status] ?? Clock3;
-
-              return (
-                <article
-                  key={request.id}
-                  className="overflow-hidden rounded-xl border border-[#e5eae8] bg-white shadow-[0_8px_30px_-25px_rgba(18,33,28,0.2)]"
-                >
-                  {/* Request Header */}
-                  <div className="flex flex-col justify-between gap-4 border-b border-[#edf1ee] p-5 sm:flex-row sm:items-start sm:px-6 sm:py-5">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#e7f4ed] text-[#0e7a5a]">
-                        <Globe2 size={21} />
-                      </div>
-
+                return (
+                  <div key={request.id} className="grid min-w-[660px] grid-cols-[minmax(0,1.7fr)_140px_190px_120px] items-center gap-4 px-4 py-3 sm:px-5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <WebsiteMark name={request.websiteNameSnapshot} />
                       <div className="min-w-0">
-                        <a
-                          href={request.websiteUrlSnapshot}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex max-w-full items-center gap-1 break-all text-[16px] font-semibold text-[#203d33] transition-colors hover:text-[#0e7a5a]"
-                        >
-                          {request.websiteNameSnapshot}
-                          <ArrowUpRight size={14} className="shrink-0" />
-                        </a>
-
-                        <p className="mt-1 break-words text-[12px] text-[#78847e]">
-                          {request.serviceNameSnapshot}
-                          {" · "}
-                          {formatServiceType(request.serviceTypeSnapshot)}
-                        </p>
-
-                        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#82918b]">
-                          <CalendarDays size={13} />
-                          Submitted {request.createdAt.toLocaleDateString()}
-                        </p>
+                        <p className="truncate text-[11px] font-semibold">{request.topic}</p>
+                        <p className="truncate text-[10px] text-[#718078]">{request.websiteNameSnapshot}, {request.serviceNameSnapshot}</p>
                       </div>
                     </div>
-
-                    <span
-                      className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
-                        statusStyles[request.status] ??
-                        "border-gray-200 bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      <StatusIcon size={13} />
-                      {request.status.toLowerCase()}
+                    <p className="text-right text-[11px] font-semibold tabular-nums">{formatPrice(Number(request.proposedBudget), request.proposedCurrency)}</p>
+                    <span className={`w-fit rounded-full px-2.5 py-1 text-[10px] font-semibold ${statusClass[request.status] ?? "bg-[#edf1ee] text-[#68776f]"}`}>
+                      {statusLabel[request.status] ?? request.status}
                     </span>
-                  </div>
-
-                  {/* Request Details */}
-                  <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-                    <div className="min-w-0 p-5 sm:p-6">
-                      <div className="mb-5 flex items-center gap-2">
-                        <FileText size={17} className="text-[#0e7a5a]" />
-                        <h2 className="text-sm font-semibold">
-                          Request details
-                        </h2>
-                      </div>
-
-                      <dl className="grid gap-4 sm:grid-cols-2">
-                        <div className="min-w-0">
-                          <dt className="text-xs text-[#82918b]">Topic</dt>
-                          <dd className="mt-1.5 break-words text-sm font-semibold text-[#203d33]">
-                            {request.topic}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="text-xs text-[#82918b]">Submitted</dt>
-                          <dd className="mt-1.5 text-sm font-semibold text-[#203d33]">
-                            {request.createdAt.toLocaleDateString()}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="text-xs text-[#82918b]">Listed price</dt>
-                          <dd className="mt-1.5 text-sm font-semibold tabular-nums text-[#203d33]">
-                            {new Intl.NumberFormat("en", {
-                              style: "currency",
-                              currency: request.originalCurrency,
-                            }).format(Number(request.originalPrice))}
-                          </dd>
-                        </div>
-
-                        <div>
-                          <dt className="text-xs text-[#82918b]">Proposed budget</dt>
-                          <dd className="mt-1.5 text-sm font-semibold tabular-nums text-[#0e7a5a]">
-                            {new Intl.NumberFormat("en", {
-                              style: "currency",
-                              currency: request.proposedCurrency,
-                            }).format(Number(request.proposedBudget))}
-                          </dd>
-                        </div>
-
-                        <div className="min-w-0 border-t border-[#edf1ee] pt-4 sm:col-span-2">
-                          <dt className="text-xs text-[#82918b]">
-                            Target URL and anchor text
-                          </dt>
-                          <dd className="mt-2 flex min-w-0 flex-col items-start gap-2">
-                            <a
-                              href={request.targetUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex max-w-full items-center gap-1 break-all text-sm font-medium text-[#0e7a5a] hover:underline"
-                            >
-                              {request.targetUrl}
-                              <ArrowUpRight size={13} className="shrink-0" />
-                            </a>
-                            <span className="break-words text-sm text-[#5f6f69]">
-                              {request.anchorText}
-                            </span>
-                          </dd>
-                        </div>
-
-                        <div className="border-t border-[#edf1ee] pt-4 sm:col-span-2">
-                          <dt className="text-xs text-[#82918b]">
-                            Content requirements
-                          </dt>
-                          <dd className="mt-2 whitespace-pre-wrap text-sm leading-[1.75] text-[#5f6f69]">
-                            {request.contentRequirements}
-                          </dd>
-                        </div>
-
-                        {request.additionalInstructions && (
-                          <div className="border-t border-[#edf1ee] pt-4 sm:col-span-2">
-                            <dt className="text-xs text-[#82918b]">
-                              Additional instructions
-                            </dt>
-                            <dd className="mt-2 whitespace-pre-wrap text-sm leading-[1.75] text-[#5f6f69]">
-                              {request.additionalInstructions}
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
+                    <div className="flex justify-end">
+                      {request.status === "PENDING" ? (
+                        <AdvertiserCancelRequestForm requestId={request.id} />
+                      ) : serviceAvailable && (request.status === "REJECTED" || request.status === "CANCELLED") ? (
+                        <Link href={offerHref} className="text-[10px] font-semibold text-[#0e7a5a] hover:underline">Send a new offer</Link>
+                      ) : request.status === "NEGOTIATION" && canRespond(request) ? (
+                        <Link href={`/advertiser/requests?requestId=${request.id}#counter-offer`} className="inline-flex min-h-9 items-center rounded-lg border border-[#dce7e0] px-3 text-[10px] font-semibold hover:bg-[#f6f8f7]">Review</Link>
+                      ) : null}
                     </div>
-
-                    {/* Publisher Response */}
-                    <div className="min-w-0 border-t border-[#e5eae8] bg-[#fbfcfb] p-5 sm:p-6 lg:border-l lg:border-t-0">
-                      <div className="flex items-center gap-2">
-                        <MessageSquareText
-                          size={17}
-                          className="text-[#0e7a5a]"
-                        />
-                        <h2 className="text-sm font-semibold">
-                          Publisher response
-                        </h2>
-                      </div>
-
-                      {request.publisherResponse ? (
-                        <p className="mt-3 whitespace-pre-wrap text-sm leading-[1.75] text-[#5f6f69]">
-                          {request.publisherResponse}
-                        </p>
-                      ) : (
-                        <div className="mt-4 rounded-lg border border-dashed border-[#dce5df] bg-white p-4">
-                          <p className="text-sm text-[#82918b]">
-                            No response yet.
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-[#a0aaa4]">
-                            The publisher's response will appear here.
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Revised Proposal */}
-                      {request.status === "NEGOTIATION" &&
-                        request.revisedPrice !== null && (
-                          <div className="mt-5 rounded-xl border border-[#dce5df] bg-white p-4">
-                            <div className="flex items-center gap-2">
-                              <Handshake
-                                size={16}
-                                className="text-[#0e7a5a]"
-                              />
-                              <p className="text-xs font-bold uppercase tracking-wide text-[#0a6149]">
-                                Revised proposal
-                              </p>
-                            </div>
-
-                            <p className="mt-3 text-[23px] font-semibold tabular-nums text-[#203d33]">
-                              {new Intl.NumberFormat("en", {
-                                style: "currency",
-                                currency:
-                                  request.revisedCurrency ??
-                                  request.originalCurrency,
-                              }).format(Number(request.revisedPrice))}
-                            </p>
-
-                            {request.revisedTerms && (
-                              <p className="mt-3 whitespace-pre-wrap border-t border-[#edf1ee] pt-3 text-sm leading-[1.75] text-[#5f6f69]">
-                                {request.revisedTerms}
-                              </p>
-                            )}
-
-                            {request.revisedAt && (
-                              <p className="mt-3 text-[11px] text-[#89948e]">
-                                Received {request.revisedAt.toLocaleDateString()}
-                              </p>
-                            )}
-
-                            <div className="mt-4 border-t border-[#edf1ee] pt-4">
-                              <AdvertiserProposalResponseForm
-                                requestId={request.id}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                      {/* Cancel Request */}
-                      {["PENDING", "NEGOTIATION"].includes(request.status) && (
-                        <div className="mt-5 border-t border-[#e5eae8] pt-4">
-                          <AdvertiserCancelRequestForm
-                            requestId={request.id}
-                          />
-                        </div>
-                      )}
-
-                      {/* Accepted Status */}
-                      {request.status === "ACCEPTED" &&
-                        request.acceptedAt && (
-                          <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#dcebe3] bg-[#eaf5ef] p-3 text-xs font-medium text-[#0a6149]">
-                            <CheckCircle2 size={15} />
-                            Accepted {request.acceptedAt.toLocaleDateString()}
-                          </div>
-                        )}
-                    </div>
+                    {request.status === "NEGOTIATION" && request.revisedTerms && (
+                      <div className="col-span-4 -mt-2 pl-12 text-[10px] leading-5 text-[#718078]">{request.revisedTerms}</div>
+                    )}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          /* Empty State */
-          <div className="rounded-xl border border-dashed border-[#cbd7cf] bg-white px-6 py-14 text-center">
-            <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#e7f4ed] text-[#0e7a5a]">
-              <Inbox size={27} />
+                );
+              })}
             </div>
-
-            <h2 className="mt-5 text-xl font-semibold text-[#12211c]">
-              No requests yet
-            </h2>
-
-            <p className="mx-auto mt-2 max-w-[390px] text-sm leading-relaxed text-[#78847e]">
-              You haven't started any collaborations yet. Explore the
-              marketplace and choose an active publisher service to get started.
-            </p>
-
-            <Link
-              href="/advertiser/marketplace"
-              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0e7a5a] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0a6149]"
-            >
-              Browse available services
-              <ArrowUpRight size={15} />
-            </Link>
           </div>
-        )}
-
-        <Link
-          href="/advertiser/dashboard"
-          className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#5f6f69] transition-colors hover:text-[#0e7a5a]"
-        >
-          <ArrowLeft size={15} />
-          Back to dashboard
-        </Link>
-      </section>
-
-      {/* Footer */}
-      <footer className="mt-10 border-t border-[#e5eae8] bg-white">
-        <div className="mx-auto flex w-[calc(100%-40px)] max-w-[1040px] flex-col justify-between gap-2 py-6 text-[13px] text-[#82918b] sm:flex-row">
-          <span>© 2026 LinkLedger</span>
-
-          <div className="flex items-center gap-5">
-            <Link
-              href="/advertiser/marketplace"
-              className="transition-colors hover:text-[#0e7a5a]"
-            >
-              Marketplace
-            </Link>
-            <Link
-              href="/advertiser/dashboard"
-              className="transition-colors hover:text-[#0e7a5a]"
-            >
-              Dashboard
-            </Link>
-          </div>
-        </div>
-      </footer>
+        </section>
+      ) : !featuredRequest ? (
+        <section className="rounded-xl border border-dashed border-[#cbdcd1] bg-white px-6 py-14 text-center">
+          <div className="mx-auto grid size-12 place-items-center rounded-xl bg-[#edf6f0] text-[#0e7a5a]"><MessageSquareText size={22} /></div>
+          <h2 className="mt-4 text-[15px] font-semibold">No requests yet</h2>
+          <p className="mt-1 text-[12px] text-[#718078]">Offers and publisher replies will appear here.</p>
+          <Link href="/advertiser/marketplace" className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0e7a5a] px-3 text-[11px] font-semibold text-white hover:bg-[#0a6149]">Find websites <ArrowUpRight size={13} /></Link>
+        </section>
+      ) : null}
     </main>
   );
+}
+
+function FeaturedCounterOffer({
+  request,
+  formatPrice,
+  offerHref,
+}: {
+  request: {
+    id: string;
+    publisherWebsiteId: string | null;
+    publisherServiceId: string | null;
+    websiteNameSnapshot: string;
+    serviceNameSnapshot: string;
+    originalPrice: unknown;
+    originalCurrency: string;
+    topic: string;
+    proposedBudget: unknown;
+    proposedCurrency: string;
+    additionalInstructions: string;
+    publisherResponse: string | null;
+    revisedPrice: unknown;
+    revisedCurrency: string | null;
+    revisedTerms: string | null;
+    revisedAt: Date | null;
+    service: { deliveryTimeDays: number } | null;
+    website: { publisherProfile: { publisherName: string } } | null;
+  };
+  formatPrice: (amount: number, currency: string) => string;
+  offerHref: string;
+}) {
+  const requestedDelivery = request.additionalInstructions.match(/Requested delivery:\s*(\d{1,3})\s*days/i)?.[1];
+  const revisedDelivery = request.revisedTerms?.match(/(\d{1,3})\s*days?/i)?.[1] ?? requestedDelivery;
+  const revisedCurrency = request.revisedCurrency ?? request.originalCurrency;
+  const expiry = request.revisedAt
+    ? new Date(request.revisedAt.getTime() + COUNTER_OFFER_WINDOW_MS)
+    : null;
+
+  return (
+    <article id="counter-offer" className="rounded-xl border border-[#dfe7e2] bg-white p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <WebsiteMark name={request.websiteNameSnapshot} />
+          <div className="min-w-0">
+            <h2 className="truncate text-[12px] font-semibold">{request.topic}</h2>
+            <p className="truncate text-[10px] text-[#718078]">{request.websiteNameSnapshot}, {request.serviceNameSnapshot}</p>
+          </div>
+        </div>
+        <span className="shrink-0 rounded-full bg-[#fff2d8] px-2.5 py-1 text-[10px] font-semibold text-[#98620d]">Counter-offer</span>
+      </div>
+
+      <div className="mt-3 overflow-hidden rounded-xl border border-[#dfe7e2]">
+        <div className="grid grid-cols-4 items-center gap-2 bg-[#f2f7f4] px-3 py-2 text-[9px] font-semibold text-[#718078] sm:px-4 sm:text-[10px]">
+          <span />
+          <span className="text-right">Listed</span>
+          <span className="text-right">You offered</span>
+          <span className="text-right">They propose</span>
+        </div>
+        <ComparisonRow
+          label="Price"
+          listed={formatPrice(Number(request.originalPrice), request.originalCurrency)}
+          offered={formatPrice(Number(request.proposedBudget), request.proposedCurrency)}
+          proposed={formatPrice(Number(request.revisedPrice), revisedCurrency)}
+        />
+        <ComparisonRow
+          label="Delivery"
+          listed={request.service ? `${request.service.deliveryTimeDays} days` : "—"}
+          offered={requestedDelivery ? `${requestedDelivery} days` : "—"}
+          proposed={revisedDelivery ? `${revisedDelivery} days` : "—"}
+          last
+        />
+      </div>
+
+      {request.publisherResponse && (
+        <div className="mt-3 max-w-[560px] rounded-xl bg-[#edf5f0] px-3.5 py-2.5 text-[11px] leading-5 text-[#34443d]">
+          <p className="whitespace-pre-wrap">{request.publisherResponse}</p>
+        </div>
+      )}
+      <p className="mt-1.5 text-[10px] text-[#718078]">
+        {request.website?.publisherProfile.publisherName ?? "Publisher"}{request.revisedAt ? `, ${request.revisedAt.toLocaleDateString("en", { day: "numeric", month: "long" })}` : ""}
+      </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <AdvertiserProposalResponseForm
+          requestId={request.id}
+          acceptLabel={`Accept ${formatPrice(Number(request.revisedPrice), revisedCurrency)}`}
+          rejectLabel="Decline"
+        />
+        {request.publisherWebsiteId && request.publisherServiceId && (
+          <Link href={offerHref} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#dce7e0] px-3 text-[11px] font-semibold text-[#34443d] hover:bg-[#f6f8f7]">Send another offer</Link>
+        )}
+      </div>
+      {expiry && <p className="mt-3 text-[10px] text-[#718078]">This offer expires on {expiry.toLocaleDateString("en", { day: "numeric", month: "long" })}.</p>}
+    </article>
+  );
+}
+
+function ComparisonRow({
+  label,
+  listed,
+  offered,
+  proposed,
+  last = false,
+}: {
+  label: string;
+  listed: string;
+  offered: string;
+  proposed: string;
+  last?: boolean;
+}) {
+  return (
+    <div className={`grid grid-cols-4 items-center gap-2 px-3 py-2.5 text-[10px] sm:px-4 sm:text-[11px] ${last ? "" : "border-b border-[#edf1ee]"}`}>
+      <span className="font-medium text-[#34443d]">{label}</span>
+      <span className="text-right tabular-nums">{listed}</span>
+      <span className="text-right tabular-nums">{offered}</span>
+      <span className="text-right font-bold tabular-nums">{proposed}</span>
+    </div>
+  );
+}
+
+function WebsiteMark({ name }: { name: string }) {
+  return <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#dcefe4] text-[10px] font-bold text-[#0e7a5a]">{name.trim().slice(0, 2).toUpperCase()}</span>;
+}
+
+function getOfferHref(request: {
+  publisherWebsiteId: string | null;
+  publisherServiceId: string | null;
+}) {
+  return request.publisherWebsiteId && request.publisherServiceId
+    ? `/advertiser/marketplace/${request.publisherWebsiteId}/offer/${request.publisherServiceId}`
+    : "/advertiser/marketplace";
+}
+
+function formatPrice(amount: number, currency: string) {
+  return new Intl.NumberFormat("en", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
