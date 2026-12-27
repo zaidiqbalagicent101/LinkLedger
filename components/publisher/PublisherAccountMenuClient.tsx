@@ -6,6 +6,7 @@ import {
   Globe2,
   Inbox,
   LogOut,
+  Settings,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -17,6 +18,7 @@ const menuItems = [
   { href: "/publisher/orders", label: "Orders", icon: Inbox },
   { href: "/publisher/wallet", label: "Wallet", icon: Wallet },
   { href: "/publisher/onboarding", label: "Edit profile", icon: UserRound },
+  { href: "/publisher/settings", label: "Settings", icon: Settings },
 ];
 
 export function PublisherAccountMenuClient() {

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,21 +6,20 @@ import {
   LayoutDashboard,
   ListChecks,
   Users,
-  ShieldCheck,
   CreditCard,
   Wallet,
   LogOut,
+  Scale,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
 
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/websites", label: "Website reviews", icon: ListChecks },
-  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/disputes", label: "Disputes", icon: Scale },
   { href: "/admin/payouts", label: "Payout requests", icon: Wallet },
-  { href: "/admin/users", label: "Manage users", icon: Users },
-  { href: "/admin/users?role=PUBLISHER", label: "Publishers", icon: Users },
-  { href: "/admin/users?role=ADVERTISER", label: "Advertisers", icon: Users },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/users", label: "Users", icon: Users },
 ];
 
 export function AdminShell({
@@ -123,22 +121,6 @@ export function AdminShell({
 
         {/* Sidebar Footer */}
         <div className="mt-auto border-t border-white/10 p-4 sm:p-5">
-          {/* Admin Information */}
-          <div className="mb-4 hidden items-center gap-3 rounded-lg bg-white/[0.06] p-3 lg:flex">
-            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1c4939] text-[#b7d6c7]">
-              <ShieldCheck size={18} />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-white">
-                Administrator console
-              </p>
-              <p className="mt-0.5 text-[10px] text-[#91afa1]">
-                Secure workspace
-              </p>
-            </div>
-          </div>
-
           {/* Logout */}
           <form action={logoutAction}>
             <button

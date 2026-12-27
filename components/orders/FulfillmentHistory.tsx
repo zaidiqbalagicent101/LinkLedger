@@ -71,7 +71,7 @@ export function FulfillmentHistory({ events }: { events: FulfillmentHistoryItem[
 
                 {event.feedback && (
                   <div className="mt-3 border-l-2 border-amber-400 bg-amber-50/70 px-3 py-2.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-800">Revision feedback</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-800">{event.type === "REVISION_REQUESTED" ? "Revision feedback" : "Note to advertiser"}</p>
                     <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#5f5140]">{event.feedback}</p>
                   </div>
                 )}

@@ -10,6 +10,8 @@ LinkLedger connects advertisers and publishers for sponsored content partnership
 4. Apply the checked-in migrations with `npm run db:migrate`.
 5. Start the app with `npm run dev`.
 
+Password-reset emails require `EMAIL_HOST`, `EMAIL_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. Reset links use the host and protocol serving the password-reset request (including trusted proxy `x-forwarded-host` and `x-forwarded-proto` headers). Set `APP_BASE_URL` to the canonical public origin as a fallback when the hosting proxy does not provide those headers. Restart the server after changing environment variables. Local development defaults to `http://localhost:3000` when no host is available.
+
 Create the first admin only after the database migration is applied: set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 16 characters), then run `npm run db:seed:admin`. The seed refuses to promote an existing non-admin account and does not update an existing admin.
 
 Advertiser and publisher accounts share the `User` table. Login sessions are stored in the database and protected by encrypted, HTTP-only cookies. Set a strong `SESSION_PASSWORD` in every production environment; the development fallback must never be used in production.

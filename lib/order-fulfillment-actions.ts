@@ -32,6 +32,7 @@ const contentSubmissionSchema = z.object({
   orderId: orderIdSchema,
   contentUrl: optionalHttpUrl,
   contentText: z.string().trim().max(100000, "Content must be 100,000 characters or fewer.").optional().transform((value) => value || null),
+  feedback: z.string().trim().max(5000, "The note must be 5,000 characters or fewer.").optional().transform((value) => value || null),
 }).superRefine((data, context) => {
   if (!data.contentUrl && !data.contentText) {
     context.addIssue({ code: "custom", path: ["contentText"], message: "Provide a content URL, article text, or both." });
@@ -139,6 +140,42 @@ export async function startPublisherOrderAction(
   return changed ? { message: "Order started." } : conflictMessage();
 }
 
+export async function requestPublisherOrderCancellationAction(
+  _previousState: FulfillmentActionState | undefined,
+  formData: FormData,
+): Promise<FulfillmentActionState> {
+  const publisher = await requirePublisherProfile();
+  const parsed = z.object({
+    orderId: orderIdSchema,
+    reason: z.string().trim().min(1, "Explain why you need to cancel.").max(2000),
+  }).safeParse({
+    orderId: formData.get("orderId"),
+    reason: formData.get("reason"),
+  });
+  if (!parsed.success) return fieldErrors(parsed.error);
+
+  const changed = await prisma.order.updateMany({
+    where: {
+      id: parsed.data.orderId,
+      paymentStatus: "PAID",
+      status: { in: ["CONFIRMED", "IN_PROGRESS", "CONTENT_SUBMITTED", "REVISION_REQUESTED", "APPROVED", "PUBLISHED"] },
+      website: { is: { publisherProfile: { is: { userId: publisher.id } } } },
+    },
+    data: {
+      status: "CANCELLATION_REQUESTED",
+      cancellationReason: parsed.data.reason,
+      cancellationRequestedAt: new Date(),
+    },
+  });
+
+  if (changed.count !== 1) return conflictMessage();
+  revalidatePath("/publisher/orders");
+  revalidatePath("/admin/disputes");
+  revalidatePath(`/publisher/orders/${parsed.data.orderId}`);
+  revalidatePath(`/advertiser/orders/${parsed.data.orderId}`);
+  return { message: "Cancellation request sent for review." };
+}
+
 export async function submitPublisherContentAction(
   _previousState: FulfillmentActionState | undefined,
   formData: FormData,
@@ -156,6 +193,7 @@ export async function submitPublisherContentAction(
       type: "CONTENT_SUBMITTED",
       contentUrl: parsed.data.contentUrl,
       contentText: parsed.data.contentText,
+      feedback: parsed.data.feedback,
     }],
   });
   return changed ? { message: "Content submitted to the advertiser." } : conflictMessage();

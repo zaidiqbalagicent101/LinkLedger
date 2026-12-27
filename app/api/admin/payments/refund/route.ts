@@ -10,6 +10,7 @@ import { recordPublisherRefundDeduction } from "@/lib/publisher-wallet";
 const schema = z.object({
   orderId: z.string().cuid(),
   amountMinor: z.number().int().positive().optional(),
+  reason: z.string().trim().min(1).max(500).optional(),
 });
 
 export async function POST(request: Request) {
@@ -34,7 +35,9 @@ export async function POST(request: Request) {
   }
 
   const amount = body.data.amountMinor;
-  if (amount && order.paymentAmount && amount > order.paymentAmount) {
+  const isFullRefund = !amount || Boolean(order.paymentAmount && amount >= order.paymentAmount);
+
+  if (!isFullRefund && amount && order.paymentAmount && amount > order.paymentAmount) {
     return Response.json({ message: "Refund amount exceeds the captured payment.", }, { status: 400 });
   }
 
@@ -56,11 +59,15 @@ export async function POST(request: Request) {
       await prisma.$transaction(async (transaction) => {
         await transaction.order.update({
           where: { id: order.id },
-          data: { paymentStatus: "REFUNDED", stripeRefundId: refund.id, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() },
+          data: isFullRefund
+            ? { paymentStatus: "REFUNDED", stripeRefundId: refund.id, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() }
+            : { paymentStatus: "PAID", paymentUpdatedAt: new Date() },
         });
         await transaction.paymentAttempt.update({
           where: { id: attempt.id },
-          data: { status: "REFUNDED", lastVerifiedAt: new Date() },
+          data: isFullRefund
+            ? { status: "REFUNDED", lastVerifiedAt: new Date() }
+            : { status: "PAID", lastVerifiedAt: new Date() },
         });
         if (refund.status === "succeeded") {
           await recordPublisherRefundDeduction(transaction, {
@@ -91,8 +98,18 @@ export async function POST(request: Request) {
     const refund = await getRazorpayClient().payments.refund(order.razorpayPaymentId, amount ? { amount } : {});
     const refundId = String(refund.id);
     await prisma.$transaction(async (transaction) => {
-      await transaction.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() } });
-      await transaction.paymentAttempt.updateMany({ where: { orderId: order.id, razorpayPaymentId: order.razorpayPaymentId }, data: { status: "REFUNDED", lastVerifiedAt: new Date() } });
+      await transaction.order.update({
+        where: { id: order.id },
+        data: isFullRefund
+          ? { paymentStatus: "REFUNDED", razorpayRefundId: refundId, paymentRefundedAt: new Date(), paymentUpdatedAt: new Date() }
+          : { paymentStatus: "PAID", paymentUpdatedAt: new Date() },
+      });
+      await transaction.paymentAttempt.updateMany({
+        where: { orderId: order.id, razorpayPaymentId: order.razorpayPaymentId },
+        data: isFullRefund
+          ? { status: "REFUNDED", lastVerifiedAt: new Date() }
+          : { status: "PAID", lastVerifiedAt: new Date() },
+      });
       const refundStatus = String(refund.status || "").toLowerCase();
       const refundAmount = Number(refund.amount);
       if (["processed", "succeeded"].includes(refundStatus) && Number.isSafeInteger(refundAmount)) {

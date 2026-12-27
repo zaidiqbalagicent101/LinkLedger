@@ -28,6 +28,10 @@ const reviewSchema = z.object({
 const userStatusSchema = z.object({
   userId: z.string().min(1),
   status: z.enum(["ACTIVE", "INACTIVE"]),
+  reason: z.string().trim().max(500).optional(),
+}).refine((value) => value.status === "ACTIVE" || Boolean(value.reason?.length), {
+  message: "Add a reason for deactivating this account.",
+  path: ["reason"],
 });
 
 function formErrors(error: z.ZodError): AdminActionState {
@@ -122,6 +126,7 @@ export async function updateUserStatusAction(
   const result = userStatusSchema.safeParse({
     userId: formData.get("userId"),
     status: formData.get("status"),
+    reason: formData.get("reason") ?? undefined,
   });
 
   if (!result.success) return formErrors(result.error);

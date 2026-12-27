@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  Settings,
   UserRound,
   X,
 } from "lucide-react";
@@ -53,6 +54,7 @@ function SidebarContent({
     { href: "/publisher/requests", label: "Requests", icon: MessageSquareText, badge: requestCount },
     { href: "/publisher/orders", label: "Orders", icon: ClipboardList, badge: orderCount },
     { href: "/publisher/wallet", label: "Wallet", icon: BarChart3 },
+    { href: "/publisher/settings", label: "Settings", icon: Settings },
     { href: "/publisher/onboarding", label: "Profile", icon: UserRound },
   ];
 

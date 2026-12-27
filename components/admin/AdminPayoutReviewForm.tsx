@@ -20,32 +20,32 @@ export function AdminPayoutReviewForm({
   );
 
   return (
-    <div className="min-w-[210px]">
-      <form action={action} className="flex items-center gap-2">
+    <div>
+      <form action={action} className="flex items-center gap-2.5">
         <input type="hidden" name="payoutRequestId" value={payoutRequestId} />
         <button
           type="submit"
           name="decision"
           value="APPROVE"
           disabled={pending}
-          className="inline-flex min-h-9 items-center gap-1.5 bg-[#0e7a5a] px-2.5 text-[10px] font-semibold text-white hover:bg-[#0a6149] disabled:opacity-50"
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#18805f] px-5 text-[13px] font-bold text-white shadow-[0_5px_14px_-8px_rgba(24,128,95,0.8)] hover:bg-[#096a50] disabled:opacity-50"
         >
-          {pending ? <LoaderCircle size={12} className="animate-spin" /> : <Check size={12} />}
-          {retry ? "Retry transfer" : "Approve"}
+          {pending ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}
+          {retry ? "Retry transfer" : "Approve and send"}
         </button>
         <button
           type="submit"
           name="decision"
           value="REJECT"
           disabled={pending}
-          className="inline-flex min-h-9 items-center gap-1.5 border border-[#e1c2bd] px-2.5 text-[10px] font-semibold text-[#a34a3d] hover:bg-[#fff3f0] disabled:opacity-50"
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-[#eccdca] bg-white px-5 text-[13px] font-bold text-[#a34a3d] hover:bg-[#fff3f0] disabled:opacity-50"
         >
-          <X size={12} />
+          <X size={15} />
           Reject
         </button>
       </form>
       {state?.message && (
-        <p role={state.success ? "status" : "alert"} className="mt-1 text-[10px] leading-4 text-[#65736c]">
+        <p role={state.success ? "status" : "alert"} className="mt-2 text-[12px] leading-5 text-[#65736c]">
           {state.message}
         </p>
       )}
