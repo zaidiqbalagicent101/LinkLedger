@@ -138,7 +138,9 @@ model User {
   collaborationRequests CollaborationRequest[]
   orders                Order[]
   cartItems             AdvertiserCartItem[]
+  shortlistItems        AdvertiserShortlistItem[]
   fulfillmentEvents     OrderFulfillmentEvent[] @relation("FulfillmentEventActor")
+  orderMessagesSent     OrderMessage[]          @relation("OrderMessageSender")
   publisherWallets      PublisherWallet[]
   walletTransactions    WalletTransaction[]     @relation("WalletTransactionPublisher")
   payoutRequests        PayoutRequest[]
@@ -227,6 +229,7 @@ model PublisherService {
   collaborationRequests  CollaborationRequest[]
   orders                 Order[]
   cartItems              AdvertiserCartItem[]
+  shortlistItems         AdvertiserShortlistItem[]
 
   @@index([publisherWebsiteId, createdAt])
   @@index([publisherWebsiteId, serviceType, isActive])
@@ -374,6 +377,7 @@ model Order {
   customRequest                  CollaborationRequest?   @relation(fields: [customRequestId], references: [id], onDelete: SetNull)
   paymentAttempts                PaymentAttempt[]
   fulfillmentEvents              OrderFulfillmentEvent[]
+  messages                       OrderMessage[]
   walletTransactions             WalletTransaction[]
 
   @@index([advertiserId, createdAt])
@@ -496,6 +500,20 @@ model OrderFulfillmentEvent {
   @@map("order_fulfillment_events")
 }
 
+model OrderMessage {
+  id        String   @id @default(cuid()) @db.VarChar(191)
+  orderId   String   @db.VarChar(191)
+  senderId  String   @db.VarChar(191)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sender    User     @relation("OrderMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([senderId, createdAt])
+  @@map("order_messages")
+}
+
 model PaymentAttempt {
   id                      String               @id @default(cuid()) @db.VarChar(191)
   orderId                 String               @db.VarChar(191)
@@ -552,6 +570,19 @@ model AdvertiserCartItem {
   @@unique([advertiserId, publisherServiceId])
   @@index([advertiserId, createdAt])
   @@map("advertiser_cart_items")
+}
+
+model AdvertiserShortlistItem {
+  id                 String           @id @default(cuid()) @db.VarChar(191)
+  advertiserId       String           @db.VarChar(191)
+  publisherServiceId String           @db.VarChar(191)
+  createdAt          DateTime         @default(now())
+  advertiser         User             @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  publisherService   PublisherService @relation(fields: [publisherServiceId], references: [id], onDelete: Cascade)
+
+  @@unique([advertiserId, publisherServiceId])
+  @@index([advertiserId, createdAt])
+  @@map("advertiser_shortlist_items")
 }
 
 model GoogleSearchConsoleIntegration {

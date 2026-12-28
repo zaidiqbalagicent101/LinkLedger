@@ -229,7 +229,9 @@ export type UserWhereInput = {
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   cartItems?: Prisma.AdvertiserCartItemListRelationFilter
+  shortlistItems?: Prisma.AdvertiserShortlistItemListRelationFilter
   fulfillmentEvents?: Prisma.OrderFulfillmentEventListRelationFilter
+  orderMessagesSent?: Prisma.OrderMessageListRelationFilter
   publisherWallets?: Prisma.PublisherWalletListRelationFilter
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
@@ -255,7 +257,9 @@ export type UserOrderByWithRelationInput = {
   collaborationRequests?: Prisma.CollaborationRequestOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   cartItems?: Prisma.AdvertiserCartItemOrderByRelationAggregateInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemOrderByRelationAggregateInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventOrderByRelationAggregateInput
+  orderMessagesSent?: Prisma.OrderMessageOrderByRelationAggregateInput
   publisherWallets?: Prisma.PublisherWalletOrderByRelationAggregateInput
   walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   payoutRequests?: Prisma.PayoutRequestOrderByRelationAggregateInput
@@ -285,7 +289,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   cartItems?: Prisma.AdvertiserCartItemListRelationFilter
+  shortlistItems?: Prisma.AdvertiserShortlistItemListRelationFilter
   fulfillmentEvents?: Prisma.OrderFulfillmentEventListRelationFilter
+  orderMessagesSent?: Prisma.OrderMessageListRelationFilter
   publisherWallets?: Prisma.PublisherWalletListRelationFilter
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
@@ -343,7 +349,9 @@ export type UserCreateInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -369,7 +377,9 @@ export type UserUncheckedCreateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -395,7 +405,9 @@ export type UserUpdateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -421,7 +433,9 @@ export type UserUncheckedUpdateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -699,6 +713,20 @@ export type UserUpdateOneRequiredWithoutFulfillmentEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFulfillmentEventsInput, Prisma.UserUpdateWithoutFulfillmentEventsInput>, Prisma.UserUncheckedUpdateWithoutFulfillmentEventsInput>
 }
 
+export type UserCreateNestedOneWithoutOrderMessagesSentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesSentInput, Prisma.UserUncheckedCreateWithoutOrderMessagesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrderMessagesSentInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOrderMessagesSentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesSentInput, Prisma.UserUncheckedCreateWithoutOrderMessagesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOrderMessagesSentInput
+  upsert?: Prisma.UserUpsertWithoutOrderMessagesSentInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrderMessagesSentInput, Prisma.UserUpdateWithoutOrderMessagesSentInput>, Prisma.UserUncheckedUpdateWithoutOrderMessagesSentInput>
+}
+
 export type UserCreateNestedOneWithoutCartItemsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCartItemsInput, Prisma.UserUncheckedCreateWithoutCartItemsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCartItemsInput
@@ -711,6 +739,20 @@ export type UserUpdateOneRequiredWithoutCartItemsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutCartItemsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCartItemsInput, Prisma.UserUpdateWithoutCartItemsInput>, Prisma.UserUncheckedUpdateWithoutCartItemsInput>
+}
+
+export type UserCreateNestedOneWithoutShortlistItemsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShortlistItemsInput, Prisma.UserUncheckedCreateWithoutShortlistItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShortlistItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutShortlistItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutShortlistItemsInput, Prisma.UserUncheckedCreateWithoutShortlistItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutShortlistItemsInput
+  upsert?: Prisma.UserUpsertWithoutShortlistItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutShortlistItemsInput, Prisma.UserUpdateWithoutShortlistItemsInput>, Prisma.UserUncheckedUpdateWithoutShortlistItemsInput>
 }
 
 export type UserCreateNestedOneWithoutPasswordResetTokensInput = {
@@ -744,7 +786,9 @@ export type UserCreateWithoutPublisherProfileInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -769,7 +813,9 @@ export type UserUncheckedCreateWithoutPublisherProfileInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -810,7 +856,9 @@ export type UserUpdateWithoutPublisherProfileInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -835,7 +883,9 @@ export type UserUncheckedUpdateWithoutPublisherProfileInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -860,7 +910,9 @@ export type UserCreateWithoutReviewedWebsitesInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -885,7 +937,9 @@ export type UserUncheckedCreateWithoutReviewedWebsitesInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -926,7 +980,9 @@ export type UserUpdateWithoutReviewedWebsitesInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -951,7 +1007,9 @@ export type UserUncheckedUpdateWithoutReviewedWebsitesInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -976,7 +1034,9 @@ export type UserCreateWithoutWebsiteReviewsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1001,7 +1061,9 @@ export type UserUncheckedCreateWithoutWebsiteReviewsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1042,7 +1104,9 @@ export type UserUpdateWithoutWebsiteReviewsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1067,7 +1131,9 @@ export type UserUncheckedUpdateWithoutWebsiteReviewsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -1092,7 +1158,9 @@ export type UserCreateWithoutSessionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1117,7 +1185,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1158,7 +1228,9 @@ export type UserUpdateWithoutSessionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1183,7 +1255,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -1208,7 +1282,9 @@ export type UserCreateWithoutCollaborationRequestsInput = {
   websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1233,7 +1309,9 @@ export type UserUncheckedCreateWithoutCollaborationRequestsInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1274,7 +1352,9 @@ export type UserUpdateWithoutCollaborationRequestsInput = {
   websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1299,7 +1379,9 @@ export type UserUncheckedUpdateWithoutCollaborationRequestsInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -1324,7 +1406,9 @@ export type UserCreateWithoutOrdersInput = {
   websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1349,7 +1433,9 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1390,7 +1476,9 @@ export type UserUpdateWithoutOrdersInput = {
   websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1415,7 +1503,9 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -1441,7 +1531,9 @@ export type UserCreateWithoutPublisherWalletsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
@@ -1466,7 +1558,9 @@ export type UserUncheckedCreateWithoutPublisherWalletsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
@@ -1507,7 +1601,9 @@ export type UserUpdateWithoutPublisherWalletsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
@@ -1532,7 +1628,9 @@ export type UserUncheckedUpdateWithoutPublisherWalletsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
@@ -1557,7 +1655,9 @@ export type UserCreateWithoutWalletTransactionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
@@ -1582,7 +1682,9 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
@@ -1623,7 +1725,9 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
@@ -1648,7 +1752,9 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
@@ -1673,7 +1779,9 @@ export type UserCreateWithoutPayoutRequestsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
@@ -1698,7 +1806,9 @@ export type UserUncheckedCreateWithoutPayoutRequestsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
@@ -1739,7 +1849,9 @@ export type UserUpdateWithoutPayoutRequestsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
@@ -1764,7 +1876,9 @@ export type UserUncheckedUpdateWithoutPayoutRequestsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
@@ -1789,7 +1903,9 @@ export type UserCreateWithoutStripeAccountInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1814,7 +1930,9 @@ export type UserUncheckedCreateWithoutStripeAccountInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1855,7 +1973,9 @@ export type UserUpdateWithoutStripeAccountInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1880,7 +2000,9 @@ export type UserUncheckedUpdateWithoutStripeAccountInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -1905,6 +2027,8 @@ export type UserCreateWithoutFulfillmentEventsInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -1930,6 +2054,8 @@ export type UserUncheckedCreateWithoutFulfillmentEventsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -1971,6 +2097,8 @@ export type UserUpdateWithoutFulfillmentEventsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -1996,6 +2124,132 @@ export type UserUncheckedUpdateWithoutFulfillmentEventsInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutOrderMessagesSentInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutOrderMessagesSentInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutOrderMessagesSentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesSentInput, Prisma.UserUncheckedCreateWithoutOrderMessagesSentInput>
+}
+
+export type UserUpsertWithoutOrderMessagesSentInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOrderMessagesSentInput, Prisma.UserUncheckedUpdateWithoutOrderMessagesSentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOrderMessagesSentInput, Prisma.UserUncheckedCreateWithoutOrderMessagesSentInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOrderMessagesSentInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOrderMessagesSentInput, Prisma.UserUncheckedUpdateWithoutOrderMessagesSentInput>
+}
+
+export type UserUpdateWithoutOrderMessagesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOrderMessagesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -2020,7 +2274,9 @@ export type UserCreateWithoutCartItemsInput = {
   websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -2045,7 +2301,9 @@ export type UserUncheckedCreateWithoutCartItemsInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -2086,7 +2344,9 @@ export type UserUpdateWithoutCartItemsInput = {
   websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -2111,7 +2371,133 @@ export type UserUncheckedUpdateWithoutCartItemsInput = {
   websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutShortlistItemsInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutShortlistItemsInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutShortlistItemsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutShortlistItemsInput, Prisma.UserUncheckedCreateWithoutShortlistItemsInput>
+}
+
+export type UserUpsertWithoutShortlistItemsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutShortlistItemsInput, Prisma.UserUncheckedUpdateWithoutShortlistItemsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutShortlistItemsInput, Prisma.UserUncheckedCreateWithoutShortlistItemsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutShortlistItemsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutShortlistItemsInput, Prisma.UserUncheckedUpdateWithoutShortlistItemsInput>
+}
+
+export type UserUpdateWithoutShortlistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutShortlistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -2137,7 +2523,9 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
@@ -2162,7 +2550,9 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
   publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
@@ -2203,7 +2593,9 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
@@ -2228,7 +2620,9 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
   publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
@@ -2247,7 +2641,9 @@ export type UserCountOutputType = {
   collaborationRequests: number
   orders: number
   cartItems: number
+  shortlistItems: number
   fulfillmentEvents: number
+  orderMessagesSent: number
   publisherWallets: number
   walletTransactions: number
   payoutRequests: number
@@ -2261,7 +2657,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   collaborationRequests?: boolean | UserCountOutputTypeCountCollaborationRequestsArgs
   orders?: boolean | UserCountOutputTypeCountOrdersArgs
   cartItems?: boolean | UserCountOutputTypeCountCartItemsArgs
+  shortlistItems?: boolean | UserCountOutputTypeCountShortlistItemsArgs
   fulfillmentEvents?: boolean | UserCountOutputTypeCountFulfillmentEventsArgs
+  orderMessagesSent?: boolean | UserCountOutputTypeCountOrderMessagesSentArgs
   publisherWallets?: boolean | UserCountOutputTypeCountPublisherWalletsArgs
   walletTransactions?: boolean | UserCountOutputTypeCountWalletTransactionsArgs
   payoutRequests?: boolean | UserCountOutputTypeCountPayoutRequestsArgs
@@ -2323,8 +2721,22 @@ export type UserCountOutputTypeCountCartItemsArgs<ExtArgs extends runtime.Types.
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountShortlistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdvertiserShortlistItemWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountFulfillmentEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderFulfillmentEventWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOrderMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderMessageWhereInput
 }
 
 /**
@@ -2374,7 +2786,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   collaborationRequests?: boolean | Prisma.User$collaborationRequestsArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
   cartItems?: boolean | Prisma.User$cartItemsArgs<ExtArgs>
+  shortlistItems?: boolean | Prisma.User$shortlistItemsArgs<ExtArgs>
   fulfillmentEvents?: boolean | Prisma.User$fulfillmentEventsArgs<ExtArgs>
+  orderMessagesSent?: boolean | Prisma.User$orderMessagesSentArgs<ExtArgs>
   publisherWallets?: boolean | Prisma.User$publisherWalletsArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
@@ -2407,7 +2821,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   collaborationRequests?: boolean | Prisma.User$collaborationRequestsArgs<ExtArgs>
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
   cartItems?: boolean | Prisma.User$cartItemsArgs<ExtArgs>
+  shortlistItems?: boolean | Prisma.User$shortlistItemsArgs<ExtArgs>
   fulfillmentEvents?: boolean | Prisma.User$fulfillmentEventsArgs<ExtArgs>
+  orderMessagesSent?: boolean | Prisma.User$orderMessagesSentArgs<ExtArgs>
   publisherWallets?: boolean | Prisma.User$publisherWalletsArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.User$walletTransactionsArgs<ExtArgs>
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
@@ -2426,7 +2842,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     collaborationRequests: Prisma.$CollaborationRequestPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     cartItems: Prisma.$AdvertiserCartItemPayload<ExtArgs>[]
+    shortlistItems: Prisma.$AdvertiserShortlistItemPayload<ExtArgs>[]
     fulfillmentEvents: Prisma.$OrderFulfillmentEventPayload<ExtArgs>[]
+    orderMessagesSent: Prisma.$OrderMessagePayload<ExtArgs>[]
     publisherWallets: Prisma.$PublisherWalletPayload<ExtArgs>[]
     walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
     payoutRequests: Prisma.$PayoutRequestPayload<ExtArgs>[]
@@ -2791,7 +3209,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   collaborationRequests<T extends Prisma.User$collaborationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$collaborationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollaborationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.User$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cartItems<T extends Prisma.User$cartItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$cartItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdvertiserCartItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shortlistItems<T extends Prisma.User$shortlistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shortlistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdvertiserShortlistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fulfillmentEvents<T extends Prisma.User$fulfillmentEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$fulfillmentEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderFulfillmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderMessagesSent<T extends Prisma.User$orderMessagesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderMessagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   publisherWallets<T extends Prisma.User$publisherWalletsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$publisherWalletsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublisherWalletPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   walletTransactions<T extends Prisma.User$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payoutRequests<T extends Prisma.User$payoutRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$payoutRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3347,6 +3767,30 @@ export type User$cartItemsArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.shortlistItems
+ */
+export type User$shortlistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdvertiserShortlistItem
+   */
+  select?: Prisma.AdvertiserShortlistItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdvertiserShortlistItem
+   */
+  omit?: Prisma.AdvertiserShortlistItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdvertiserShortlistItemInclude<ExtArgs> | null
+  where?: Prisma.AdvertiserShortlistItemWhereInput
+  orderBy?: Prisma.AdvertiserShortlistItemOrderByWithRelationInput | Prisma.AdvertiserShortlistItemOrderByWithRelationInput[]
+  cursor?: Prisma.AdvertiserShortlistItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdvertiserShortlistItemScalarFieldEnum | Prisma.AdvertiserShortlistItemScalarFieldEnum[]
+}
+
+/**
  * User.fulfillmentEvents
  */
 export type User$fulfillmentEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3368,6 +3812,30 @@ export type User$fulfillmentEventsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.OrderFulfillmentEventScalarFieldEnum | Prisma.OrderFulfillmentEventScalarFieldEnum[]
+}
+
+/**
+ * User.orderMessagesSent
+ */
+export type User$orderMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderMessage
+   */
+  select?: Prisma.OrderMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderMessage
+   */
+  omit?: Prisma.OrderMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderMessageInclude<ExtArgs> | null
+  where?: Prisma.OrderMessageWhereInput
+  orderBy?: Prisma.OrderMessageOrderByWithRelationInput | Prisma.OrderMessageOrderByWithRelationInput[]
+  cursor?: Prisma.OrderMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderMessageScalarFieldEnum | Prisma.OrderMessageScalarFieldEnum[]
 }
 
 /**

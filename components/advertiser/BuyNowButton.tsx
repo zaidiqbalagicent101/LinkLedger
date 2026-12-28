@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Check, LoaderCircle, RefreshCw, ShoppingCart } from "lucide-react";
+import { Check, LoaderCircle, LockKeyhole, RefreshCw, ShoppingCart } from "lucide-react";
 
 type CheckoutResponse = {
   checkout?: {
@@ -56,14 +56,20 @@ function loadRazorpayScript() {
 
 export function BuyNowButton({
   serviceId,
+  orderId,
   alreadyPurchased = false,
   brief,
   showProviderOptions = false,
   initialProvider = "RAZORPAY",
   payLabel = "Buy Now",
   onPaid,
-}: {
+}: ({
   serviceId: string;
+  orderId?: never;
+} | {
+  serviceId?: never;
+  orderId: string;
+}) & {
   alreadyPurchased?: boolean;
   brief?: {
     topic: string;
@@ -154,13 +160,19 @@ export function BuyNowButton({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          serviceId,
+          ...(serviceId ? { serviceId } : { orderId }),
           idempotencyKey: idempotencyKey.current,
           provider: selectedProvider,
           ...(brief ? { brief } : {}),
         }),
       });
       const created = await createResponse.json() as CheckoutResponse;
+      if (created.success) {
+        setSuccess(true);
+        setMessage(created.message || "Payment is already confirmed.");
+        setCompletedOrderId(orderId);
+        return;
+      }
       if (!createResponse.ok || !created.checkout) {
         if (created.retryWithNewKey) idempotencyKey.current = crypto.randomUUID();
         setFailed(true);
@@ -305,7 +317,7 @@ export function BuyNowButton({
         type="submit"
         disabled={pending || success || alreadyPurchased}
       >
-        {alreadyPurchased ? <Check size={16} /> : pending ? <LoaderCircle className="animate-spin" size={16} /> : success ? <Check size={16} /> : failed ? <RefreshCw size={16} /> : <ShoppingCart size={16} />}
+        {alreadyPurchased ? <Check size={16} /> : pending ? <LoaderCircle className="animate-spin" size={16} /> : success ? <Check size={16} /> : failed ? <RefreshCw size={16} /> : orderId ? <LockKeyhole size={16} /> : <ShoppingCart size={16} />}
         {alreadyPurchased ? "Already purchased" : pending ? "Processing..." : success ? "Payment received" : failed ? "Retry payment" : payLabel}
       </button>
       {success && completedOrderId && (

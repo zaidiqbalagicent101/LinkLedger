@@ -12,11 +12,11 @@ import {
   ChartNoAxesCombined,
   Bell,
   ShoppingCart,
-  Bookmark,
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/advertiser/CartActions";
 import { MakeOfferButton } from "@/components/advertiser/MakeOfferButton";
+import { WebsiteShortlistButton } from "@/components/advertiser/ShortlistControls";
 import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { formatServiceLinkType } from "@/components/publisher/service-options";
 import { requireRole } from "@/lib/auth";
@@ -56,7 +56,6 @@ async function MarketplaceWebsiteDetails({
       await prisma.order.findMany({
         where: {
           advertiserId: user.id,
-          source: "DIRECT_PURCHASE",
           paymentStatus: "PAID",
           publisherServiceId: { not: null },
         },
@@ -121,13 +120,24 @@ async function MarketplaceWebsiteDetails({
 
   if (!website) notFound();
 
-  const cartItems = await prisma.advertiserCartItem.findMany({
-    where: {
-      advertiserId: user.id,
-      publisherServiceId: { in: website.services.map((service) => service.id) },
-    },
-    select: { publisherServiceId: true },
-  });
+  const websiteServiceIds = website.services.map((service) => service.id);
+  const [cartItems, shortlistItems, shortlistCount] = await Promise.all([
+    prisma.advertiserCartItem.findMany({
+      where: {
+        advertiserId: user.id,
+        publisherServiceId: { in: websiteServiceIds },
+      },
+      select: { publisherServiceId: true },
+    }),
+    prisma.advertiserShortlistItem.findMany({
+      where: {
+        advertiserId: user.id,
+        publisherServiceId: { in: websiteServiceIds },
+      },
+      select: { publisherServiceId: true },
+    }),
+    prisma.advertiserShortlistItem.count({ where: { advertiserId: user.id } }),
+  ]);
   const cartServiceIds = new Set(cartItems.map((item) => item.publisherServiceId));
   const formatPrice = (price: number, currency: string) =>
     new Intl.NumberFormat("en", {
@@ -180,15 +190,12 @@ async function MarketplaceWebsiteDetails({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              disabled
-              title="Shortlist functionality is not connected in this page yet"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#dce5df] bg-white px-4 text-[13px] font-semibold text-[#53635b] opacity-70"
-            >
-              <Bookmark size={13} />
-              Save to shortlist
-            </button>
+            <WebsiteShortlistButton
+              websiteId={website.id}
+              serviceCount={websiteServiceIds.length}
+              savedCount={shortlistItems.length}
+              shortlistCount={shortlistCount}
+            />
 
             <Link
               href="/advertiser/cart"
@@ -385,6 +392,7 @@ async function MarketplaceWebsiteDetails({
                     <MakeOfferButton
                       websiteId={website.id}
                       serviceId={service.id}
+                      alreadyPurchased={purchasedServiceIds.has(service.id)}
                     />
                   </div>
                 </article>

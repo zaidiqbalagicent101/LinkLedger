@@ -9,14 +9,13 @@ import {
   CheckCircle2,
   ChevronLeft,
   Clock3,
-  ClipboardCheck,
-  ShieldCheck,
+  MessageSquare,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import {
   PublisherProfileForm,
   type PublisherProfileValues,
 } from "@/components/publisher/PublisherProfileForm";
+import { OrderInfoModal } from "@/components/orders/OrderInfoModal";
 
 export const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]";
@@ -63,6 +62,32 @@ export type PublisherCounts = {
   ordersAwaitingReview?: number;
 };
 
+export type PublisherDashboardMessage = {
+  id: string;
+  title: string;
+  websiteName: string;
+  senderName: string;
+  body: string;
+  createdAt: string;
+};
+
+export type PublisherDashboardRequest = {
+  id: string;
+  websiteName: string;
+  proposedBudget: number;
+  proposedCurrency: string;
+};
+
+export type PublisherDashboardSummary = {
+  currency: string;
+  availableToWithdraw: number;
+  earnedNotReleased: number;
+  activeOrders: number;
+  dueThisWeek: number;
+  averageDeliveryDays: number | null;
+  listedDeliveryDays: number | null;
+};
+
 export type IntegrationActions = {
   connectGoogleHref?: string;
   connectBingHref?: string;
@@ -93,6 +118,10 @@ function formatMoney(amountMinor: number, currency: string) {
   } catch {
     return `${(amountMinor / 100).toFixed(0)} ${currency}`;
   }
+}
+
+function formatCurrencyAmount(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
 }
 
 function formatDate(value: Date | string) {
@@ -216,40 +245,6 @@ function SetupBanner({ items, email }: { items: SetupItem[]; email: string }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  hint,
-  mobileHint,
-  icon: Icon,
-  className = "",
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  mobileHint?: string;
-  icon: LucideIcon;
-  className?: string;
-}) {
-  return (
-    <div className={`rounded-2xl border border-[#e0e7e3] bg-white p-4 sm:p-5 ${className}`}>
-      <div className="flex items-center justify-between text-[#0e7a5a]">
-        <span className="text-xs font-semibold text-[#52645d]">{label}</span>
-        <Icon size={17} />
-      </div>
-      <p className="mt-3 truncate text-[32px] font-bold leading-none tracking-[-1px] tabular-nums text-[#12211c] sm:text-[38px]">{value}</p>
-      <p className="mt-2 text-xs leading-5 text-[#82918b]">
-        {mobileHint !== undefined ? (
-          <>
-            <span className="sm:hidden">{mobileHint}</span>
-            <span className="hidden sm:inline">{hint}</span>
-          </>
-        ) : hint}
-      </p>
-    </div>
   );
 }
 
@@ -432,28 +427,25 @@ export function PublisherDashboardView({
   googleSearchConsole,
   bingWebmaster,
   publisherOrdersReport,
+  publisherMessages = [],
+  publisherRequests = [],
+  publisherSummary,
   publisherSetup,
-  counts,
   integrationActions,
 }: {
   email: string;
   googleSearchConsole?: GoogleSearchConsoleStatus;
   bingWebmaster?: BingWebmasterStatus;
   publisherOrdersReport?: PublisherOrdersReport;
+  publisherMessages?: PublisherDashboardMessage[];
+  publisherRequests?: PublisherDashboardRequest[];
+  publisherSummary?: PublisherDashboardSummary;
   profile?: PublisherProfileValues;
   publisherSetup?: PublisherSetup;
   counts?: PublisherCounts;
   integrationActions?: IntegrationActions;
 }) {
   const monthly = buildMonthly(publisherOrdersReport);
-  const lastRow = monthly.rows[monthly.rows.length - 1];
-  const peakOrders = monthly.rows.reduce<(typeof monthly.rows)[number] | null>(
-    (best, r) => (r.orders > (best?.orders ?? 0) ? r : best),
-    null,
-  );
-
-  const googleOn = Boolean(googleSearchConsole?.connected);
-  const bingOn = Boolean(bingWebmaster?.connected);
 
   const items: SetupItem[] = [
     { id: "verify-email", title: "Verify your email", summary: "Verify your email for account updates and payment receipts.", description: "Your email is verified.", href: "#profile", cta: "Verified", done: true, auto: true },
@@ -461,11 +453,6 @@ export function PublisherDashboardView({
     { id: "first-website", title: "Add your first website", summary: "Add your first website so advertisers can find it.", description: "Our team reviews every website before it is listed.", href: "/publisher/websites/add", cta: "Add website", done: publisherSetup?.hasWebsites ?? false, auto: true },
     { id: "add-service", title: "Add a service and price", summary: "Add a service and price for your website.", description: "You can prepare services while your website is in review.", href: "/publisher/websites", cta: "Add service", done: publisherSetup?.hasServices ?? false, auto: true },
   ];
-
-  const ordersHintParts = [
-    counts?.ordersAwaitingReview ? `${counts.ordersAwaitingReview} awaiting your review` : null,
-    peakOrders ? `Peak: ${peakOrders.label} (${peakOrders.orders})` : null,
-  ].filter(Boolean);
 
   return (
     <>
@@ -489,60 +476,113 @@ export function PublisherDashboardView({
         </section>
       </div>
 
+      {(publisherRequests.length > 0 || publisherMessages.length > 0) && (
+        <section className="mt-6 rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-6" aria-labelledby="waiting-for-you-heading">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="waiting-for-you-heading" className="text-[15px] font-bold text-[#12211c]">Waiting for you</h2>
+            </div>
+            <Link href="/publisher/messages" className={`text-[12px] font-bold text-[#0e7a5a] hover:underline ${focusRing}`}>
+              View messages
+            </Link>
+          </div>
+          <ul className="mt-3 divide-y divide-[#edf0ef]">
+            {publisherRequests.length > 0 && (
+              <li className="flex items-center gap-3 py-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e0eee6] text-[12px] font-bold uppercase text-[#0e7a5a]">
+                  {publisherRequests[0].websiteName.split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "NO"}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold text-[#20372d]">
+                    {publisherRequests[0].websiteName} offers {new Intl.NumberFormat("en", { style: "currency", currency: publisherRequests[0].proposedCurrency }).format(publisherRequests[0].proposedBudget)}
+                  </p>
+                  <p className="mt-0.5 truncate text-[12px] text-[#718078]">
+                    {publisherRequests.length === 1 ? "One request is" : publisherRequests.length === 2 ? "Two requests are" : `${publisherRequests.length} requests are`} waiting for a reply.
+                  </p>
+                </div>
+                <Link href="/publisher/requests" className={`inline-flex h-10 shrink-0 items-center rounded-lg border border-[#d5e0da] bg-white px-3.5 text-[12px] font-bold text-[#263b32] hover:bg-[#f3f8f5] ${focusRing}`}>
+                  See requests
+                </Link>
+              </li>
+            )}
+            {publisherMessages.slice(0, 3).map((message) => (
+              <li key={message.id} className="flex items-center gap-3 py-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e0eee6] text-[#0e7a5a]">
+                  <MessageSquare size={17} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold text-[#20372d]">{message.senderName} · {message.websiteName}</p>
+                  <p className="mt-0.5 truncate text-[12px] text-[#718078]">{message.body}</p>
+                </div>
+                <Link href={`/publisher/messages?orderId=${message.id}`} className={`inline-flex h-10 shrink-0 items-center rounded-lg border border-[#d5e0da] bg-white px-3.5 text-[12px] font-bold text-[#263b32] hover:bg-[#f3f8f5] ${focusRing}`}>
+                  Reply
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {publisherSetup?.profileComplete && publisherSetup.hasWebsites && publisherSetup.hasServices && (
         <div className="mt-16 space-y-5">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
-          <StatCard
-            label="Earnings to date"
-            icon={Banknote}
-            value={formatMoney(monthly.total, monthly.currency)}
-            hint={lastRow && lastRow.earnings > 0 ? `+${formatMoney(lastRow.earnings, monthly.currency)} in ${lastRow.label}` : "Earnings will appear here"}
-          />
-          <StatCard
-            label="Total orders"
-            icon={ClipboardCheck}
-            value={String(publisherOrdersReport?.totalOrders ?? 0)}
-            hint={ordersHintParts.length ? ordersHintParts.join(" · ") : "Orders will appear here"}
-            mobileHint={counts?.ordersAwaitingReview ? `${counts.ordersAwaitingReview} awaiting review` : ordersHintParts.length ? String(ordersHintParts[ordersHintParts.length - 1]) : "Orders will appear here"}
-          />
-          <StatCard
-            className="hidden sm:block"
-            label="Verified search data"
-            icon={ShieldCheck}
-            value={`${Number(googleOn) + Number(bingOn)} of 2`}
-            hint={`${googleOn ? "Google synced" : "Google ready to connect"} · ${bingOn ? "Bing synced" : "Bing ready to connect"}`}
-          />
+          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#dce5df] bg-white sm:grid-cols-4">
+            <div className="min-w-0 border-b border-[#e0e7e3] px-4 py-4 sm:border-b-0 sm:px-5">
+              <p className="text-[11px] font-semibold text-[#52645d]">Available to withdraw</p>
+              <p className="mt-1 truncate text-[24px] font-bold leading-none tabular-nums text-[#12211c]">{formatCurrencyAmount(publisherSummary?.availableToWithdraw ?? 0, publisherSummary?.currency ?? "USD")}</p>
+              <p className="mt-2 text-[11px] text-[#718078]">{publisherSummary?.currency ?? "USD"} wallet</p>
+            </div>
+            <div className="min-w-0 border-b border-l border-[#e0e7e3] px-4 py-4 sm:border-b-0 sm:px-5">
+              <p className="text-[11px] font-semibold text-[#52645d]">Earned, not yet released</p>
+              <p className="mt-1 truncate text-[24px] font-bold leading-none tabular-nums text-[#12211c]">{formatCurrencyAmount(publisherSummary?.earnedNotReleased ?? 0, publisherSummary?.currency ?? "USD")}</p>
+              <p className="mt-2 text-[11px] text-[#718078]">{publisherSummary?.activeOrders ?? 0} orders in progress</p>
+            </div>
+            <div className="min-w-0 border-[#e0e7e3] px-4 py-4 sm:border-l sm:px-5">
+              <p className="text-[11px] font-semibold text-[#52645d]">Active orders</p>
+              <p className="mt-1 truncate text-[24px] font-bold leading-none tabular-nums text-[#12211c]">{publisherSummary?.activeOrders ?? 0}</p>
+              <p className="mt-2 text-[11px] text-[#718078]">{publisherSummary?.dueThisWeek ?? 0} due this week</p>
+            </div>
+            <div className="min-w-0 border-l border-[#e0e7e3] px-4 py-4 sm:px-5">
+              <p className="text-[11px] font-semibold text-[#52645d]">Average delivery</p>
+              <p className="mt-1 truncate text-[24px] font-bold leading-none tabular-nums text-[#12211c]">{publisherSummary?.averageDeliveryDays === null || publisherSummary?.averageDeliveryDays === undefined ? "—" : `${publisherSummary.averageDeliveryDays.toFixed(1)} days`}</p>
+              <p className="mt-2 text-[11px] text-[#718078]">Listed: {publisherSummary?.listedDeliveryDays === null || publisherSummary?.listedDeliveryDays === undefined ? "—" : `${publisherSummary.listedDeliveryDays.toFixed(1)} days`}</p>
+            </div>
           </div>
-
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="mt-5 space-y-5">
           <MonthlyPerformance data={monthly} />
 
           <section id="integrations" className="scroll-mt-24" aria-labelledby="integrations-heading">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 id="integrations-heading" className="text-lg font-bold text-[#12211c]">Search data</h2>
-              <span className="hidden text-xs text-[#82918b] sm:inline">Verified traffic for advertisers</span>
+              <span className="hidden text-xs text-[#82918b] sm:inline">Connect traffic sources</span>
             </div>
-            <div className="space-y-4">
-              <IntegrationCard
-                name="Google Search Console"
-                status={googleSearchConsole}
-                description="Show Google clicks and impressions"
-                setupNote="Takes ~1 minute via Google"
-                connectLabel="Connect Google"
-                connectHref={integrationActions?.connectGoogleHref ?? "/api/integrations/google/signin?role=publisher"}
-                connectClass="bg-[#0e7a5a] hover:bg-[#0a6149]"
-                onSync={integrationActions?.onSyncGoogle}
-              />
-              <IntegrationCard
-                name="Bing Webmaster"
-                status={bingWebmaster}
-                description="Show Bing clicks and crawl health"
-                setupNote="Takes ~1 minute via Microsoft"
-                connectLabel="Connect Bing"
-                connectHref={integrationActions?.connectBingHref ?? "#integrations"}
-                connectClass="bg-[#3a5a8c] hover:bg-[#2f4a75]"
-                onSync={integrationActions?.onSyncBing}
-              />
+            <div className="rounded-xl border border-[#e0e7e3] bg-white p-4 sm:p-5">
+              <p className="text-[12px] leading-5 text-[#718078]">Connect a search provider to view traffic and crawl information.</p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                <OrderInfoModal title="Google Search Console">
+                  <IntegrationCard
+                    name="Google Search Console"
+                    status={googleSearchConsole}
+                    description="Show Google clicks and impressions"
+                    setupNote="Takes ~1 minute via Google"
+                    connectLabel="Connect Google"
+                    connectHref={integrationActions?.connectGoogleHref ?? "/api/integrations/google/signin?role=publisher"}
+                    connectClass="bg-[#0e7a5a] hover:bg-[#0a6149]"
+                    onSync={integrationActions?.onSyncGoogle}
+                  />
+                </OrderInfoModal>
+                <OrderInfoModal title="Bing Webmaster">
+                  <IntegrationCard
+                    name="Bing Webmaster"
+                    status={bingWebmaster}
+                    description="Show Bing clicks and crawl health"
+                    setupNote="Takes ~1 minute via Microsoft"
+                    connectLabel="Connect Bing"
+                    connectHref={integrationActions?.connectBingHref ?? "#integrations"}
+                    connectClass="bg-[#3a5a8c] hover:bg-[#2f4a75]"
+                    onSync={integrationActions?.onSyncBing}
+                  />
+                </OrderInfoModal>
+              </div>
             </div>
           </section>
           </div>

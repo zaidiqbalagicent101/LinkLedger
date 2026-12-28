@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { RemoveFromCartButton } from "@/components/advertiser/CartActions";
 import { formatServiceLinkType } from "@/components/publisher/service-options";
-import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
+// import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -93,8 +93,8 @@ async function AdvertiserCartContent() {
   );
 
   return (
-    <main className="min-h-screen bg-[#f1f7f3] text-[#17251f] antialiased">
-      <div className="w-full px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+    <main className="flex min-h-full flex-col bg-[#f1f7f3] text-[#17251f] antialiased">
+      <div className="flex w-full flex-1 flex-col px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="mb-6 flex items-center justify-between">
           <Link
@@ -120,7 +120,7 @@ async function AdvertiserCartContent() {
             >
               <Bell size={15} />
             </Link>
-            <AdvertiserAccountMenu />
+            {/* <AdvertiserAccountMenu /> */}
           </div>
         </header>
 
@@ -135,9 +135,9 @@ async function AdvertiserCartContent() {
         </section>
 
         {/* Cart layout */}
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={`${items.length > 0 ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]" : "flex flex-1"}`}>
           {/* Cart items */}
-          <section className="min-w-0">
+          <section className={`min-w-0 ${items.length === 0 ? "flex flex-1 items-center justify-center" : ""}`}>
             {items.length > 0 ? (
               <>
                 <div className="space-y-3">
@@ -240,7 +240,7 @@ async function AdvertiserCartContent() {
                 </Link>
               </>
             ) : (
-              <div className="rounded-2xl border border-dashed border-[#cbdcd1] bg-white px-6 py-16 text-center">
+              <div className="w-full max-w-[520px] px-6 py-12 text-center">
                 <div className="mx-auto grid size-14 place-items-center rounded-xl bg-[#edf6f0] text-[#0e7a5a]">
                   <ShoppingCart size={25} />
                 </div>
@@ -255,7 +255,7 @@ async function AdvertiserCartContent() {
 
                 <Link
                   href="/advertiser/marketplace"
-                  className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[12px] font-semibold text-white hover:bg-[#0a6149]"
+                  className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[12px] font-semibold !text-white hover:bg-[#0a6149]"
                 >
                   <Plus size={15} />
                   Browse marketplace

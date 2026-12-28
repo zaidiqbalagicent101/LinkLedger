@@ -28,7 +28,7 @@ type PublisherRequest = {
   revisedTerms: string | null;
 };
 
-type RequestView = "needs-reply" | "waiting" | "closed";
+type RequestView = "all" | "needs-reply" | "waiting" | "closed";
 
 export default function PublisherRequestsPage({
   searchParams,
@@ -77,9 +77,9 @@ async function PublisherRequestsContent({
 
   const rawView = Array.isArray(query.view) ? query.view[0] : query.view;
   const view: RequestView =
-    rawView === "waiting" || rawView === "closed"
+    rawView === "all" || rawView === "waiting" || rawView === "closed" || rawView === "needs-reply"
       ? rawView
-      : "needs-reply";
+      : "all";
 
   const needsReply = requests.filter(
     (request) =>
@@ -98,14 +98,16 @@ async function PublisherRequestsContent({
         isCollaborationRequestExpired(request.createdAt)),
   );
 
-  const shown =
-    view === "needs-reply"
+  const shown = view === "all"
+    ? requests
+    : view === "needs-reply"
       ? needsReply
       : view === "waiting"
         ? waiting
         : closed;
 
   const viewTabs: { id: RequestView; label: string; count: number }[] = [
+    { id: "all", label: "All", count: requests.length },
     { id: "needs-reply", label: "Needs reply", count: needsReply.length },
     { id: "waiting", label: "Waiting on advertiser", count: waiting.length },
     { id: "closed", label: "Closed", count: closed.length },
@@ -143,7 +145,7 @@ async function PublisherRequestsContent({
           <Link
             key={tab.id}
             href={
-              tab.id === "needs-reply"
+              tab.id === "all"
                 ? "/publisher/requests"
                 : `/publisher/requests?view=${tab.id}`
             }
@@ -169,8 +171,10 @@ async function PublisherRequestsContent({
           </div>
 
           <h2 className="mt-4 text-[16px] font-semibold">
-            {view === "needs-reply"
-              ? "No requests need a reply"
+            {view === "all"
+              ? "No advertiser requests yet"
+              : view === "needs-reply"
+                ? "No requests need a reply"
               : view === "waiting"
                 ? "No offers are waiting"
                 : "No closed requests"}
@@ -260,7 +264,7 @@ function RequestTable({
               );
 
               const showReply =
-                view === "needs-reply" &&
+                (view === "needs-reply" || view === "all") &&
                 request.status === "PENDING" &&
                 !requestExpired;
 

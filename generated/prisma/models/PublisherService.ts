@@ -332,6 +332,7 @@ export type PublisherServiceWhereInput = {
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   cartItems?: Prisma.AdvertiserCartItemListRelationFilter
+  shortlistItems?: Prisma.AdvertiserShortlistItemListRelationFilter
 }
 
 export type PublisherServiceOrderByWithRelationInput = {
@@ -357,6 +358,7 @@ export type PublisherServiceOrderByWithRelationInput = {
   collaborationRequests?: Prisma.CollaborationRequestOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   cartItems?: Prisma.AdvertiserCartItemOrderByRelationAggregateInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemOrderByRelationAggregateInput
   _relevance?: Prisma.PublisherServiceOrderByRelevanceInput
 }
 
@@ -386,6 +388,7 @@ export type PublisherServiceWhereUniqueInput = Prisma.AtLeast<{
   collaborationRequests?: Prisma.CollaborationRequestListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   cartItems?: Prisma.AdvertiserCartItemListRelationFilter
+  shortlistItems?: Prisma.AdvertiserShortlistItemListRelationFilter
 }, "id">
 
 export type PublisherServiceOrderByWithAggregationInput = {
@@ -460,6 +463,7 @@ export type PublisherServiceCreateInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUncheckedCreateInput = {
@@ -484,6 +488,7 @@ export type PublisherServiceUncheckedCreateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUpdateInput = {
@@ -508,6 +513,7 @@ export type PublisherServiceUpdateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateInput = {
@@ -532,6 +538,7 @@ export type PublisherServiceUncheckedUpdateInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceCreateManyInput = {
@@ -801,6 +808,20 @@ export type PublisherServiceUpdateOneRequiredWithoutCartItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherServiceUpdateToOneWithWhereWithoutCartItemsInput, Prisma.PublisherServiceUpdateWithoutCartItemsInput>, Prisma.PublisherServiceUncheckedUpdateWithoutCartItemsInput>
 }
 
+export type PublisherServiceCreateNestedOneWithoutShortlistItemsInput = {
+  create?: Prisma.XOR<Prisma.PublisherServiceCreateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedCreateWithoutShortlistItemsInput>
+  connectOrCreate?: Prisma.PublisherServiceCreateOrConnectWithoutShortlistItemsInput
+  connect?: Prisma.PublisherServiceWhereUniqueInput
+}
+
+export type PublisherServiceUpdateOneRequiredWithoutShortlistItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.PublisherServiceCreateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedCreateWithoutShortlistItemsInput>
+  connectOrCreate?: Prisma.PublisherServiceCreateOrConnectWithoutShortlistItemsInput
+  upsert?: Prisma.PublisherServiceUpsertWithoutShortlistItemsInput
+  connect?: Prisma.PublisherServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PublisherServiceUpdateToOneWithWhereWithoutShortlistItemsInput, Prisma.PublisherServiceUpdateWithoutShortlistItemsInput>, Prisma.PublisherServiceUncheckedUpdateWithoutShortlistItemsInput>
+}
+
 export type PublisherServiceCreateWithoutWebsiteInput = {
   id?: string
   serviceName: string
@@ -822,6 +843,7 @@ export type PublisherServiceCreateWithoutWebsiteInput = {
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUncheckedCreateWithoutWebsiteInput = {
@@ -845,6 +867,7 @@ export type PublisherServiceUncheckedCreateWithoutWebsiteInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceCreateOrConnectWithoutWebsiteInput = {
@@ -918,6 +941,7 @@ export type PublisherServiceCreateWithoutCollaborationRequestsInput = {
   website: Prisma.PublisherWebsiteCreateNestedOneWithoutServicesInput
   orders?: Prisma.OrderCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUncheckedCreateWithoutCollaborationRequestsInput = {
@@ -941,6 +965,7 @@ export type PublisherServiceUncheckedCreateWithoutCollaborationRequestsInput = {
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceCreateOrConnectWithoutCollaborationRequestsInput = {
@@ -980,6 +1005,7 @@ export type PublisherServiceUpdateWithoutCollaborationRequestsInput = {
   website?: Prisma.PublisherWebsiteUpdateOneRequiredWithoutServicesNestedInput
   orders?: Prisma.OrderUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateWithoutCollaborationRequestsInput = {
@@ -1003,6 +1029,7 @@ export type PublisherServiceUncheckedUpdateWithoutCollaborationRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceCreateWithoutOrdersInput = {
@@ -1026,6 +1053,7 @@ export type PublisherServiceCreateWithoutOrdersInput = {
   website: Prisma.PublisherWebsiteCreateNestedOneWithoutServicesInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUncheckedCreateWithoutOrdersInput = {
@@ -1049,6 +1077,7 @@ export type PublisherServiceUncheckedCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutServiceInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutPublisherServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceCreateOrConnectWithoutOrdersInput = {
@@ -1088,6 +1117,7 @@ export type PublisherServiceUpdateWithoutOrdersInput = {
   website?: Prisma.PublisherWebsiteUpdateOneRequiredWithoutServicesNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateWithoutOrdersInput = {
@@ -1111,6 +1141,7 @@ export type PublisherServiceUncheckedUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceCreateWithoutCartItemsInput = {
@@ -1134,6 +1165,7 @@ export type PublisherServiceCreateWithoutCartItemsInput = {
   website: Prisma.PublisherWebsiteCreateNestedOneWithoutServicesInput
   collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderCreateNestedManyWithoutServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceUncheckedCreateWithoutCartItemsInput = {
@@ -1157,6 +1189,7 @@ export type PublisherServiceUncheckedCreateWithoutCartItemsInput = {
   updatedAt?: Date | string
   collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutServiceInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutServiceInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutPublisherServiceInput
 }
 
 export type PublisherServiceCreateOrConnectWithoutCartItemsInput = {
@@ -1196,6 +1229,7 @@ export type PublisherServiceUpdateWithoutCartItemsInput = {
   website?: Prisma.PublisherWebsiteUpdateOneRequiredWithoutServicesNestedInput
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUpdateManyWithoutServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateWithoutCartItemsInput = {
@@ -1219,6 +1253,119 @@ export type PublisherServiceUncheckedUpdateWithoutCartItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
+}
+
+export type PublisherServiceCreateWithoutShortlistItemsInput = {
+  id?: string
+  serviceName: string
+  serviceType: $Enums.PublisherServiceType
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  deliveryTimeDays: number
+  contentWritingIncluded?: boolean
+  linkType?: $Enums.ServiceLinkType
+  maximumLinks?: number | null
+  homepageLinkAvailable?: boolean
+  description: string
+  publishingGuidelines?: string | null
+  additionalConditions?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  website: Prisma.PublisherWebsiteCreateNestedOneWithoutServicesInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutServiceInput
+  orders?: Prisma.OrderCreateNestedManyWithoutServiceInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutPublisherServiceInput
+}
+
+export type PublisherServiceUncheckedCreateWithoutShortlistItemsInput = {
+  id?: string
+  publisherWebsiteId: string
+  serviceName: string
+  serviceType: $Enums.PublisherServiceType
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency: string
+  deliveryTimeDays: number
+  contentWritingIncluded?: boolean
+  linkType?: $Enums.ServiceLinkType
+  maximumLinks?: number | null
+  homepageLinkAvailable?: boolean
+  description: string
+  publishingGuidelines?: string | null
+  additionalConditions?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutServiceInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutServiceInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutPublisherServiceInput
+}
+
+export type PublisherServiceCreateOrConnectWithoutShortlistItemsInput = {
+  where: Prisma.PublisherServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.PublisherServiceCreateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedCreateWithoutShortlistItemsInput>
+}
+
+export type PublisherServiceUpsertWithoutShortlistItemsInput = {
+  update: Prisma.XOR<Prisma.PublisherServiceUpdateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedUpdateWithoutShortlistItemsInput>
+  create: Prisma.XOR<Prisma.PublisherServiceCreateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedCreateWithoutShortlistItemsInput>
+  where?: Prisma.PublisherServiceWhereInput
+}
+
+export type PublisherServiceUpdateToOneWithWhereWithoutShortlistItemsInput = {
+  where?: Prisma.PublisherServiceWhereInput
+  data: Prisma.XOR<Prisma.PublisherServiceUpdateWithoutShortlistItemsInput, Prisma.PublisherServiceUncheckedUpdateWithoutShortlistItemsInput>
+}
+
+export type PublisherServiceUpdateWithoutShortlistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceName?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceType?: Prisma.EnumPublisherServiceTypeFieldUpdateOperationsInput | $Enums.PublisherServiceType
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  contentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  linkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  maximumLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  publishingGuidelines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  website?: Prisma.PublisherWebsiteUpdateOneRequiredWithoutServicesNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutServiceNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutServiceNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutPublisherServiceNestedInput
+}
+
+export type PublisherServiceUncheckedUpdateWithoutShortlistItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  publisherWebsiteId?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceName?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceType?: Prisma.EnumPublisherServiceTypeFieldUpdateOperationsInput | $Enums.PublisherServiceType
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  contentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  linkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  maximumLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  homepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  publishingGuidelines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutServiceNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutServiceNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceCreateManyWebsiteInput = {
@@ -1262,6 +1409,7 @@ export type PublisherServiceUpdateWithoutWebsiteInput = {
   collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateWithoutWebsiteInput = {
@@ -1285,6 +1433,7 @@ export type PublisherServiceUncheckedUpdateWithoutWebsiteInput = {
   collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutServiceNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutServiceNestedInput
   cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutPublisherServiceNestedInput
 }
 
 export type PublisherServiceUncheckedUpdateManyWithoutWebsiteInput = {
@@ -1316,12 +1465,14 @@ export type PublisherServiceCountOutputType = {
   collaborationRequests: number
   orders: number
   cartItems: number
+  shortlistItems: number
 }
 
 export type PublisherServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   collaborationRequests?: boolean | PublisherServiceCountOutputTypeCountCollaborationRequestsArgs
   orders?: boolean | PublisherServiceCountOutputTypeCountOrdersArgs
   cartItems?: boolean | PublisherServiceCountOutputTypeCountCartItemsArgs
+  shortlistItems?: boolean | PublisherServiceCountOutputTypeCountShortlistItemsArgs
 }
 
 /**
@@ -1355,6 +1506,13 @@ export type PublisherServiceCountOutputTypeCountCartItemsArgs<ExtArgs extends ru
   where?: Prisma.AdvertiserCartItemWhereInput
 }
 
+/**
+ * PublisherServiceCountOutputType without action
+ */
+export type PublisherServiceCountOutputTypeCountShortlistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdvertiserShortlistItemWhereInput
+}
+
 
 export type PublisherServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1379,6 +1537,7 @@ export type PublisherServiceSelect<ExtArgs extends runtime.Types.Extensions.Inte
   collaborationRequests?: boolean | Prisma.PublisherService$collaborationRequestsArgs<ExtArgs>
   orders?: boolean | Prisma.PublisherService$ordersArgs<ExtArgs>
   cartItems?: boolean | Prisma.PublisherService$cartItemsArgs<ExtArgs>
+  shortlistItems?: boolean | Prisma.PublisherService$shortlistItemsArgs<ExtArgs>
   _count?: boolean | Prisma.PublisherServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["publisherService"]>
 
@@ -1411,6 +1570,7 @@ export type PublisherServiceInclude<ExtArgs extends runtime.Types.Extensions.Int
   collaborationRequests?: boolean | Prisma.PublisherService$collaborationRequestsArgs<ExtArgs>
   orders?: boolean | Prisma.PublisherService$ordersArgs<ExtArgs>
   cartItems?: boolean | Prisma.PublisherService$cartItemsArgs<ExtArgs>
+  shortlistItems?: boolean | Prisma.PublisherService$shortlistItemsArgs<ExtArgs>
   _count?: boolean | Prisma.PublisherServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1421,6 +1581,7 @@ export type $PublisherServicePayload<ExtArgs extends runtime.Types.Extensions.In
     collaborationRequests: Prisma.$CollaborationRequestPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     cartItems: Prisma.$AdvertiserCartItemPayload<ExtArgs>[]
+    shortlistItems: Prisma.$AdvertiserShortlistItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1785,6 +1946,7 @@ export interface Prisma__PublisherServiceClient<T, Null = never, ExtArgs extends
   collaborationRequests<T extends Prisma.PublisherService$collaborationRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherService$collaborationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollaborationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.PublisherService$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherService$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cartItems<T extends Prisma.PublisherService$cartItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherService$cartItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdvertiserCartItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shortlistItems<T extends Prisma.PublisherService$shortlistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublisherService$shortlistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdvertiserShortlistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2249,6 +2411,30 @@ export type PublisherService$cartItemsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.AdvertiserCartItemScalarFieldEnum | Prisma.AdvertiserCartItemScalarFieldEnum[]
+}
+
+/**
+ * PublisherService.shortlistItems
+ */
+export type PublisherService$shortlistItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdvertiserShortlistItem
+   */
+  select?: Prisma.AdvertiserShortlistItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdvertiserShortlistItem
+   */
+  omit?: Prisma.AdvertiserShortlistItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdvertiserShortlistItemInclude<ExtArgs> | null
+  where?: Prisma.AdvertiserShortlistItemWhereInput
+  orderBy?: Prisma.AdvertiserShortlistItemOrderByWithRelationInput | Prisma.AdvertiserShortlistItemOrderByWithRelationInput[]
+  cursor?: Prisma.AdvertiserShortlistItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdvertiserShortlistItemScalarFieldEnum | Prisma.AdvertiserShortlistItemScalarFieldEnum[]
 }
 
 /**

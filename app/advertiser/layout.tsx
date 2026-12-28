@@ -24,10 +24,13 @@ function AdvertiserWorkspaceLoading() {
 
 async function ProtectedAdvertiserLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole("ADVERTISER");
-  const cartCount = await prisma.advertiserCartItem.count({ where: { advertiserId: user.id } });
+  const [cartCount, shortlistCount] = await Promise.all([
+    prisma.advertiserCartItem.count({ where: { advertiserId: user.id } }),
+    prisma.advertiserShortlistItem.count({ where: { advertiserId: user.id } }),
+  ]);
 
   return (
-    <AdvertiserSidebar user={user} cartCount={cartCount}>
+    <AdvertiserSidebar user={user} cartCount={cartCount} shortlistCount={shortlistCount}>
       {children}
     </AdvertiserSidebar>
   );

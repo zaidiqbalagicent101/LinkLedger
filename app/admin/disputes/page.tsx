@@ -51,7 +51,7 @@ export default async function AdminDisputesPage({
         >Open {openCount}</Link>
         <Link
           href="/admin/disputes?tab=resolved"
-          className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-[13px] font-bold ${tab === "resolved" ? "border-[#102c23] bg-[#102c23] text-white" : "border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
+          className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-[13px] font-bold ${tab === "resolved" ? "border-[#102c23] bg-[#102c23] !text-white" : "border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
         >Resolved {resolvedCount}</Link>
       </nav>
 

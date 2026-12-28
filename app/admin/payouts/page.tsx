@@ -102,7 +102,7 @@ export default async function AdminPayoutsPage({
             aria-current={activeTab === key ? "page" : undefined}
             className={`inline-flex min-h-[46px] items-center rounded-xl border px-5 text-[13px] font-semibold transition-colors ${
               activeTab === key
-                ? "border-[#102c23] bg-[#102c23] text-white"
+                ? "border-[#102c23] bg-[#102c23] !text-white"
                 : "border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"
             }`}
           >

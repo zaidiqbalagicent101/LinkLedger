@@ -305,7 +305,7 @@ export function CartCheckoutFlow({
                   <TimelineItem title="You confirm the live link" detail="This releases the payment to the publisher" />
                 </ol>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {orderId && <Link href={`/advertiser/orders/${orderId}`} className="inline-flex min-h-10 items-center rounded-lg bg-[#0e7a5a] px-4 text-[12px] font-semibold text-white hover:bg-[#0a6149]">View order</Link>}
+                  {orderId && <Link href={`/advertiser/orders/${orderId}`} className="inline-flex min-h-10 items-center rounded-lg bg-[#0e7a5a] px-4 text-[12px] font-semibold !text-white hover:bg-[#0a6149]">View order</Link>}
                   <Link href="/advertiser/orders" className="inline-flex min-h-10 items-center rounded-lg border border-[#dce7e0] px-4 text-[12px] font-semibold text-[#34443d] hover:bg-[#f6f8f7]">See where your money is</Link>
                 </div>
               </section>

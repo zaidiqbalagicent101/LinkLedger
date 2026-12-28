@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     where: {
       id: orderId.data,
       advertiserId: user.id,
-      paymentStatus: "PAID",
+      paymentStatus: { in: ["PAID", "REFUNDED"] },
     },
     select: {
       id: true,
@@ -25,6 +25,8 @@ export async function GET(request: Request) {
       paymentCurrency: true,
       paymentAmount: true,
       paymentCapturedAt: true,
+      paymentRefundedAt: true,
+      paymentStatus: true,
       createdAt: true,
     },
   });
@@ -43,13 +45,16 @@ export async function GET(request: Request) {
   }).format(order.paymentAmount / 10 ** fractionDigits);
   const paidAt = order.paymentCapturedAt ?? order.createdAt;
   const receipt = [
-    "LinkLedger payment receipt",
+    order.paymentStatus === "REFUNDED" ? "LinkLedger refund receipt" : "LinkLedger payment receipt",
     "",
     `Order: ${order.id}`,
     `Service: ${order.serviceNameSnapshot}`,
     `Publisher: ${order.websiteNameSnapshot}`,
-    `Amount paid: ${amount}`,
+    `${order.paymentStatus === "REFUNDED" ? "Amount refunded" : "Amount paid"}: ${amount}`,
     `Paid on: ${paidAt.toLocaleString("en", { dateStyle: "long", timeStyle: "short" })}`,
+    ...(order.paymentStatus === "REFUNDED" && order.paymentRefundedAt
+      ? [`Refunded on: ${order.paymentRefundedAt.toLocaleString("en", { dateStyle: "long", timeStyle: "short" })}`]
+      : []),
     `Advertiser: ${user.email}`,
     "",
     "Thank you for using LinkLedger.",
@@ -58,7 +63,7 @@ export async function GET(request: Request) {
   return new Response(receipt, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Content-Disposition": `attachment; filename="linkledger-receipt-${order.id}.txt"`,
+      "Content-Disposition": `attachment; filename="linkledger-${order.paymentStatus === "REFUNDED" ? "refund" : "receipt"}-${order.id}.txt"`,
       "Cache-Control": "private, no-store",
     },
   });

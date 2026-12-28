@@ -108,6 +108,16 @@ export async function createCollaborationRequestAction(
 
   if (!service) return { message: "This service is no longer available." };
 
+  const paidOrder = await prisma.order.findFirst({
+    where: {
+      advertiserId: user.id,
+      publisherServiceId: service.id,
+      paymentStatus: "PAID",
+    },
+    select: { id: true },
+  });
+  if (paidOrder) return { message: "You have already purchased this service." };
+
   await prisma.collaborationRequest.create({
     data: {
       advertiserId: user.id,
@@ -194,6 +204,158 @@ export async function respondToRevisedProposalAction(
 
   const responseWindowStart = getCollaborationResponseWindowStart();
 
+  if (result.data.decision === "ACCEPTED") {
+    const request = await prisma.collaborationRequest.findFirst({
+      where: { id: result.data.requestId, advertiserId: user.id },
+      select: {
+        id: true,
+        status: true,
+        revisedPrice: true,
+        revisedCurrency: true,
+        revisedTerms: true,
+        revisedAt: true,
+        originalPrice: true,
+        originalCurrency: true,
+        serviceTypeSnapshot: true,
+        websiteNameSnapshot: true,
+        websiteUrlSnapshot: true,
+        serviceNameSnapshot: true,
+        topic: true,
+        targetUrl: true,
+        anchorText: true,
+        contentRequirements: true,
+        additionalInstructions: true,
+        publisherWebsiteId: true,
+        publisherServiceId: true,
+        order: { select: { id: true } },
+        service: {
+          select: {
+            serviceType: true,
+            deliveryTimeDays: true,
+            contentWritingIncluded: true,
+            linkType: true,
+            maximumLinks: true,
+            homepageLinkAvailable: true,
+            description: true,
+            publishingGuidelines: true,
+            additionalConditions: true,
+            website: {
+              select: {
+                websiteName: true,
+                websiteUrl: true,
+                websiteNiche: true,
+                monthlyTraffic: true,
+                websiteLanguage: true,
+                targetAudienceCountry: true,
+                websiteDescription: true,
+                domainRating: true,
+                domainAuthority: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (request?.status === "ACCEPTED" && request.order) {
+      redirect(`/advertiser/requests?requestId=${request.id}`);
+    }
+    if (
+      !request ||
+      request.status !== "NEGOTIATION" ||
+      !request.revisedPrice ||
+      !request.revisedAt ||
+      request.revisedAt < responseWindowStart
+    ) {
+      return { message: "This proposal is no longer available. Send another offer to continue." };
+    }
+
+    const service = request.service;
+    const website = service?.website;
+    const deliveryDays = Number(
+      request.revisedTerms?.match(/(\d{1,3})\s*days?/i)?.[1] ??
+        service?.deliveryTimeDays ??
+        7
+    );
+    const agreedPrice = request.revisedPrice;
+    const orderId = await prisma.$transaction(async (transaction) => {
+      const updated = await transaction.collaborationRequest.updateMany({
+        where: {
+          id: request.id,
+          advertiserId: user.id,
+          status: "NEGOTIATION",
+          revisedPrice: { not: null },
+          revisedAt: { gte: responseWindowStart },
+        },
+        data: { status: "ACCEPTED", acceptedAt: new Date() },
+      });
+      if (updated.count !== 1) return null;
+
+      const order = await transaction.order.create({
+        data: {
+          idempotencyKey: `custom-deal-${request.id}`,
+          source: "CUSTOM_DEAL",
+          status: "CONFIRMED",
+          paymentStatus: "PENDING",
+          advertiserId: user.id,
+          publisherWebsiteId: request.publisherWebsiteId,
+          publisherServiceId: request.publisherServiceId,
+          customRequestId: request.id,
+          websiteNameSnapshot: website?.websiteName ?? request.websiteNameSnapshot,
+          websiteUrlSnapshot: website?.websiteUrl ?? request.websiteUrlSnapshot,
+          websiteNicheSnapshot: website?.websiteNiche ?? "Not provided",
+          monthlyTrafficSnapshot: website?.monthlyTraffic ?? 0,
+          websiteLanguageSnapshot: website?.websiteLanguage ?? "Not provided",
+          targetAudienceCountrySnapshot: website?.targetAudienceCountry ?? "Not provided",
+          websiteDescriptionSnapshot: website?.websiteDescription ?? "Not provided",
+          domainRatingSnapshot: website?.domainRating ?? null,
+          domainAuthoritySnapshot: website?.domainAuthority ?? null,
+          serviceNameSnapshot: request.serviceNameSnapshot,
+          serviceTypeSnapshot: service?.serviceType ?? request.serviceTypeSnapshot,
+          serviceDescriptionSnapshot: service?.description ?? "Custom collaboration deal",
+          publishingGuidelinesSnapshot: service?.publishingGuidelines ?? null,
+          additionalConditionsSnapshot: service?.additionalConditions ?? null,
+          originalPrice: request.originalPrice,
+          originalCurrency: request.originalCurrency,
+          originalDeliveryTimeDays: service?.deliveryTimeDays ?? deliveryDays,
+          originalContentWritingIncluded: service?.contentWritingIncluded ?? false,
+          originalLinkType: service?.linkType ?? "NOT_APPLICABLE",
+          originalMaximumLinks: service?.maximumLinks ?? null,
+          originalHomepageLinkAvailable: service?.homepageLinkAvailable ?? false,
+          agreedPrice,
+          agreedCurrency: request.revisedCurrency ?? request.originalCurrency,
+          agreedDeliveryTimeDays: deliveryDays,
+          agreedContentWritingIncluded: service?.contentWritingIncluded ?? false,
+          agreedLinkType: service?.linkType ?? "NOT_APPLICABLE",
+          agreedNumberOfLinks: service?.maximumLinks ?? null,
+          agreedHomepageLinkAvailable: service?.homepageLinkAvailable ?? false,
+          topic: request.topic,
+          targetUrl: request.targetUrl,
+          anchorText: request.anchorText,
+          contentRequirements: request.contentRequirements,
+          additionalInstructions: request.additionalInstructions,
+        },
+        select: { id: true },
+      });
+      return order.id;
+    });
+
+    const acceptedOrder = orderId
+      ? { id: orderId }
+      : await prisma.order.findUnique({
+          where: { customRequestId: request.id },
+          select: { id: true },
+        });
+    if (!acceptedOrder) {
+      return { message: "This proposal is no longer available. Send another offer to continue." };
+    }
+
+    revalidatePath("/advertiser/orders");
+    revalidatePath(`/advertiser/orders/${acceptedOrder.id}`);
+    revalidatePath("/advertiser/requests");
+    redirect(`/advertiser/requests?requestId=${request.id}`);
+  }
+
   const updated = await prisma.collaborationRequest.updateMany({
     where: {
       id: result.data.requestId,
@@ -202,12 +364,8 @@ export async function respondToRevisedProposalAction(
       revisedPrice: { not: null },
       revisedAt: { gte: responseWindowStart },
     },
-    data: {
-      status: result.data.decision,
-      acceptedAt: result.data.decision === "ACCEPTED" ? new Date() : null,
-    },
+    data: { status: "REJECTED", acceptedAt: null },
   });
-
   if (updated.count !== 1) return { message: "This proposal is no longer available. Send another offer to continue." };
   revalidatePath("/advertiser/requests");
   redirect("/advertiser/requests");

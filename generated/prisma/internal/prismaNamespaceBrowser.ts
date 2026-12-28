@@ -64,10 +64,12 @@ export const ModelName = {
   PayoutRequest: 'PayoutRequest',
   StripeAccount: 'StripeAccount',
   OrderFulfillmentEvent: 'OrderFulfillmentEvent',
+  OrderMessage: 'OrderMessage',
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   StripeWebhookEvent: 'StripeWebhookEvent',
   AdvertiserCartItem: 'AdvertiserCartItem',
+  AdvertiserShortlistItem: 'AdvertiserShortlistItem',
   GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
   GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric',
   BingWebmasterIntegration: 'BingWebmasterIntegration',
@@ -391,6 +393,17 @@ export const OrderFulfillmentEventScalarFieldEnum = {
 export type OrderFulfillmentEventScalarFieldEnum = (typeof OrderFulfillmentEventScalarFieldEnum)[keyof typeof OrderFulfillmentEventScalarFieldEnum]
 
 
+export const OrderMessageScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderMessageScalarFieldEnum = (typeof OrderMessageScalarFieldEnum)[keyof typeof OrderMessageScalarFieldEnum]
+
+
 export const PaymentAttemptScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -441,6 +454,16 @@ export const AdvertiserCartItemScalarFieldEnum = {
 } as const
 
 export type AdvertiserCartItemScalarFieldEnum = (typeof AdvertiserCartItemScalarFieldEnum)[keyof typeof AdvertiserCartItemScalarFieldEnum]
+
+
+export const AdvertiserShortlistItemScalarFieldEnum = {
+  id: 'id',
+  advertiserId: 'advertiserId',
+  publisherServiceId: 'publisherServiceId',
+  createdAt: 'createdAt'
+} as const
+
+export type AdvertiserShortlistItemScalarFieldEnum = (typeof AdvertiserShortlistItemScalarFieldEnum)[keyof typeof AdvertiserShortlistItemScalarFieldEnum]
 
 
 export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
@@ -760,6 +783,16 @@ export const OrderFulfillmentEventOrderByRelevanceFieldEnum = {
 export type OrderFulfillmentEventOrderByRelevanceFieldEnum = (typeof OrderFulfillmentEventOrderByRelevanceFieldEnum)[keyof typeof OrderFulfillmentEventOrderByRelevanceFieldEnum]
 
 
+export const OrderMessageOrderByRelevanceFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body'
+} as const
+
+export type OrderMessageOrderByRelevanceFieldEnum = (typeof OrderMessageOrderByRelevanceFieldEnum)[keyof typeof OrderMessageOrderByRelevanceFieldEnum]
+
+
 export const PaymentAttemptOrderByRelevanceFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -801,6 +834,15 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
+
+
+export const AdvertiserShortlistItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  advertiserId: 'advertiserId',
+  publisherServiceId: 'publisherServiceId'
+} as const
+
+export type AdvertiserShortlistItemOrderByRelevanceFieldEnum = (typeof AdvertiserShortlistItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserShortlistItemOrderByRelevanceFieldEnum]
 
 
 export const JsonNullValueFilter = {

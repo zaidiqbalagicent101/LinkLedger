@@ -558,7 +558,7 @@ async function MarketplaceListings({
                 {/* Apply filters */}
                 <button
                   type="submit"
-                  className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-[#0e7a5a] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-[#0e7a5a] px-3 text-[13px] font-bold !text-white transition-colors hover:bg-[#0a6149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a]"
                 >
                   Show results
                 </button>
@@ -790,7 +790,7 @@ async function MarketplaceListings({
 
                 <Link
                   href="/advertiser/marketplace"
-                  className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-5 text-[11px] font-bold text-white transition hover:bg-[#0a6149]"
+                  className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0e7a5a] px-5 text-[11px] font-bold !text-white transition hover:bg-[#0a6149]"
                 >
                   Clear all filters
                 </Link>
@@ -831,7 +831,7 @@ async function MarketplaceListings({
 
                   {page < totalPages && (
                     <Link
-                      className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[#0e7a5a] px-3 text-[11px] font-semibold text-white transition hover:bg-[#0a6149]"
+                      className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-[#0e7a5a] px-3 text-[11px] font-semibold !text-white transition hover:bg-[#0a6149]"
                       href={pageHref(params, page + 1)}
                     >
                       Next

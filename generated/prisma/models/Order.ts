@@ -730,6 +730,7 @@ export type OrderWhereInput = {
   customRequest?: Prisma.XOR<Prisma.CollaborationRequestNullableScalarRelationFilter, Prisma.CollaborationRequestWhereInput> | null
   paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
   fulfillmentEvents?: Prisma.OrderFulfillmentEventListRelationFilter
+  messages?: Prisma.OrderMessageListRelationFilter
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }
 
@@ -804,6 +805,7 @@ export type OrderOrderByWithRelationInput = {
   customRequest?: Prisma.CollaborationRequestOrderByWithRelationInput
   paymentAttempts?: Prisma.PaymentAttemptOrderByRelationAggregateInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventOrderByRelationAggregateInput
+  messages?: Prisma.OrderMessageOrderByRelationAggregateInput
   walletTransactions?: Prisma.WalletTransactionOrderByRelationAggregateInput
   _relevance?: Prisma.OrderOrderByRelevanceInput
 }
@@ -882,6 +884,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   customRequest?: Prisma.XOR<Prisma.CollaborationRequestNullableScalarRelationFilter, Prisma.CollaborationRequestWhereInput> | null
   paymentAttempts?: Prisma.PaymentAttemptListRelationFilter
   fulfillmentEvents?: Prisma.OrderFulfillmentEventListRelationFilter
+  messages?: Prisma.OrderMessageListRelationFilter
   walletTransactions?: Prisma.WalletTransactionListRelationFilter
 }, "id" | "idempotencyKey" | "directPurchaseKey" | "customRequestId" | "razorpayOrderId" | "razorpayPaymentId" | "razorpayRefundId" | "stripeRefundId">
 
@@ -1094,6 +1097,7 @@ export type OrderCreateInput = {
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -1164,6 +1168,7 @@ export type OrderUncheckedCreateInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -1234,6 +1239,7 @@ export type OrderUpdateInput = {
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -1304,6 +1310,7 @@ export type OrderUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -1957,6 +1964,20 @@ export type OrderUpdateOneRequiredWithoutFulfillmentEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutFulfillmentEventsInput, Prisma.OrderUpdateWithoutFulfillmentEventsInput>, Prisma.OrderUncheckedUpdateWithoutFulfillmentEventsInput>
 }
 
+export type OrderCreateNestedOneWithoutMessagesInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutMessagesInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneRequiredWithoutMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutMessagesInput
+  upsert?: Prisma.OrderUpsertWithoutMessagesInput
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutMessagesInput, Prisma.OrderUpdateWithoutMessagesInput>, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+}
+
 export type OrderCreateNestedOneWithoutPaymentAttemptsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutPaymentAttemptsInput, Prisma.OrderUncheckedCreateWithoutPaymentAttemptsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPaymentAttemptsInput
@@ -2037,6 +2058,7 @@ export type OrderCreateWithoutAdvertiserInput = {
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -2106,6 +2128,7 @@ export type OrderUncheckedCreateWithoutAdvertiserInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -2271,6 +2294,7 @@ export type OrderCreateWithoutWebsiteInput = {
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -2340,6 +2364,7 @@ export type OrderUncheckedCreateWithoutWebsiteInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -2435,6 +2460,7 @@ export type OrderCreateWithoutServiceInput = {
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -2504,6 +2530,7 @@ export type OrderUncheckedCreateWithoutServiceInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -2599,6 +2626,7 @@ export type OrderCreateWithoutCustomRequestInput = {
   service?: Prisma.PublisherServiceCreateNestedOneWithoutOrdersInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -2668,6 +2696,7 @@ export type OrderUncheckedCreateWithoutCustomRequestInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -2753,6 +2782,7 @@ export type OrderUpdateWithoutCustomRequestInput = {
   service?: Prisma.PublisherServiceUpdateOneWithoutOrdersNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -2822,6 +2852,7 @@ export type OrderUncheckedUpdateWithoutCustomRequestInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -2892,6 +2923,7 @@ export type OrderCreateWithoutWalletTransactionsInput = {
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutWalletTransactionsInput = {
@@ -2961,6 +2993,7 @@ export type OrderUncheckedCreateWithoutWalletTransactionsInput = {
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutWalletTransactionsInput = {
@@ -3046,6 +3079,7 @@ export type OrderUpdateWithoutWalletTransactionsInput = {
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutWalletTransactionsInput = {
@@ -3115,6 +3149,7 @@ export type OrderUncheckedUpdateWithoutWalletTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
 }
 
 export type OrderCreateWithoutFulfillmentEventsInput = {
@@ -3183,6 +3218,7 @@ export type OrderCreateWithoutFulfillmentEventsInput = {
   service?: Prisma.PublisherServiceCreateNestedOneWithoutOrdersInput
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -3252,6 +3288,7 @@ export type OrderUncheckedCreateWithoutFulfillmentEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -3337,6 +3374,7 @@ export type OrderUpdateWithoutFulfillmentEventsInput = {
   service?: Prisma.PublisherServiceUpdateOneWithoutOrdersNestedInput
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -3406,6 +3444,303 @@ export type OrderUncheckedUpdateWithoutFulfillmentEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutMessagesInput = {
+  id?: string
+  idempotencyKey: string
+  source: $Enums.OrderSource
+  status?: $Enums.OrderStatus
+  paymentStatus?: $Enums.PaymentStatus
+  directPurchaseKey?: string | null
+  websiteNameSnapshot: string
+  websiteUrlSnapshot: string
+  websiteNicheSnapshot: string
+  monthlyTrafficSnapshot: number
+  websiteLanguageSnapshot: string
+  targetAudienceCountrySnapshot: string
+  websiteDescriptionSnapshot: string
+  domainRatingSnapshot?: number | null
+  domainAuthoritySnapshot?: number | null
+  serviceNameSnapshot: string
+  serviceTypeSnapshot: $Enums.PublisherServiceType
+  serviceDescriptionSnapshot: string
+  publishingGuidelinesSnapshot?: string | null
+  additionalConditionsSnapshot?: string | null
+  originalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalCurrency: string
+  originalDeliveryTimeDays: number
+  originalContentWritingIncluded: boolean
+  originalLinkType: $Enums.ServiceLinkType
+  originalMaximumLinks?: number | null
+  originalHomepageLinkAvailable: boolean
+  agreedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedCurrency: string
+  agreedDeliveryTimeDays: number
+  agreedContentWritingIncluded: boolean
+  agreedLinkType: $Enums.ServiceLinkType
+  agreedNumberOfLinks?: number | null
+  agreedHomepageLinkAvailable: boolean
+  topic?: string | null
+  targetUrl?: string | null
+  anchorText?: string | null
+  contentRequirements: string
+  additionalInstructions: string
+  cancellationReason?: string | null
+  cancellationRequestedAt?: Date | string | null
+  cancellationResponse?: string | null
+  cancellationRespondedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  publishedAt?: Date | string | null
+  completedAt?: Date | string | null
+  razorpayOrderId?: string | null
+  razorpayPaymentId?: string | null
+  razorpayRefundId?: string | null
+  stripeRefundId?: string | null
+  publicationUrl?: string | null
+  paymentAmount?: number | null
+  paymentCurrency?: string | null
+  paymentCapturedAt?: Date | string | null
+  paymentRefundedAt?: Date | string | null
+  paymentFailureCode?: string | null
+  paymentFailureMessage?: string | null
+  paymentUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  advertiser: Prisma.UserCreateNestedOneWithoutOrdersInput
+  website?: Prisma.PublisherWebsiteCreateNestedOneWithoutOrdersInput
+  service?: Prisma.PublisherServiceCreateNestedOneWithoutOrdersInput
+  customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
+  paymentAttempts?: Prisma.PaymentAttemptCreateNestedManyWithoutOrderInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutMessagesInput = {
+  id?: string
+  idempotencyKey: string
+  source: $Enums.OrderSource
+  status?: $Enums.OrderStatus
+  paymentStatus?: $Enums.PaymentStatus
+  directPurchaseKey?: string | null
+  advertiserId: string
+  publisherWebsiteId?: string | null
+  publisherServiceId?: string | null
+  customRequestId?: string | null
+  websiteNameSnapshot: string
+  websiteUrlSnapshot: string
+  websiteNicheSnapshot: string
+  monthlyTrafficSnapshot: number
+  websiteLanguageSnapshot: string
+  targetAudienceCountrySnapshot: string
+  websiteDescriptionSnapshot: string
+  domainRatingSnapshot?: number | null
+  domainAuthoritySnapshot?: number | null
+  serviceNameSnapshot: string
+  serviceTypeSnapshot: $Enums.PublisherServiceType
+  serviceDescriptionSnapshot: string
+  publishingGuidelinesSnapshot?: string | null
+  additionalConditionsSnapshot?: string | null
+  originalPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalCurrency: string
+  originalDeliveryTimeDays: number
+  originalContentWritingIncluded: boolean
+  originalLinkType: $Enums.ServiceLinkType
+  originalMaximumLinks?: number | null
+  originalHomepageLinkAvailable: boolean
+  agreedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedCurrency: string
+  agreedDeliveryTimeDays: number
+  agreedContentWritingIncluded: boolean
+  agreedLinkType: $Enums.ServiceLinkType
+  agreedNumberOfLinks?: number | null
+  agreedHomepageLinkAvailable: boolean
+  topic?: string | null
+  targetUrl?: string | null
+  anchorText?: string | null
+  contentRequirements: string
+  additionalInstructions: string
+  cancellationReason?: string | null
+  cancellationRequestedAt?: Date | string | null
+  cancellationResponse?: string | null
+  cancellationRespondedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  publishedAt?: Date | string | null
+  completedAt?: Date | string | null
+  razorpayOrderId?: string | null
+  razorpayPaymentId?: string | null
+  razorpayRefundId?: string | null
+  stripeRefundId?: string | null
+  publicationUrl?: string | null
+  paymentAmount?: number | null
+  paymentCurrency?: string | null
+  paymentCapturedAt?: Date | string | null
+  paymentRefundedAt?: Date | string | null
+  paymentFailureCode?: string | null
+  paymentFailureMessage?: string | null
+  paymentUpdatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedCreateNestedManyWithoutOrderInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutMessagesInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+}
+
+export type OrderUpsertWithoutMessagesInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutMessagesInput, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutMessagesInput, Prisma.OrderUncheckedCreateWithoutMessagesInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutMessagesInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutMessagesInput, Prisma.OrderUncheckedUpdateWithoutMessagesInput>
+}
+
+export type OrderUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  directPurchaseKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteUrlSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteNicheSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyTrafficSnapshot?: Prisma.IntFieldUpdateOperationsInput | number
+  websiteLanguageSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAudienceCountrySnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteDescriptionSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  domainRatingSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  domainAuthoritySnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceTypeSnapshot?: Prisma.EnumPublisherServiceTypeFieldUpdateOperationsInput | $Enums.PublisherServiceType
+  serviceDescriptionSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  publishingGuidelinesSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalConditionsSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDeliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  originalContentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  originalLinkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  originalMaximumLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalHomepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agreedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  agreedDeliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  agreedContentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agreedLinkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  agreedNumberOfLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  agreedHomepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anchorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentRequirements?: Prisma.StringFieldUpdateOperationsInput | string
+  additionalInstructions?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  razorpayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentFailureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentFailureMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  advertiser?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  website?: Prisma.PublisherWebsiteUpdateOneWithoutOrdersNestedInput
+  service?: Prisma.PublisherServiceUpdateOneWithoutOrdersNestedInput
+  customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
+  paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  directPurchaseKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  advertiserId?: Prisma.StringFieldUpdateOperationsInput | string
+  publisherWebsiteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publisherServiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteUrlSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteNicheSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  monthlyTrafficSnapshot?: Prisma.IntFieldUpdateOperationsInput | number
+  websiteLanguageSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAudienceCountrySnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  websiteDescriptionSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  domainRatingSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  domainAuthoritySnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serviceNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceTypeSnapshot?: Prisma.EnumPublisherServiceTypeFieldUpdateOperationsInput | $Enums.PublisherServiceType
+  serviceDescriptionSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  publishingGuidelinesSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  additionalConditionsSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  originalCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  originalDeliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  originalContentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  originalLinkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  originalMaximumLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  originalHomepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agreedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  agreedDeliveryTimeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  agreedContentWritingIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  agreedLinkType?: Prisma.EnumServiceLinkTypeFieldUpdateOperationsInput | $Enums.ServiceLinkType
+  agreedNumberOfLinks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  agreedHomepageLinkAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anchorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentRequirements?: Prisma.StringFieldUpdateOperationsInput | string
+  additionalInstructions?: Prisma.StringFieldUpdateOperationsInput | string
+  cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationRequestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancellationResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancellationRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  razorpayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  razorpayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentCapturedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRefundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentFailureCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentFailureMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -3475,6 +3810,7 @@ export type OrderCreateWithoutPaymentAttemptsInput = {
   service?: Prisma.PublisherServiceCreateNestedOneWithoutOrdersInput
   customRequest?: Prisma.CollaborationRequestCreateNestedOneWithoutOrderInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutOrderInput
 }
 
@@ -3544,6 +3880,7 @@ export type OrderUncheckedCreateWithoutPaymentAttemptsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutOrderInput
+  messages?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutOrderInput
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutOrderInput
 }
 
@@ -3629,6 +3966,7 @@ export type OrderUpdateWithoutPaymentAttemptsInput = {
   service?: Prisma.PublisherServiceUpdateOneWithoutOrdersNestedInput
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -3698,6 +4036,7 @@ export type OrderUncheckedUpdateWithoutPaymentAttemptsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -3833,6 +4172,7 @@ export type OrderUpdateWithoutAdvertiserInput = {
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -3902,6 +4242,7 @@ export type OrderUncheckedUpdateWithoutAdvertiserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -4103,6 +4444,7 @@ export type OrderUpdateWithoutWebsiteInput = {
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -4172,6 +4514,7 @@ export type OrderUncheckedUpdateWithoutWebsiteInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -4373,6 +4716,7 @@ export type OrderUpdateWithoutServiceInput = {
   customRequest?: Prisma.CollaborationRequestUpdateOneWithoutOrderNestedInput
   paymentAttempts?: Prisma.PaymentAttemptUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutOrderNestedInput
 }
 
@@ -4442,6 +4786,7 @@ export type OrderUncheckedUpdateWithoutServiceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentAttempts?: Prisma.PaymentAttemptUncheckedUpdateManyWithoutOrderNestedInput
   fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutOrderNestedInput
+  messages?: Prisma.OrderMessageUncheckedUpdateManyWithoutOrderNestedInput
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -4519,12 +4864,14 @@ export type OrderUncheckedUpdateManyWithoutServiceInput = {
 export type OrderCountOutputType = {
   paymentAttempts: number
   fulfillmentEvents: number
+  messages: number
   walletTransactions: number
 }
 
 export type OrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   paymentAttempts?: boolean | OrderCountOutputTypeCountPaymentAttemptsArgs
   fulfillmentEvents?: boolean | OrderCountOutputTypeCountFulfillmentEventsArgs
+  messages?: boolean | OrderCountOutputTypeCountMessagesArgs
   walletTransactions?: boolean | OrderCountOutputTypeCountWalletTransactionsArgs
 }
 
@@ -4550,6 +4897,13 @@ export type OrderCountOutputTypeCountPaymentAttemptsArgs<ExtArgs extends runtime
  */
 export type OrderCountOutputTypeCountFulfillmentEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderFulfillmentEventWhereInput
+}
+
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderMessageWhereInput
 }
 
 /**
@@ -4631,6 +4985,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   customRequest?: boolean | Prisma.Order$customRequestArgs<ExtArgs>
   paymentAttempts?: boolean | Prisma.Order$paymentAttemptsArgs<ExtArgs>
   fulfillmentEvents?: boolean | Prisma.Order$fulfillmentEventsArgs<ExtArgs>
+  messages?: boolean | Prisma.Order$messagesArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.Order$walletTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
@@ -4712,6 +5067,7 @@ export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   customRequest?: boolean | Prisma.Order$customRequestArgs<ExtArgs>
   paymentAttempts?: boolean | Prisma.Order$paymentAttemptsArgs<ExtArgs>
   fulfillmentEvents?: boolean | Prisma.Order$fulfillmentEventsArgs<ExtArgs>
+  messages?: boolean | Prisma.Order$messagesArgs<ExtArgs>
   walletTransactions?: boolean | Prisma.Order$walletTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -4725,6 +5081,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     customRequest: Prisma.$CollaborationRequestPayload<ExtArgs> | null
     paymentAttempts: Prisma.$PaymentAttemptPayload<ExtArgs>[]
     fulfillmentEvents: Prisma.$OrderFulfillmentEventPayload<ExtArgs>[]
+    messages: Prisma.$OrderMessagePayload<ExtArgs>[]
     walletTransactions: Prisma.$WalletTransactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -5138,6 +5495,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
   customRequest<T extends Prisma.Order$customRequestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$customRequestArgs<ExtArgs>>): Prisma.Prisma__CollaborationRequestClient<runtime.Types.Result.GetResult<Prisma.$CollaborationRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   paymentAttempts<T extends Prisma.Order$paymentAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$paymentAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fulfillmentEvents<T extends Prisma.Order$fulfillmentEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$fulfillmentEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderFulfillmentEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messages<T extends Prisma.Order$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   walletTransactions<T extends Prisma.Order$walletTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$walletTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalletTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -5682,6 +6040,30 @@ export type Order$fulfillmentEventsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.OrderFulfillmentEventScalarFieldEnum | Prisma.OrderFulfillmentEventScalarFieldEnum[]
+}
+
+/**
+ * Order.messages
+ */
+export type Order$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderMessage
+   */
+  select?: Prisma.OrderMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderMessage
+   */
+  omit?: Prisma.OrderMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderMessageInclude<ExtArgs> | null
+  where?: Prisma.OrderMessageWhereInput
+  orderBy?: Prisma.OrderMessageOrderByWithRelationInput | Prisma.OrderMessageOrderByWithRelationInput[]
+  cursor?: Prisma.OrderMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderMessageScalarFieldEnum | Prisma.OrderMessageScalarFieldEnum[]
 }
 
 /**

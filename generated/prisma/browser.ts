@@ -83,6 +83,11 @@ export type StripeAccount = Prisma.StripeAccountModel
  */
 export type OrderFulfillmentEvent = Prisma.OrderFulfillmentEventModel
 /**
+ * Model OrderMessage
+ *
+ */
+export type OrderMessage = Prisma.OrderMessageModel
+/**
  * Model PaymentAttempt
  * 
  */
@@ -102,6 +107,11 @@ export type StripeWebhookEvent = Prisma.StripeWebhookEventModel
  * 
  */
 export type AdvertiserCartItem = Prisma.AdvertiserCartItemModel
+/**
+ * Model AdvertiserShortlistItem
+ *
+ */
+export type AdvertiserShortlistItem = Prisma.AdvertiserShortlistItemModel
 /**
  * Model GoogleSearchConsoleIntegration
  * 

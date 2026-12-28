@@ -5,11 +5,15 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
+  Bookmark,
   ClipboardList,
+  CreditCard,
   LogOut,
   Menu,
+  MessageSquare,
   MessageSquareText,
   Search,
+  Settings,
   ShoppingCart,
   X,
 } from "lucide-react";
@@ -32,12 +36,14 @@ function getInitials(name: string) {
 type AdvertiserSidebarProps = {
   user: AuthenticatedUser;
   cartCount?: number;
+  shortlistCount?: number;
   children: React.ReactNode;
 };
 
 function SidebarContent({
   user,
   cartCount,
+  shortlistCount,
   onNavigate,
 }: Omit<AdvertiserSidebarProps, "children"> & { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -45,8 +51,12 @@ function SidebarContent({
     { href: "/advertiser/dashboard", label: "Overview", icon: BarChart3 },
     { href: "/advertiser/marketplace", label: "Marketplace", icon: Search },
     { href: "/advertiser/orders", label: "Orders", icon: ClipboardList },
+    { href: "/advertiser/messages", label: "Messages", icon: MessageSquare },
     { href: "/advertiser/requests", label: "Requests", icon: MessageSquareText },
+    { href: "/advertiser/billing", label: "Billing", icon: CreditCard },
     { href: "/advertiser/cart", label: "Cart", icon: ShoppingCart, badge: cartCount },
+    { href: "/advertiser/shortlist", label: "Shortlist", icon: Bookmark, badge: shortlistCount },
+    { href: "/advertiser/settings", label: "Settings", icon: Settings },
   ];
 
   return (

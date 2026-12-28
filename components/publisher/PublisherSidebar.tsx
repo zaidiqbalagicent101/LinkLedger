@@ -9,6 +9,7 @@ import {
   Globe2,
   LogOut,
   Menu,
+  MessageSquare,
   MessageSquareText,
   Settings,
   UserRound,
@@ -51,6 +52,7 @@ function SidebarContent({
   const nav: { href: string; label: string; icon: LucideIcon; badge?: number }[] = [
     { href: "/publisher/dashboard", label: "Overview", icon: BarChart3 },
     { href: "/publisher/websites", label: "My websites", icon: Globe2, badge: websiteCount },
+    { href: "/publisher/messages", label: "Messages", icon: MessageSquare },
     { href: "/publisher/requests", label: "Requests", icon: MessageSquareText, badge: requestCount },
     { href: "/publisher/orders", label: "Orders", icon: ClipboardList, badge: orderCount },
     { href: "/publisher/wallet", label: "Wallet", icon: BarChart3 },

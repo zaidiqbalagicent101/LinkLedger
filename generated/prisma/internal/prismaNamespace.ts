@@ -410,10 +410,12 @@ export const ModelName = {
   PayoutRequest: 'PayoutRequest',
   StripeAccount: 'StripeAccount',
   OrderFulfillmentEvent: 'OrderFulfillmentEvent',
+  OrderMessage: 'OrderMessage',
   PaymentAttempt: 'PaymentAttempt',
   RazorpayWebhookEvent: 'RazorpayWebhookEvent',
   StripeWebhookEvent: 'StripeWebhookEvent',
   AdvertiserCartItem: 'AdvertiserCartItem',
+  AdvertiserShortlistItem: 'AdvertiserShortlistItem',
   GoogleSearchConsoleIntegration: 'GoogleSearchConsoleIntegration',
   GoogleSearchConsoleMetric: 'GoogleSearchConsoleMetric',
   BingWebmasterIntegration: 'BingWebmasterIntegration',
@@ -435,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "publisherWallet" | "walletTransaction" | "payoutRequest" | "stripeAccount" | "orderFulfillmentEvent" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric" | "passwordResetToken" | "emailVerification"
+    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "publisherWallet" | "walletTransaction" | "payoutRequest" | "stripeAccount" | "orderFulfillmentEvent" | "orderMessage" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "advertiserShortlistItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric" | "passwordResetToken" | "emailVerification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1297,6 +1299,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OrderMessage: {
+      payload: Prisma.$OrderMessagePayload<ExtArgs>
+      fields: Prisma.OrderMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrderMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrderMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.OrderMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrderMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        findMany: {
+          args: Prisma.OrderMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>[]
+        }
+        create: {
+          args: Prisma.OrderMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        createMany: {
+          args: Prisma.OrderMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.OrderMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        update: {
+          args: Prisma.OrderMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.OrderMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrderMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.OrderMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrderMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.OrderMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrderMessage>
+        }
+        groupBy: {
+          args: Prisma.OrderMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrderMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrderMessageCountAggregateOutputType> | number
+        }
+      }
+    }
     PaymentAttempt: {
       payload: Prisma.$PaymentAttemptPayload<ExtArgs>
       fields: Prisma.PaymentAttemptFieldRefs
@@ -1558,6 +1626,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AdvertiserCartItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AdvertiserCartItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdvertiserShortlistItem: {
+      payload: Prisma.$AdvertiserShortlistItemPayload<ExtArgs>
+      fields: Prisma.AdvertiserShortlistItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdvertiserShortlistItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdvertiserShortlistItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        findFirst: {
+          args: Prisma.AdvertiserShortlistItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdvertiserShortlistItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        findMany: {
+          args: Prisma.AdvertiserShortlistItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>[]
+        }
+        create: {
+          args: Prisma.AdvertiserShortlistItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        createMany: {
+          args: Prisma.AdvertiserShortlistItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AdvertiserShortlistItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        update: {
+          args: Prisma.AdvertiserShortlistItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdvertiserShortlistItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdvertiserShortlistItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AdvertiserShortlistItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvertiserShortlistItemPayload>
+        }
+        aggregate: {
+          args: Prisma.AdvertiserShortlistItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdvertiserShortlistItem>
+        }
+        groupBy: {
+          args: Prisma.AdvertiserShortlistItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdvertiserShortlistItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdvertiserShortlistItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdvertiserShortlistItemCountAggregateOutputType> | number
         }
       }
     }
@@ -2295,6 +2429,17 @@ export const OrderFulfillmentEventScalarFieldEnum = {
 export type OrderFulfillmentEventScalarFieldEnum = (typeof OrderFulfillmentEventScalarFieldEnum)[keyof typeof OrderFulfillmentEventScalarFieldEnum]
 
 
+export const OrderMessageScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderMessageScalarFieldEnum = (typeof OrderMessageScalarFieldEnum)[keyof typeof OrderMessageScalarFieldEnum]
+
+
 export const PaymentAttemptScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -2345,6 +2490,16 @@ export const AdvertiserCartItemScalarFieldEnum = {
 } as const
 
 export type AdvertiserCartItemScalarFieldEnum = (typeof AdvertiserCartItemScalarFieldEnum)[keyof typeof AdvertiserCartItemScalarFieldEnum]
+
+
+export const AdvertiserShortlistItemScalarFieldEnum = {
+  id: 'id',
+  advertiserId: 'advertiserId',
+  publisherServiceId: 'publisherServiceId',
+  createdAt: 'createdAt'
+} as const
+
+export type AdvertiserShortlistItemScalarFieldEnum = (typeof AdvertiserShortlistItemScalarFieldEnum)[keyof typeof AdvertiserShortlistItemScalarFieldEnum]
 
 
 export const GoogleSearchConsoleIntegrationScalarFieldEnum = {
@@ -2664,6 +2819,16 @@ export const OrderFulfillmentEventOrderByRelevanceFieldEnum = {
 export type OrderFulfillmentEventOrderByRelevanceFieldEnum = (typeof OrderFulfillmentEventOrderByRelevanceFieldEnum)[keyof typeof OrderFulfillmentEventOrderByRelevanceFieldEnum]
 
 
+export const OrderMessageOrderByRelevanceFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  senderId: 'senderId',
+  body: 'body'
+} as const
+
+export type OrderMessageOrderByRelevanceFieldEnum = (typeof OrderMessageOrderByRelevanceFieldEnum)[keyof typeof OrderMessageOrderByRelevanceFieldEnum]
+
+
 export const PaymentAttemptOrderByRelevanceFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -2705,6 +2870,15 @@ export const AdvertiserCartItemOrderByRelevanceFieldEnum = {
 } as const
 
 export type AdvertiserCartItemOrderByRelevanceFieldEnum = (typeof AdvertiserCartItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserCartItemOrderByRelevanceFieldEnum]
+
+
+export const AdvertiserShortlistItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  advertiserId: 'advertiserId',
+  publisherServiceId: 'publisherServiceId'
+} as const
+
+export type AdvertiserShortlistItemOrderByRelevanceFieldEnum = (typeof AdvertiserShortlistItemOrderByRelevanceFieldEnum)[keyof typeof AdvertiserShortlistItemOrderByRelevanceFieldEnum]
 
 
 export const JsonNullValueFilter = {
@@ -3113,10 +3287,12 @@ export type GlobalOmitConfig = {
   payoutRequest?: Prisma.PayoutRequestOmit
   stripeAccount?: Prisma.StripeAccountOmit
   orderFulfillmentEvent?: Prisma.OrderFulfillmentEventOmit
+  orderMessage?: Prisma.OrderMessageOmit
   paymentAttempt?: Prisma.PaymentAttemptOmit
   razorpayWebhookEvent?: Prisma.RazorpayWebhookEventOmit
   stripeWebhookEvent?: Prisma.StripeWebhookEventOmit
   advertiserCartItem?: Prisma.AdvertiserCartItemOmit
+  advertiserShortlistItem?: Prisma.AdvertiserShortlistItemOmit
   googleSearchConsoleIntegration?: Prisma.GoogleSearchConsoleIntegrationOmit
   googleSearchConsoleMetric?: Prisma.GoogleSearchConsoleMetricOmit
   bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationOmit

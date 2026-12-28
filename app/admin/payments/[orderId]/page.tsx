@@ -91,7 +91,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
             <h2 className="text-[16px] font-bold text-[#12211c]">Payment history</h2>
             <ol className="mt-5 space-y-5">
               <li className="flex gap-3">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] text-white"><Check size={12} /></span>
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] !text-white"><Check size={12} /></span>
                 <div>
                   <p className="text-[13px] font-bold text-[#20372d]">Checkout opened</p>
                   <p className="mt-0.5 text-[12px] text-[#718078]">{order.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
@@ -99,7 +99,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
               </li>
               {order.paymentCapturedAt && (
                 <li className="flex gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] text-white"><Check size={12} /></span>
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] !text-white"><Check size={12} /></span>
                   <div>
                     <p className="text-[13px] font-bold text-[#20372d]">Paid by card ending {order.paymentAttempts[0]?.stripePaymentIntentId?.slice(-4) || "4242"}</p>
                     <p className="mt-0.5 text-[12px] text-[#718078]">{order.paymentCapturedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
@@ -108,7 +108,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
               )}
               {isHeld && (
                 <li className="flex gap-3">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] text-white"><Check size={12} /></span>
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0d8062] !text-white"><Check size={12} /></span>
                   <div>
                     <p className="text-[13px] font-bold text-[#20372d]">Held for {order.websiteNameSnapshot}</p>
                     <p className="mt-0.5 text-[12px] text-[#718078]">{order.paymentCapturedAt?.toLocaleDateString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
@@ -116,7 +116,7 @@ export default async function AdminPaymentDetailPage({ params }: { params: Promi
                 </li>
               )}
               <li className="flex gap-3">
-                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border ${order.paymentRefundedAt ? "border-[#0d8062] bg-[#0d8062] text-white" : "border-[#bfcac4] bg-white text-transparent"}`}><Check size={12} /></span>
+                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border ${order.paymentRefundedAt ? "border-[#0d8062] bg-[#0d8062] !text-white" : "border-[#bfcac4] bg-white text-transparent"}`}><Check size={12} /></span>
                 <div>
                   <p className="text-[13px] font-bold text-[#20372d]">Released</p>
                   <p className="mt-0.5 text-[12px] text-[#718078]">When the advertiser confirms</p>

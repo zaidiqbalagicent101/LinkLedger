@@ -1,6 +1,6 @@
 import "server-only";
 
-import { buyPublisherServiceAction } from "@/lib/purchase-actions";
+import { buyPublisherServiceAction, startCustomDealCheckoutAction } from "@/lib/purchase-actions";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { requireRole } from "@/lib/auth";
 
@@ -10,15 +10,22 @@ export async function POST(request: Request) {
     return Response.json({ message: "Too many payment requests. Please wait and try again." }, { status: 429 });
   }
 
-  const body = await request.json().catch(() => null) as { serviceId?: string; idempotencyKey?: string; provider?: unknown; brief?: unknown } | null;
-  if (!body?.serviceId || !body.idempotencyKey) {
+  const body = await request.json().catch(() => null) as { serviceId?: string; orderId?: string; idempotencyKey?: string; provider?: unknown; brief?: unknown } | null;
+  if (!body?.idempotencyKey || Boolean(body.serviceId) === Boolean(body.orderId)) {
     return Response.json({ message: "Invalid purchase request." }, { status: 400 });
   }
 
   const formData = new FormData();
-  formData.set("serviceId", body.serviceId);
   formData.set("idempotencyKey", body.idempotencyKey);
   formData.set("provider", String(body.provider ?? "RAZORPAY"));
+  if (body.orderId) {
+    formData.set("orderId", body.orderId);
+    const result = await startCustomDealCheckoutAction(formData, request.headers.get("origin"));
+    if (result.checkout) return Response.json(result);
+    return Response.json(result, { status: result.pending ? 202 : 409 });
+  }
+  if (!body.serviceId) return Response.json({ message: "Invalid purchase request." }, { status: 400 });
+  formData.set("serviceId", body.serviceId);
   if (body.brief !== undefined) {
     if (typeof body.brief !== "object" || body.brief === null || Array.isArray(body.brief)) {
       return Response.json({ message: "Invalid brief." }, { status: 400 });

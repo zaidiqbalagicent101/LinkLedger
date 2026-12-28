@@ -40,7 +40,13 @@ import type { LucideIcon } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth";
 import { type PublisherProfileValues } from "@/components/publisher/PublisherProfileForm";
-import { PublisherDashboardView, PublisherProfileSetupView } from "./PublisherDashboard";
+import {
+  PublisherDashboardView,
+  PublisherProfileSetupView,
+  type PublisherDashboardMessage,
+  type PublisherDashboardRequest,
+  type PublisherDashboardSummary,
+} from "./PublisherDashboard";
 
 /* -------------------------------------------------------------------------- */
 /* Shared                                                                     */
@@ -1786,6 +1792,9 @@ export function DashboardView({
   advertiserWebsites,
   advertiserDashboard,
   publisherOrdersReport,
+  publisherMessages,
+  publisherRequests,
+  publisherSummary,
   publisherSetup,
   profile,
   counts,
@@ -1800,6 +1809,9 @@ export function DashboardView({
   advertiserWebsites?: AdvertiserWebsite[];
   advertiserDashboard?: AdvertiserDashboardData;
   publisherOrdersReport?: PublisherOrdersReport;
+  publisherMessages?: PublisherDashboardMessage[];
+  publisherRequests?: PublisherDashboardRequest[];
+  publisherSummary?: PublisherDashboardSummary;
   profile?: PublisherProfileValues;
   publisherSetup?: PublisherSetup;
   counts?: PublisherCounts;
@@ -1865,6 +1877,9 @@ export function DashboardView({
                 googleSearchConsole={googleSearchConsole}
                 bingWebmaster={bingWebmaster}
                 publisherOrdersReport={publisherOrdersReport}
+                publisherMessages={publisherMessages}
+                publisherRequests={publisherRequests}
+                publisherSummary={publisherSummary}
                 publisherSetup={publisherSetup}
                 profile={profile}
                 counts={counts}

@@ -30,6 +30,11 @@ const purchaseSchema = z.object({
   idempotencyKey: z.string().uuid(),
   provider: z.enum(["STRIPE", "RAZORPAY"]).default("RAZORPAY"),
 });
+const customDealCheckoutSchema = z.object({
+  orderId: z.string().cuid(),
+  idempotencyKey: z.string().uuid(),
+  provider: z.enum(["STRIPE", "RAZORPAY"]).default("RAZORPAY"),
+});
 const purchaseBriefSchema = z.object({
   topic: z.string().trim().min(1).max(191),
   targetUrl: z.string().trim().url().max(2048).refine((value) => {
@@ -83,13 +88,16 @@ async function createStripeCheckout(
   attempt: Pick<PaymentAttempt, "id" | "amount" | "currency" | "stripeCheckoutSessionId">,
   customerEmail: string,
   requestOrigin?: string | null,
+  successPath?: string,
 ): Promise<PurchaseActionState> {
   const stripe = getStripeClient();
   const baseUrl = getAppBaseUrl(requestOrigin);
-  if (!order.publisherServiceId) {
+  if (!successPath && !order.publisherServiceId) {
     throw new Error("This checkout is missing its publisher service.");
   }
-  const successUrl = `${baseUrl}/advertiser/cart/${order.publisherServiceId}?orderId=${order.id}&payment=processing`;
+  const successUrl = successPath
+    ? `${baseUrl}${successPath}`
+    : `${baseUrl}/advertiser/cart/${order.publisherServiceId}?orderId=${order.id}&payment=processing`;
   let session = attempt.stripeCheckoutSessionId
     ? await stripe.checkout.sessions.retrieve(attempt.stripeCheckoutSessionId)
     : null;
@@ -230,6 +238,104 @@ async function createRazorpayCheckout(
 
 function isUniqueConstraint(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
+
+export async function startCustomDealCheckoutAction(
+  formData: FormData,
+  requestOrigin?: string | null,
+): Promise<PurchaseActionState> {
+  const user = await requireRole("ADVERTISER");
+  const result = customDealCheckoutSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!result.success) return { message: "This payment could not be started. Please try again." };
+
+  const { orderId, idempotencyKey, provider } = result.data;
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, advertiserId: user.id, source: "CUSTOM_DEAL" },
+    select: {
+      id: true,
+      advertiserId: true,
+      publisherServiceId: true,
+      serviceNameSnapshot: true,
+      websiteNameSnapshot: true,
+      agreedPrice: true,
+      agreedCurrency: true,
+      paymentStatus: true,
+      paymentAttempts: { orderBy: { createdAt: "desc" }, take: 1 },
+    },
+  });
+  if (!order) return { message: "This accepted offer could not be found." };
+  if (order.paymentStatus === "PAID") return { message: "Payment is already confirmed.", success: true };
+  if (!["PENDING", "AUTHORIZED", "FAILED", "REFUNDED"].includes(order.paymentStatus)) {
+    return { message: "This order is not available for payment." };
+  }
+
+  const amount = toMinorUnits(order.agreedPrice.toString(), order.agreedCurrency);
+  let attempt: PaymentAttempt | undefined = order.paymentAttempts[0];
+
+  if (order.paymentStatus === "FAILED" || order.paymentStatus === "REFUNDED") {
+    const reopened = await prisma.order.updateMany({
+      where: {
+        id: order.id,
+        advertiserId: user.id,
+        paymentStatus: order.paymentStatus,
+      },
+      data: {
+        paymentStatus: "PENDING",
+        paymentUpdatedAt: new Date(),
+        paymentFailureCode: null,
+        paymentFailureMessage: null,
+      },
+    });
+    if (reopened.count !== 1) return { message: "Payment status is changing. Refresh before retrying.", pending: true };
+    attempt = undefined;
+  }
+
+  if (attempt && attempt.status !== "PENDING") {
+    return { message: "Payment is being reconciled. Check this order shortly.", pending: true };
+  }
+
+  if (!attempt || attempt.provider !== provider || attempt.idempotencyKey !== idempotencyKey) {
+    const previousAttempt = await prisma.paymentAttempt.findUnique({ where: { idempotencyKey } });
+    if (previousAttempt) {
+      if (previousAttempt.orderId !== order.id || previousAttempt.provider !== provider) {
+        return { message: "This payment attempt has already been used. Start a fresh retry.", retryWithNewKey: true };
+      }
+      attempt = previousAttempt;
+    } else {
+      try {
+        attempt = await prisma.paymentAttempt.create({
+          data: { orderId: order.id, idempotencyKey, provider, amount, currency: order.agreedCurrency },
+        });
+      } catch (error) {
+        if (!isUniqueConstraint(error)) throw error;
+        attempt = await prisma.paymentAttempt.findUnique({ where: { idempotencyKey } }) ?? undefined;
+      }
+    }
+  }
+  if (!attempt) return { message: "Payment is still being prepared. Please retry shortly.", pending: true };
+
+  await prisma.order.update({
+    where: { id: order.id },
+    data: { paymentAmount: amount, paymentCurrency: order.agreedCurrency, paymentUpdatedAt: new Date() },
+  });
+
+  try {
+    if (provider === "RAZORPAY") return await createRazorpayCheckout(order, attempt);
+    return await createStripeCheckout(
+      order,
+      attempt,
+      user.email,
+      requestOrigin,
+      `/advertiser/orders/${order.id}?payment=processing`,
+    );
+  } catch (error) {
+    logPaymentEvent(`${provider.toLowerCase()}_custom_deal_checkout_failed`, {
+      orderId: order.id,
+      paymentAttemptId: attempt.id,
+      error: error instanceof Error ? error.message : "unknown",
+    });
+    return { message: "Checkout could not be started. You can retry safely." };
+  }
 }
 
 export async function buyPublisherServiceAction(
