@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { PublisherProfileForm } from "@/components/publisher/PublisherProfileForm";
-import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
+// import { PublisherAccountMenu } from "@/components/publisher/PublisherAccountMenu";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -57,7 +57,7 @@ async function PublisherOnboardingContent() {
     <main className="min-h-screen w-full bg-[#f3f6f4] text-[#12211c] antialiased">
 
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#e0e7e3] bg-white/90 backdrop-blur-xl">
+      {/* <header className="sticky top-0 z-30 border-b border-[#e0e7e3] bg-white/90 backdrop-blur-xl">
         <div className="flex h-[68px] items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
           <Link
             href="/"
@@ -72,7 +72,7 @@ async function PublisherOnboardingContent() {
 
           <PublisherAccountMenu />
         </div>
-      </header>
+      </header> */}
 
       {/* Main Content */}
       <section className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">

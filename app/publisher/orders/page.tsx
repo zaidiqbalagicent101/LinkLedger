@@ -10,8 +10,8 @@ const ORDER_VIEWS = ["needs-you", "in-progress", "completed", "cancelled"] as co
 type OrderView = (typeof ORDER_VIEWS)[number];
 
 const VIEW_STATUSES: Record<OrderView, OrderStatus[]> = {
-  "needs-you": ["CONFIRMED", "IN_PROGRESS", "REVISION_REQUESTED", "APPROVED"],
-  "in-progress": ["CONTENT_SUBMITTED", "PUBLISHED", "CANCELLATION_REQUESTED"],
+  "needs-you": ["CONFIRMED",  "REVISION_REQUESTED", "APPROVED"],
+  "in-progress": ["CONTENT_SUBMITTED", "IN_PROGRESS","PUBLISHED", "CANCELLATION_REQUESTED"],
   completed: ["COMPLETED"],
   cancelled: ["CANCELLED"],
 };

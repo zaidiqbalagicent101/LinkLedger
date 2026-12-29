@@ -216,7 +216,7 @@ async function PublisherDashboard({
   const publisherSummary = {
     currency: primaryWallet?.currency ?? "USD",
     availableToWithdraw: Number(primaryWallet?.availableBalance ?? 0),
-    earnedNotReleased: Number((primaryWallet?.pendingBalance ?? 0).plus(primaryWallet?.onHoldBalance ?? 0)),
+    earnedNotReleased: Number(primaryWallet?.pendingBalance ?? 0) + Number(primaryWallet?.onHoldBalance ?? 0),
     activeOrders: activeOrders.length,
     dueThisWeek,
     averageDeliveryDays,
