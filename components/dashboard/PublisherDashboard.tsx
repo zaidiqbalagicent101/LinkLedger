@@ -458,7 +458,7 @@ export function PublisherDashboardView({
     <>
       <div className="mt-6 space-y-5">
         <SetupBanner items={items} email={email} />
-        <section className="rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-6" aria-labelledby="payout-setup-heading">
+        {/* <section className="rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-6" aria-labelledby="payout-setup-heading">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 id="payout-setup-heading" className="text-base font-bold text-[#12211c]">Getting paid</h2>
@@ -473,7 +473,7 @@ export function PublisherDashboardView({
               Set up payouts
             </Link>
           </div>
-        </section>
+        </section> */}
       </div>
 
       {(publisherRequests.length > 0 || publisherMessages.length > 0) && (
@@ -482,9 +482,9 @@ export function PublisherDashboardView({
             <div>
               <h2 id="waiting-for-you-heading" className="text-[15px] font-bold text-[#12211c]">Waiting for you</h2>
             </div>
-            <Link href="/publisher/messages" className={`text-[12px] font-bold text-[#0e7a5a] hover:underline ${focusRing}`}>
+            {/* <Link href="/publisher/messages" className={`text-[12px] font-bold text-[#0e7a5a] hover:underline ${focusRing}`}>
               View messages
-            </Link>
+            </Link> */}
           </div>
           <ul className="mt-3 divide-y divide-[#edf0ef]">
             {publisherRequests.length > 0 && (
