@@ -75,6 +75,9 @@ export const ModelName = {
   BingWebmasterIntegration: 'BingWebmasterIntegration',
   BingWebmasterMetric: 'BingWebmasterMetric',
   PasswordResetToken: 'PasswordResetToken',
+  NotificationPreferences: 'NotificationPreferences',
+  Notification: 'Notification',
+  NotificationDispatch: 'NotificationDispatch',
   EmailVerification: 'EmailVerification'
 } as const
 
@@ -398,6 +401,7 @@ export const OrderMessageScalarFieldEnum = {
   orderId: 'orderId',
   senderId: 'senderId',
   body: 'body',
+  readAt: 'readAt',
   createdAt: 'createdAt'
 } as const
 
@@ -545,6 +549,51 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const NotificationPreferencesScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  liveLinkEmail: 'liveLinkEmail',
+  liveLinkApp: 'liveLinkApp',
+  offerReplyEmail: 'offerReplyEmail',
+  offerReplyApp: 'offerReplyApp',
+  dueOrderEmail: 'dueOrderEmail',
+  dueOrderApp: 'dueOrderApp',
+  messageEmail: 'messageEmail',
+  messageApp: 'messageApp',
+  paymentEmail: 'paymentEmail',
+  paymentApp: 'paymentApp',
+  newWebsiteEmail: 'newWebsiteEmail',
+  newWebsiteApp: 'newWebsiteApp',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferencesScalarFieldEnum = (typeof NotificationPreferencesScalarFieldEnum)[keyof typeof NotificationPreferencesScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationDispatchScalarFieldEnum = {
+  id: 'id',
+  eventKey: 'eventKey',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationDispatchScalarFieldEnum = (typeof NotificationDispatchScalarFieldEnum)[keyof typeof NotificationDispatchScalarFieldEnum]
 
 
 export const EmailVerificationScalarFieldEnum = {
@@ -907,6 +956,34 @@ export const PasswordResetTokenOrderByRelevanceFieldEnum = {
 } as const
 
 export type PasswordResetTokenOrderByRelevanceFieldEnum = (typeof PasswordResetTokenOrderByRelevanceFieldEnum)[keyof typeof PasswordResetTokenOrderByRelevanceFieldEnum]
+
+
+export const NotificationPreferencesOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId'
+} as const
+
+export type NotificationPreferencesOrderByRelevanceFieldEnum = (typeof NotificationPreferencesOrderByRelevanceFieldEnum)[keyof typeof NotificationPreferencesOrderByRelevanceFieldEnum]
+
+
+export const NotificationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href'
+} as const
+
+export type NotificationOrderByRelevanceFieldEnum = (typeof NotificationOrderByRelevanceFieldEnum)[keyof typeof NotificationOrderByRelevanceFieldEnum]
+
+
+export const NotificationDispatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  eventKey: 'eventKey'
+} as const
+
+export type NotificationDispatchOrderByRelevanceFieldEnum = (typeof NotificationDispatchOrderByRelevanceFieldEnum)[keyof typeof NotificationDispatchOrderByRelevanceFieldEnum]
 
 
 export const EmailVerificationOrderByRelevanceFieldEnum = {

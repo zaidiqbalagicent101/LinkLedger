@@ -69,3 +69,27 @@ export async function sendVerificationCodeEmail(email: string, code: string) {
     `,
   });
 }
+
+export async function sendNotificationEmail(email: string, subject: string, text: string) {
+  const host = process.env.EMAIL_HOST;
+  const port = Number(process.env.EMAIL_PORT || "587");
+  const user = process.env.SMTP_USER;
+  const password = process.env.SMTP_PASSWORD;
+
+  if (!host || !user || !password) throw new Error("SMTP is not configured.");
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass: password },
+  });
+
+  await transporter.sendMail({
+    from: process.env.MAIL_FROM || `LinkLedger <${user}>`,
+    to: email,
+    subject,
+    text,
+    html: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#172a27"><p>${text.replaceAll("\n", "<br>")}</p><p style="color:#667570;font-size:13px">LinkLedger notification</p></div>`,
+  });
+}

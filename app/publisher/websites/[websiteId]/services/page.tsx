@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowLeft, Bell, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -11,7 +12,17 @@ type WebsiteServicesPageProps = {
   params: Promise<{ websiteId: string }>;
 };
 
-export default async function WebsiteServicesPage({
+export default function WebsiteServicesPage({
+  params,
+}: WebsiteServicesPageProps) {
+  return (
+    <Suspense fallback={<main className="min-h-screen w-full animate-pulse bg-[#f4f8f6]" aria-busy="true" />}>
+      <WebsiteServicesContent params={params} />
+    </Suspense>
+  );
+}
+
+async function WebsiteServicesContent({
   params,
 }: WebsiteServicesPageProps) {
   await connection();

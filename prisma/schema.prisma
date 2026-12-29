@@ -121,31 +121,33 @@ enum PayoutRequestStatus {
 }
 
 model User {
-  id                    String                  @id @default(cuid()) @db.VarChar(191)
-  fullName              String                  @db.VarChar(191)
-  email                 String                  @unique @db.VarChar(191)
-  password              String                  @db.VarChar(255)
-  role                  UserRole
-  status                AccountStatus           @default(ACTIVE)
-  country               String                  @db.VarChar(100)
-  lastLoginAt           DateTime?
-  createdAt             DateTime                @default(now())
-  updatedAt             DateTime                @updatedAt
-  sessions              Session[]
-  publisherProfile      PublisherProfile?
-  reviewedWebsites      PublisherWebsite[]      @relation("WebsiteReviewer")
-  websiteReviews        WebsiteReview[]         @relation("ReviewAdmin")
-  collaborationRequests CollaborationRequest[]
-  orders                Order[]
-  cartItems             AdvertiserCartItem[]
-  shortlistItems        AdvertiserShortlistItem[]
-  fulfillmentEvents     OrderFulfillmentEvent[] @relation("FulfillmentEventActor")
-  orderMessagesSent     OrderMessage[]          @relation("OrderMessageSender")
-  publisherWallets      PublisherWallet[]
-  walletTransactions    WalletTransaction[]     @relation("WalletTransactionPublisher")
-  payoutRequests        PayoutRequest[]
-  stripeAccount         StripeAccount?
-  passwordResetTokens   PasswordResetToken[]
+  id                      String                    @id @default(cuid()) @db.VarChar(191)
+  fullName                String                    @db.VarChar(191)
+  email                   String                    @unique @db.VarChar(191)
+  password                String                    @db.VarChar(255)
+  role                    UserRole
+  status                  AccountStatus             @default(ACTIVE)
+  country                 String                    @db.VarChar(100)
+  lastLoginAt             DateTime?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  sessions                Session[]
+  publisherProfile        PublisherProfile?
+  reviewedWebsites        PublisherWebsite[]        @relation("WebsiteReviewer")
+  websiteReviews          WebsiteReview[]           @relation("ReviewAdmin")
+  collaborationRequests   CollaborationRequest[]
+  orders                  Order[]
+  cartItems               AdvertiserCartItem[]
+  shortlistItems          AdvertiserShortlistItem[]
+  fulfillmentEvents       OrderFulfillmentEvent[]   @relation("FulfillmentEventActor")
+  orderMessagesSent       OrderMessage[]            @relation("OrderMessageSender")
+  publisherWallets        PublisherWallet[]
+  walletTransactions      WalletTransaction[]       @relation("WalletTransactionPublisher")
+  payoutRequests          PayoutRequest[]
+  stripeAccount           StripeAccount?
+  passwordResetTokens     PasswordResetToken[]
+  notificationPreferences NotificationPreferences?
+  notifications           Notification[]
 
   @@map("users")
 }
@@ -207,25 +209,25 @@ model PublisherWebsite {
 }
 
 model PublisherService {
-  id                     String                 @id @default(cuid()) @db.VarChar(191)
-  publisherWebsiteId     String                 @db.VarChar(191)
-  serviceName            String                 @db.VarChar(120)
+  id                     String                    @id @default(cuid()) @db.VarChar(191)
+  publisherWebsiteId     String                    @db.VarChar(191)
+  serviceName            String                    @db.VarChar(120)
   serviceType            PublisherServiceType
-  price                  Decimal                @db.Decimal(10, 2)
-  currency               String                 @db.Char(3)
+  price                  Decimal                   @db.Decimal(10, 2)
+  currency               String                    @db.Char(3)
   deliveryTimeDays       Int
-  contentWritingIncluded Boolean                @default(false)
-  linkType               ServiceLinkType        @default(NOT_APPLICABLE)
+  contentWritingIncluded Boolean                   @default(false)
+  linkType               ServiceLinkType           @default(NOT_APPLICABLE)
   maximumLinks           Int?
-  homepageLinkAvailable  Boolean                @default(false)
-  description            String                 @db.Text
-  publishingGuidelines   String?                @db.Text
-  additionalConditions   String?                @db.Text
-  isActive               Boolean                @default(true)
+  homepageLinkAvailable  Boolean                   @default(false)
+  description            String                    @db.Text
+  publishingGuidelines   String?                   @db.Text
+  additionalConditions   String?                   @db.Text
+  isActive               Boolean                   @default(true)
   archivedAt             DateTime?
-  createdAt              DateTime               @default(now())
-  updatedAt              DateTime               @updatedAt
-  website                PublisherWebsite       @relation(fields: [publisherWebsiteId], references: [id], onDelete: Cascade)
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  website                PublisherWebsite          @relation(fields: [publisherWebsiteId], references: [id], onDelete: Cascade)
   collaborationRequests  CollaborationRequest[]
   orders                 Order[]
   cartItems              AdvertiserCartItem[]
@@ -505,11 +507,13 @@ model OrderMessage {
   orderId   String   @db.VarChar(191)
   senderId  String   @db.VarChar(191)
   body      String   @db.Text
+  readAt    DateTime?
   createdAt DateTime @default(now())
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   sender    User     @relation("OrderMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
 
   @@index([orderId, createdAt])
+  @@index([readAt, createdAt])
   @@index([senderId, createdAt])
   @@map("order_messages")
 }
@@ -668,6 +672,51 @@ model PasswordResetToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("password_reset_tokens")
+}
+
+model NotificationPreferences {
+  id              String   @id @default(cuid()) @db.VarChar(191)
+  userId          String   @unique @db.VarChar(191)
+  liveLinkEmail   Boolean  @default(true)
+  liveLinkApp     Boolean  @default(true)
+  offerReplyEmail Boolean  @default(true)
+  offerReplyApp   Boolean  @default(true)
+  dueOrderEmail   Boolean  @default(true)
+  dueOrderApp     Boolean  @default(true)
+  messageEmail    Boolean  @default(false)
+  messageApp      Boolean  @default(true)
+  paymentEmail    Boolean  @default(true)
+  paymentApp      Boolean  @default(true)
+  newWebsiteEmail Boolean  @default(false)
+  newWebsiteApp   Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model Notification {
+  id        String    @id @default(cuid()) @db.VarChar(191)
+  userId    String    @db.VarChar(191)
+  type      String    @db.VarChar(64)
+  title     String    @db.VarChar(191)
+  body      String    @db.Text
+  href      String?   @db.VarChar(512)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationDispatch {
+  id        String   @id @default(cuid()) @db.VarChar(191)
+  eventKey  String   @unique @db.VarChar(512)
+  createdAt DateTime @default(now())
+
+  @@map("notification_dispatches")
 }
 
 model EmailVerification {

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getRazorpayClient, logPaymentEvent, verifyWebhookSignature } from "@/lib/razorpay";
 import { recordCapturedPublisherEarning, recordPublisherRefundDeduction } from "@/lib/publisher-wallet";
+import { deliverNotificationOnce } from "@/lib/notifications";
 
 type WebhookPayload = {
   event?: string;
@@ -76,6 +77,15 @@ export async function POST(request: Request) {
                   });
                 }
                 await recordCapturedPublisherEarning(transaction, attempt.orderId, attempt.id);
+              });
+              const appUrl = process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+              const receiptUrl = `${appUrl.replace(/\/$/, "")}/api/payments/receipt?orderId=${encodeURIComponent(attempt.orderId)}`;
+              await deliverNotificationOnce(`payment:${attempt.id}`, {
+                userId: attempt.order.advertiserId,
+                type: "payment",
+                title: "Payment received",
+                body: `Your payment for ${attempt.order.serviceNameSnapshot} on ${attempt.order.websiteNameSnapshot} was received. Receipt: ${receiptUrl}`,
+                href: `/advertiser/orders/${attempt.orderId}`,
               });
             } catch (error) {
               logPaymentEvent("razorpay_webhook_capture_recovery_failed", { razorpayOrderId, paymentId, error: error instanceof Error ? error.message : "unknown" });

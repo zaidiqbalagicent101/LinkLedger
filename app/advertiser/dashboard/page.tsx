@@ -99,6 +99,7 @@ async function AdvertiserDashboard() {
         paymentStatus: "PAID",
       },
       _sum: { agreedPrice: true },
+      _count: { _all: true },
     }),
     prisma.collaborationRequest.findMany({
       where: {
@@ -178,6 +179,7 @@ async function AdvertiserDashboard() {
         openRequests,
         liveLinks,
         spentThisMonth: Number(spentThisMonth._sum.agreedPrice ?? 0),
+        spentOrderCount: spentThisMonth._count._all,
         waitingRequests: waitingRequests.map((request) => ({
           id: request.id,
           title:

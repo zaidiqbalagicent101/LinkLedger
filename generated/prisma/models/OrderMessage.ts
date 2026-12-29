@@ -29,6 +29,7 @@ export type OrderMessageMinAggregateOutputType = {
   orderId: string | null
   senderId: string | null
   body: string | null
+  readAt: Date | null
   createdAt: Date | null
 }
 
@@ -37,6 +38,7 @@ export type OrderMessageMaxAggregateOutputType = {
   orderId: string | null
   senderId: string | null
   body: string | null
+  readAt: Date | null
   createdAt: Date | null
 }
 
@@ -45,6 +47,7 @@ export type OrderMessageCountAggregateOutputType = {
   orderId: number
   senderId: number
   body: number
+  readAt: number
   createdAt: number
   _all: number
 }
@@ -55,6 +58,7 @@ export type OrderMessageMinAggregateInputType = {
   orderId?: true
   senderId?: true
   body?: true
+  readAt?: true
   createdAt?: true
 }
 
@@ -63,6 +67,7 @@ export type OrderMessageMaxAggregateInputType = {
   orderId?: true
   senderId?: true
   body?: true
+  readAt?: true
   createdAt?: true
 }
 
@@ -71,6 +76,7 @@ export type OrderMessageCountAggregateInputType = {
   orderId?: true
   senderId?: true
   body?: true
+  readAt?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +158,7 @@ export type OrderMessageGroupByOutputType = {
   orderId: string
   senderId: string
   body: string
+  readAt: Date | null
   createdAt: Date
   _count: OrderMessageCountAggregateOutputType | null
   _min: OrderMessageMinAggregateOutputType | null
@@ -181,6 +188,7 @@ export type OrderMessageWhereInput = {
   orderId?: Prisma.StringFilter<"OrderMessage"> | string
   senderId?: Prisma.StringFilter<"OrderMessage"> | string
   body?: Prisma.StringFilter<"OrderMessage"> | string
+  readAt?: Prisma.DateTimeNullableFilter<"OrderMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderMessage"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -191,6 +199,7 @@ export type OrderMessageOrderByWithRelationInput = {
   orderId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   sender?: Prisma.UserOrderByWithRelationInput
@@ -205,6 +214,7 @@ export type OrderMessageWhereUniqueInput = Prisma.AtLeast<{
   orderId?: Prisma.StringFilter<"OrderMessage"> | string
   senderId?: Prisma.StringFilter<"OrderMessage"> | string
   body?: Prisma.StringFilter<"OrderMessage"> | string
+  readAt?: Prisma.DateTimeNullableFilter<"OrderMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderMessage"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -215,6 +225,7 @@ export type OrderMessageOrderByWithAggregationInput = {
   orderId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  readAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OrderMessageCountOrderByAggregateInput
   _max?: Prisma.OrderMessageMaxOrderByAggregateInput
@@ -229,12 +240,14 @@ export type OrderMessageScalarWhereWithAggregatesInput = {
   orderId?: Prisma.StringWithAggregatesFilter<"OrderMessage"> | string
   senderId?: Prisma.StringWithAggregatesFilter<"OrderMessage"> | string
   body?: Prisma.StringWithAggregatesFilter<"OrderMessage"> | string
+  readAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrderMessage"> | Date | string
 }
 
 export type OrderMessageCreateInput = {
   id?: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutMessagesInput
   sender: Prisma.UserCreateNestedOneWithoutOrderMessagesSentInput
@@ -245,12 +258,14 @@ export type OrderMessageUncheckedCreateInput = {
   orderId: string
   senderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type OrderMessageUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.UserUpdateOneRequiredWithoutOrderMessagesSentNestedInput
@@ -261,6 +276,7 @@ export type OrderMessageUncheckedUpdateInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -269,12 +285,14 @@ export type OrderMessageCreateManyInput = {
   orderId: string
   senderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type OrderMessageUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -283,6 +301,7 @@ export type OrderMessageUncheckedUpdateManyInput = {
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -307,6 +326,7 @@ export type OrderMessageCountOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -315,6 +335,7 @@ export type OrderMessageMaxOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -323,6 +344,7 @@ export type OrderMessageMinOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  readAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -413,6 +435,7 @@ export type OrderMessageUncheckedUpdateManyWithoutOrderNestedInput = {
 export type OrderMessageCreateWithoutSenderInput = {
   id?: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutMessagesInput
 }
@@ -421,6 +444,7 @@ export type OrderMessageUncheckedCreateWithoutSenderInput = {
   id?: string
   orderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -458,12 +482,14 @@ export type OrderMessageScalarWhereInput = {
   orderId?: Prisma.StringFilter<"OrderMessage"> | string
   senderId?: Prisma.StringFilter<"OrderMessage"> | string
   body?: Prisma.StringFilter<"OrderMessage"> | string
+  readAt?: Prisma.DateTimeNullableFilter<"OrderMessage"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderMessage"> | Date | string
 }
 
 export type OrderMessageCreateWithoutOrderInput = {
   id?: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutOrderMessagesSentInput
 }
@@ -472,6 +498,7 @@ export type OrderMessageUncheckedCreateWithoutOrderInput = {
   id?: string
   senderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -505,12 +532,14 @@ export type OrderMessageCreateManySenderInput = {
   id?: string
   orderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type OrderMessageUpdateWithoutSenderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -519,6 +548,7 @@ export type OrderMessageUncheckedUpdateWithoutSenderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -526,6 +556,7 @@ export type OrderMessageUncheckedUpdateManyWithoutSenderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -533,12 +564,14 @@ export type OrderMessageCreateManyOrderInput = {
   id?: string
   senderId: string
   body: string
+  readAt?: Date | string | null
   createdAt?: Date | string
 }
 
 export type OrderMessageUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutOrderMessagesSentNestedInput
 }
@@ -547,6 +580,7 @@ export type OrderMessageUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -554,6 +588,7 @@ export type OrderMessageUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -564,6 +599,7 @@ export type OrderMessageSelect<ExtArgs extends runtime.Types.Extensions.Internal
   orderId?: boolean
   senderId?: boolean
   body?: boolean
+  readAt?: boolean
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -576,10 +612,11 @@ export type OrderMessageSelectScalar = {
   orderId?: boolean
   senderId?: boolean
   body?: boolean
+  readAt?: boolean
   createdAt?: boolean
 }
 
-export type OrderMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "senderId" | "body" | "createdAt", ExtArgs["result"]["orderMessage"]>
+export type OrderMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "senderId" | "body" | "readAt" | "createdAt", ExtArgs["result"]["orderMessage"]>
 export type OrderMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -596,6 +633,7 @@ export type $OrderMessagePayload<ExtArgs extends runtime.Types.Extensions.Intern
     orderId: string
     senderId: string
     body: string
+    readAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["orderMessage"]>
   composites: {}
@@ -972,6 +1010,7 @@ export interface OrderMessageFieldRefs {
   readonly orderId: Prisma.FieldRef<"OrderMessage", 'String'>
   readonly senderId: Prisma.FieldRef<"OrderMessage", 'String'>
   readonly body: Prisma.FieldRef<"OrderMessage", 'String'>
+  readonly readAt: Prisma.FieldRef<"OrderMessage", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"OrderMessage", 'DateTime'>
 }
     

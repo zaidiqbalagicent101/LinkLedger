@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import {
   Bell,
   CheckCircle2,
@@ -16,8 +16,10 @@ import {
   changeAdvertiserPasswordAction,
   closeAdvertiserAccountAction,
   logoutOtherAdvertiserSessionsAction,
+  saveAdvertiserNotificationPreferencesAction,
   updateAdvertiserProfileAction,
   type AdvertiserPasswordSettingsState,
+  type AdvertiserNotificationPreferences,
   type AdvertiserProfileSettingsState,
   type AdvertiserSettingsActionState,
 } from "@/lib/advertiser-settings-actions";
@@ -35,21 +37,56 @@ const tabs: { id: SettingsTab; label: string; href: string; icon: typeof UserRou
 const inputClass = "mt-2 h-11 w-full rounded-lg border border-[#d5ded8] bg-white px-3 text-sm text-[#12211c] outline-none focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10";
 const labelClass = "block text-[12px] font-semibold text-[#364741]";
 const panelClass = "rounded-xl border border-[#dfe7e2] bg-white p-5 sm:p-6";
+const defaultNotificationPreferences: AdvertiserNotificationPreferences = {
+  liveLink: { email: true, app: true },
+  offerReply: { email: true, app: true },
+  dueOrder: { email: true, app: true },
+  message: { email: false, app: true },
+  payment: { email: true, app: true },
+  newWebsite: { email: false, app: false },
+};
+const notificationRows: { key: keyof AdvertiserNotificationPreferences; title: string; detail: string }[] = [
+  { key: "liveLink", title: "A draft or live link is ready", detail: "You need to review it" },
+  { key: "offerReply", title: "A publisher answers my offer", detail: "Accepted, countered or declined" },
+  { key: "dueOrder", title: "An order is due or overdue", detail: "One day before, then on the day" },
+  { key: "message", title: "I get a message", detail: "Email only if unread for 30 minutes" },
+  { key: "payment", title: "Payments and refunds", detail: "Receipts are always emailed" },
+  { key: "newWebsite", title: "New websites match my shortlist niches", detail: "Once a week at most" },
+];
 
 export function AdvertiserSettingsClient({
   tab,
   profile,
   sessions,
   currentSessionId,
+  notificationPreferences,
 }: {
   tab: SettingsTab;
   profile: { fullName: string; email: string; country: string };
   sessions: ActiveSession[];
   currentSessionId?: string;
+  notificationPreferences: AdvertiserNotificationPreferences | null;
 }) {
   const [profileState, profileAction, profilePending] = useActionState<AdvertiserProfileSettingsState | undefined, FormData>(updateAdvertiserProfileAction, undefined);
   const [passwordState, passwordAction, passwordPending] = useActionState<AdvertiserPasswordSettingsState | undefined, FormData>(changeAdvertiserPasswordAction, undefined);
   const [closeState, closeAction, closePending] = useActionState<AdvertiserSettingsActionState | undefined, FormData>(closeAdvertiserAccountAction, undefined);
+  const [isChanging, startChanging] = useTransition();
+  const [notificationValues, setNotificationValues] = useState<AdvertiserNotificationPreferences>(
+    notificationPreferences ?? defaultNotificationPreferences,
+  );
+  const [notificationMessage, setNotificationMessage] = useState("");
+
+  function updateNotificationPreference(
+    key: keyof AdvertiserNotificationPreferences,
+    channel: "email" | "app",
+    checked: boolean,
+  ) {
+    setNotificationValues((current) => ({
+      ...current,
+      [key]: { ...current[key], [channel]: checked },
+    }));
+    setNotificationMessage("");
+  }
 
   return (
     <main className="min-h-full bg-[#f3f7f4] px-4 py-6 text-[#12211c] sm:px-6 lg:px-8 lg:py-8">
@@ -193,17 +230,68 @@ export function AdvertiserSettingsClient({
         )}
 
         {tab === "notifications" && (
-          <section className={`${panelClass} mt-6 max-w-3xl`}>
-            <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eff7f3] text-[#0e7a5a]"><Bell size={18} /></span>
-              <div>
-                <h2 className="text-[17px] font-bold">Notifications</h2>
-                <p className="mt-1 text-[12px] text-[#718078]">There are no saved notification preferences for advertiser accounts yet.</p>
+          <section className={`${panelClass} mt-6`}>
+            <h2 className="text-[20px] font-bold">Notification settings</h2>
+            <p className="mt-1 text-sm text-[#52645c]">Email goes to {profile.email}</p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                startChanging(async () => {
+                  const result = await saveAdvertiserNotificationPreferencesAction(notificationValues);
+                  setNotificationMessage(result.message);
+                });
+              }}
+            >
+              <div className="mt-5 overflow-x-auto rounded-lg border border-[#dfe7e2]">
+                <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
+                  <thead className="bg-[#f3f7f4] text-[12px] text-[#52645c]">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-semibold">Tell me when</th>
+                      <th scope="col" className="w-[18%] px-4 py-3 text-center font-semibold">Email</th>
+                      <th scope="col" className="w-[18%] px-4 py-3 text-center font-semibold">In the app</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {notificationRows.map((row) => (
+                      <tr key={row.key} className="border-t border-[#edf1ee]">
+                        <th scope="row" className="px-4 py-3.5 text-left font-semibold">
+                          <span className="block">{row.title}</span>
+                          <span className="mt-0.5 block font-normal text-[#52645c]">{row.detail}</span>
+                        </th>
+                        {(["email", "app"] as const).map((channel) => (
+                          <td key={channel} className="px-4 py-3.5 text-center">
+                            <input
+                              type="checkbox"
+                              className="size-[18px] accent-[#0e7a5a]"
+                              checked={notificationValues[row.key][channel]}
+                              aria-label={`${row.title}: ${channel === "email" ? "email" : "in the app"}`}
+                              onChange={(event) => updateNotificationPreference(row.key, channel, event.target.checked)}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-            <p className="mt-4 border-t border-[#edf1ee] pt-4 text-[12px] leading-5 text-[#52645c]">
-              Account verification and password recovery emails are sent when requested. Order and request activity remains available in your workspace.
-            </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={isChanging} className="inline-flex h-11 items-center rounded-lg bg-[#0e7a5a] px-5 text-sm font-bold text-white hover:bg-[#0a6149] disabled:opacity-60">
+                  {isChanging ? "Saving…" : "Save"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isChanging}
+                  onClick={() => {
+                    setNotificationValues(notificationPreferences ?? defaultNotificationPreferences);
+                    setNotificationMessage("");
+                  }}
+                  className="inline-flex h-11 items-center rounded-lg border border-[#cfdad4] bg-white px-5 text-sm font-bold hover:bg-[#f8fbf9] disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                {notificationMessage && <p className="text-sm font-medium text-[#176b50]" role="status">{notificationMessage}</p>}
+              </div>
+            </form>
           </section>
         )}
       </div>

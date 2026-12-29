@@ -45,6 +45,12 @@ async function AdvertiserMessagesContent({
   });
 
   const activeOrder = orders.find((order) => order.id === requestedOrderId) ?? orders[0] ?? null;
+  if (activeOrder) {
+    await prisma.orderMessage.updateMany({
+      where: { orderId: activeOrder.id, senderId: { not: user.id }, readAt: null },
+      data: { readAt: new Date() },
+    });
+  }
   const messages = activeOrder
     ? (await prisma.orderMessage.findMany({
         where: { orderId: activeOrder.id },

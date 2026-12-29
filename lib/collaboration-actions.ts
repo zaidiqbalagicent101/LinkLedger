@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { getCollaborationResponseWindowStart } from "@/lib/collaboration-request-policy";
+import { deliverNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 export type CollaborationActionState = {
@@ -165,7 +166,7 @@ export async function respondToCollaborationRequestAction(
       createdAt: { gte: responseWindowStart },
       website: { publisherProfile: { userId: user.id } },
     },
-    select: { id: true, publisherWebsiteId: true },
+    select: { id: true, publisherWebsiteId: true, advertiserId: true },
   });
   if (!request?.publisherWebsiteId) return { message: "Request not found or no longer pending." };
 
@@ -188,6 +189,13 @@ export async function respondToCollaborationRequestAction(
   });
 
   if (updated.count !== 1) return { message: "Request not found or no longer pending." };
+  await deliverNotification({
+    userId: request.advertiserId,
+    type: "offerReply",
+    title: "A publisher answered your offer",
+    body: result.data.publisherResponse || `The publisher ${result.data.decision.toLowerCase()} your offer.`,
+    href: `/advertiser/requests?requestId=${request.id}`,
+  });
   revalidatePath("/publisher/requests");
   revalidatePath(`/publisher/requests/${request.id}`);
   revalidatePath("/advertiser/requests");

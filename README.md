@@ -12,6 +12,10 @@ LinkLedger connects advertisers and publishers for sponsored content partnership
 
 Password-reset emails require `EMAIL_HOST`, `EMAIL_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. Reset links use the host and protocol serving the password-reset request (including trusted proxy `x-forwarded-host` and `x-forwarded-proto` headers). Set `APP_BASE_URL` to the canonical public origin as a fallback when the hosting proxy does not provide those headers. Restart the server after changing environment variables. Local development defaults to `http://localhost:3000` when no host is available.
 
+## Notifications
+
+Apply database changes with `npm run db:migrate` locally or `npm run db:deploy` in a deployed environment, then regenerate Prisma with `npm run db:generate`. Configure a strong `CRON_SECRET`, then schedule `GET /api/notifications/sweep` every five minutes with `Authorization: Bearer $CRON_SECRET`. The sweep sends due-order reminders, emails messages that remain unread for 30 minutes, and sends at most one shortlist-niche digest per advertiser per week. Automatic reminders require a scheduler in the hosting environment; the app does not run a background scheduler itself. Payment-capture notifications are sent from the payment webhooks. Refund emails are not sent.
+
 Create the first admin only after the database migration is applied: set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 16 characters), then run `npm run db:seed:admin`. The seed refuses to promote an existing non-admin account and does not update an existing admin.
 
 Advertiser and publisher accounts share the `User` table. Login sessions are stored in the database and protected by encrypted, HTTP-only cookies. Set a strong `SESSION_PASSWORD` in every production environment; the development fallback must never be used in production.

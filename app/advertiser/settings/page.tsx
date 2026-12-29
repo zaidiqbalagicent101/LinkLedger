@@ -19,7 +19,7 @@ export default async function AdvertiserSettingsPage({
   const tab = settingTabs.includes(requestedTab as (typeof settingTabs)[number])
     ? requestedTab as (typeof settingTabs)[number]
     : "security";
-  const [account, sessions, session] = await Promise.all([
+  const [account, sessions, session, notificationPreferences] = await Promise.all([
     prisma.user.findUnique({
       where: { id: user.id },
       select: { fullName: true, email: true, country: true },
@@ -30,6 +30,9 @@ export default async function AdvertiserSettingsPage({
       select: { id: true, createdAt: true, expiresAt: true },
     }),
     getSession(),
+    prisma.notificationPreferences.findUnique({
+      where: { userId: user.id },
+    }),
   ]);
 
   if (!account) notFound();
@@ -40,6 +43,14 @@ export default async function AdvertiserSettingsPage({
       profile={account}
       sessions={sessions}
       currentSessionId={session.sessionId}
+      notificationPreferences={notificationPreferences ? {
+        liveLink: { email: notificationPreferences.liveLinkEmail, app: notificationPreferences.liveLinkApp },
+        offerReply: { email: notificationPreferences.offerReplyEmail, app: notificationPreferences.offerReplyApp },
+        dueOrder: { email: notificationPreferences.dueOrderEmail, app: notificationPreferences.dueOrderApp },
+        message: { email: notificationPreferences.messageEmail, app: notificationPreferences.messageApp },
+        payment: { email: notificationPreferences.paymentEmail, app: notificationPreferences.paymentApp },
+        newWebsite: { email: notificationPreferences.newWebsiteEmail, app: notificationPreferences.newWebsiteApp },
+      } : null}
     />
   );
 }

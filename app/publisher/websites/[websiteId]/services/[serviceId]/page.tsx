@@ -116,7 +116,7 @@ export default async function PublisherServiceDetailsPage({
                   websiteId={websiteId}
                   serviceId={serviceId}
                   isActive={service.isActive}
-                  variant="header"
+                  variant="status"
                 />
               </>
             )}

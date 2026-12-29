@@ -8,6 +8,7 @@ import type { OrderFulfillmentEventType, OrderStatus } from "@/generated/prisma/
 import { requirePublisherProfile, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildFulfillmentActionFilter } from "@/lib/order-fulfillment-policy";
+import { deliverNotificationOnce } from "@/lib/notifications";
 import { releaseCompletedPublisherEarnings } from "@/lib/publisher-wallet";
 
 export type FulfillmentActionState = {
@@ -114,6 +115,24 @@ async function transitionOrder({
     revalidatePath("/advertiser/orders");
     revalidatePath(`/publisher/orders/${orderId}`);
     revalidatePath(`/advertiser/orders/${orderId}`);
+
+    const submittedEvent = events.find((event) => event.type === "CONTENT_SUBMITTED" || event.type === "FINAL_URL_SUBMITTED");
+    if (submittedEvent) {
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        select: { advertiserId: true, websiteNameSnapshot: true },
+      });
+      if (order) {
+        const isLiveUrl = submittedEvent.type === "FINAL_URL_SUBMITTED";
+        await deliverNotificationOnce(`liveLink:${orderId}:${submittedEvent.type}`, {
+          userId: order.advertiserId,
+          type: "liveLink",
+          title: isLiveUrl ? "A live link is ready to review" : "A draft is ready to review",
+          body: `${isLiveUrl ? "A live link" : "A draft"} for ${order.websiteNameSnapshot} is ready for your review.`,
+          href: `/advertiser/orders/${orderId}`,
+        });
+      }
+    }
   }
   return changed;
 }

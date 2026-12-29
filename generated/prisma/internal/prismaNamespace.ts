@@ -421,6 +421,9 @@ export const ModelName = {
   BingWebmasterIntegration: 'BingWebmasterIntegration',
   BingWebmasterMetric: 'BingWebmasterMetric',
   PasswordResetToken: 'PasswordResetToken',
+  NotificationPreferences: 'NotificationPreferences',
+  Notification: 'Notification',
+  NotificationDispatch: 'NotificationDispatch',
   EmailVerification: 'EmailVerification'
 } as const
 
@@ -437,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "publisherWallet" | "walletTransaction" | "payoutRequest" | "stripeAccount" | "orderFulfillmentEvent" | "orderMessage" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "advertiserShortlistItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric" | "passwordResetToken" | "emailVerification"
+    modelProps: "user" | "publisherProfile" | "publisherWebsite" | "publisherService" | "websiteReview" | "session" | "collaborationRequest" | "order" | "publisherWallet" | "walletTransaction" | "payoutRequest" | "stripeAccount" | "orderFulfillmentEvent" | "orderMessage" | "paymentAttempt" | "razorpayWebhookEvent" | "stripeWebhookEvent" | "advertiserCartItem" | "advertiserShortlistItem" | "googleSearchConsoleIntegration" | "googleSearchConsoleMetric" | "bingWebmasterIntegration" | "bingWebmasterMetric" | "passwordResetToken" | "notificationPreferences" | "notification" | "notificationDispatch" | "emailVerification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2025,6 +2028,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NotificationPreferences: {
+      payload: Prisma.$NotificationPreferencesPayload<ExtArgs>
+      fields: Prisma.NotificationPreferencesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationPreferencesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationPreferencesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationPreferencesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationPreferencesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationPreferencesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationPreferencesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationPreferencesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.NotificationPreferencesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        update: {
+          args: Prisma.NotificationPreferencesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationPreferencesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationPreferencesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.NotificationPreferencesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPreferencesPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationPreferencesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationPreferences>
+        }
+        groupBy: {
+          args: Prisma.NotificationPreferencesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferencesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationPreferencesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationPreferencesCountAggregateOutputType> | number
+        }
+      }
+    }
+    Notification: {
+      payload: Prisma.$NotificationPayload<ExtArgs>
+      fields: Prisma.NotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.NotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        update: {
+          args: Prisma.NotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.NotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotification>
+        }
+        groupBy: {
+          args: Prisma.NotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationCountAggregateOutputType> | number
+        }
+      }
+    }
+    NotificationDispatch: {
+      payload: Prisma.$NotificationDispatchPayload<ExtArgs>
+      fields: Prisma.NotificationDispatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationDispatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationDispatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationDispatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationDispatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationDispatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationDispatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationDispatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.NotificationDispatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        update: {
+          args: Prisma.NotificationDispatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDispatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationDispatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.NotificationDispatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDispatchPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationDispatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationDispatch>
+        }
+        groupBy: {
+          args: Prisma.NotificationDispatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDispatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationDispatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDispatchCountAggregateOutputType> | number
+        }
+      }
+    }
     EmailVerification: {
       payload: Prisma.$EmailVerificationPayload<ExtArgs>
       fields: Prisma.EmailVerificationFieldRefs
@@ -2434,6 +2635,7 @@ export const OrderMessageScalarFieldEnum = {
   orderId: 'orderId',
   senderId: 'senderId',
   body: 'body',
+  readAt: 'readAt',
   createdAt: 'createdAt'
 } as const
 
@@ -2581,6 +2783,51 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const NotificationPreferencesScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  liveLinkEmail: 'liveLinkEmail',
+  liveLinkApp: 'liveLinkApp',
+  offerReplyEmail: 'offerReplyEmail',
+  offerReplyApp: 'offerReplyApp',
+  dueOrderEmail: 'dueOrderEmail',
+  dueOrderApp: 'dueOrderApp',
+  messageEmail: 'messageEmail',
+  messageApp: 'messageApp',
+  paymentEmail: 'paymentEmail',
+  paymentApp: 'paymentApp',
+  newWebsiteEmail: 'newWebsiteEmail',
+  newWebsiteApp: 'newWebsiteApp',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NotificationPreferencesScalarFieldEnum = (typeof NotificationPreferencesScalarFieldEnum)[keyof typeof NotificationPreferencesScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationDispatchScalarFieldEnum = {
+  id: 'id',
+  eventKey: 'eventKey',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationDispatchScalarFieldEnum = (typeof NotificationDispatchScalarFieldEnum)[keyof typeof NotificationDispatchScalarFieldEnum]
 
 
 export const EmailVerificationScalarFieldEnum = {
@@ -2945,6 +3192,34 @@ export const PasswordResetTokenOrderByRelevanceFieldEnum = {
 export type PasswordResetTokenOrderByRelevanceFieldEnum = (typeof PasswordResetTokenOrderByRelevanceFieldEnum)[keyof typeof PasswordResetTokenOrderByRelevanceFieldEnum]
 
 
+export const NotificationPreferencesOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId'
+} as const
+
+export type NotificationPreferencesOrderByRelevanceFieldEnum = (typeof NotificationPreferencesOrderByRelevanceFieldEnum)[keyof typeof NotificationPreferencesOrderByRelevanceFieldEnum]
+
+
+export const NotificationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href'
+} as const
+
+export type NotificationOrderByRelevanceFieldEnum = (typeof NotificationOrderByRelevanceFieldEnum)[keyof typeof NotificationOrderByRelevanceFieldEnum]
+
+
+export const NotificationDispatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  eventKey: 'eventKey'
+} as const
+
+export type NotificationDispatchOrderByRelevanceFieldEnum = (typeof NotificationDispatchOrderByRelevanceFieldEnum)[keyof typeof NotificationDispatchOrderByRelevanceFieldEnum]
+
+
 export const EmailVerificationOrderByRelevanceFieldEnum = {
   id: 'id',
   email: 'email',
@@ -3298,6 +3573,9 @@ export type GlobalOmitConfig = {
   bingWebmasterIntegration?: Prisma.BingWebmasterIntegrationOmit
   bingWebmasterMetric?: Prisma.BingWebmasterMetricOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
+  notificationPreferences?: Prisma.NotificationPreferencesOmit
+  notification?: Prisma.NotificationOmit
+  notificationDispatch?: Prisma.NotificationDispatchOmit
   emailVerification?: Prisma.EmailVerificationOmit
 }
 

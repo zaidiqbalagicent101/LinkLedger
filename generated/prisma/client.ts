@@ -108,7 +108,7 @@ export type StripeAccount = Prisma.StripeAccountModel
 export type OrderFulfillmentEvent = Prisma.OrderFulfillmentEventModel
 /**
  * Model OrderMessage
- *
+ * 
  */
 export type OrderMessage = Prisma.OrderMessageModel
 /**
@@ -133,7 +133,7 @@ export type StripeWebhookEvent = Prisma.StripeWebhookEventModel
 export type AdvertiserCartItem = Prisma.AdvertiserCartItemModel
 /**
  * Model AdvertiserShortlistItem
- *
+ * 
  */
 export type AdvertiserShortlistItem = Prisma.AdvertiserShortlistItemModel
 /**
@@ -161,6 +161,21 @@ export type BingWebmasterMetric = Prisma.BingWebmasterMetricModel
  * 
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model NotificationPreferences
+ * 
+ */
+export type NotificationPreferences = Prisma.NotificationPreferencesModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model NotificationDispatch
+ * 
+ */
+export type NotificationDispatch = Prisma.NotificationDispatchModel
 /**
  * Model EmailVerification
  * 

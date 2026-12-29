@@ -237,6 +237,8 @@ export type UserWhereInput = {
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
   stripeAccount?: Prisma.XOR<Prisma.StripeAccountNullableScalarRelationFilter, Prisma.StripeAccountWhereInput> | null
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  notificationPreferences?: Prisma.XOR<Prisma.NotificationPreferencesNullableScalarRelationFilter, Prisma.NotificationPreferencesWhereInput> | null
+  notifications?: Prisma.NotificationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -265,6 +267,8 @@ export type UserOrderByWithRelationInput = {
   payoutRequests?: Prisma.PayoutRequestOrderByRelationAggregateInput
   stripeAccount?: Prisma.StripeAccountOrderByWithRelationInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
+  notificationPreferences?: Prisma.NotificationPreferencesOrderByWithRelationInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -297,6 +301,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   payoutRequests?: Prisma.PayoutRequestListRelationFilter
   stripeAccount?: Prisma.XOR<Prisma.StripeAccountNullableScalarRelationFilter, Prisma.StripeAccountWhereInput> | null
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
+  notificationPreferences?: Prisma.XOR<Prisma.NotificationPreferencesNullableScalarRelationFilter, Prisma.NotificationPreferencesWhereInput> | null
+  notifications?: Prisma.NotificationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -357,6 +363,8 @@ export type UserCreateInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -385,6 +393,8 @@ export type UserUncheckedCreateInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -413,6 +423,8 @@ export type UserUpdateInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -441,6 +453,8 @@ export type UserUncheckedUpdateInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -769,6 +783,34 @@ export type UserUpdateOneRequiredWithoutPasswordResetTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetTokensInput, Prisma.UserUpdateWithoutPasswordResetTokensInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetTokensInput>
 }
 
+export type UserCreateNestedOneWithoutNotificationPreferencesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationPreferencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationPreferencesInput
+  upsert?: Prisma.UserUpsertWithoutNotificationPreferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationPreferencesInput, Prisma.UserUpdateWithoutNotificationPreferencesInput>, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+}
+
+export type UserCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.UserUpsertWithoutNotificationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
 export type UserCreateWithoutPublisherProfileInput = {
   id?: string
   fullName: string
@@ -794,6 +836,8 @@ export type UserCreateWithoutPublisherProfileInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublisherProfileInput = {
@@ -821,6 +865,8 @@ export type UserUncheckedCreateWithoutPublisherProfileInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublisherProfileInput = {
@@ -864,6 +910,8 @@ export type UserUpdateWithoutPublisherProfileInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublisherProfileInput = {
@@ -891,6 +939,8 @@ export type UserUncheckedUpdateWithoutPublisherProfileInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedWebsitesInput = {
@@ -918,6 +968,8 @@ export type UserCreateWithoutReviewedWebsitesInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedWebsitesInput = {
@@ -945,6 +997,8 @@ export type UserUncheckedCreateWithoutReviewedWebsitesInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedWebsitesInput = {
@@ -988,6 +1042,8 @@ export type UserUpdateWithoutReviewedWebsitesInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedWebsitesInput = {
@@ -1015,6 +1071,8 @@ export type UserUncheckedUpdateWithoutReviewedWebsitesInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebsiteReviewsInput = {
@@ -1042,6 +1100,8 @@ export type UserCreateWithoutWebsiteReviewsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebsiteReviewsInput = {
@@ -1069,6 +1129,8 @@ export type UserUncheckedCreateWithoutWebsiteReviewsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebsiteReviewsInput = {
@@ -1112,6 +1174,8 @@ export type UserUpdateWithoutWebsiteReviewsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebsiteReviewsInput = {
@@ -1139,6 +1203,8 @@ export type UserUncheckedUpdateWithoutWebsiteReviewsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1166,6 +1232,8 @@ export type UserCreateWithoutSessionsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1193,6 +1261,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1236,6 +1306,8 @@ export type UserUpdateWithoutSessionsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1263,6 +1335,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCollaborationRequestsInput = {
@@ -1290,6 +1364,8 @@ export type UserCreateWithoutCollaborationRequestsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCollaborationRequestsInput = {
@@ -1317,6 +1393,8 @@ export type UserUncheckedCreateWithoutCollaborationRequestsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCollaborationRequestsInput = {
@@ -1360,6 +1438,8 @@ export type UserUpdateWithoutCollaborationRequestsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCollaborationRequestsInput = {
@@ -1387,6 +1467,8 @@ export type UserUncheckedUpdateWithoutCollaborationRequestsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -1414,6 +1496,8 @@ export type UserCreateWithoutOrdersInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -1441,6 +1525,8 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -1484,6 +1570,8 @@ export type UserUpdateWithoutOrdersInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -1511,6 +1599,8 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPublisherWalletsInput = {
@@ -1538,6 +1628,8 @@ export type UserCreateWithoutPublisherWalletsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublisherWalletsInput = {
@@ -1565,6 +1657,8 @@ export type UserUncheckedCreateWithoutPublisherWalletsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublisherWalletsInput = {
@@ -1608,6 +1702,8 @@ export type UserUpdateWithoutPublisherWalletsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublisherWalletsInput = {
@@ -1635,6 +1731,8 @@ export type UserUncheckedUpdateWithoutPublisherWalletsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalletTransactionsInput = {
@@ -1662,6 +1760,8 @@ export type UserCreateWithoutWalletTransactionsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalletTransactionsInput = {
@@ -1689,6 +1789,8 @@ export type UserUncheckedCreateWithoutWalletTransactionsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalletTransactionsInput = {
@@ -1732,6 +1834,8 @@ export type UserUpdateWithoutWalletTransactionsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
@@ -1759,6 +1863,8 @@ export type UserUncheckedUpdateWithoutWalletTransactionsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPayoutRequestsInput = {
@@ -1786,6 +1892,8 @@ export type UserCreateWithoutPayoutRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPayoutRequestsInput = {
@@ -1813,6 +1921,8 @@ export type UserUncheckedCreateWithoutPayoutRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPayoutRequestsInput = {
@@ -1856,6 +1966,8 @@ export type UserUpdateWithoutPayoutRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPayoutRequestsInput = {
@@ -1883,6 +1995,8 @@ export type UserUncheckedUpdateWithoutPayoutRequestsInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStripeAccountInput = {
@@ -1910,6 +2024,8 @@ export type UserCreateWithoutStripeAccountInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStripeAccountInput = {
@@ -1937,6 +2053,8 @@ export type UserUncheckedCreateWithoutStripeAccountInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStripeAccountInput = {
@@ -1980,6 +2098,8 @@ export type UserUpdateWithoutStripeAccountInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStripeAccountInput = {
@@ -2007,6 +2127,8 @@ export type UserUncheckedUpdateWithoutStripeAccountInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFulfillmentEventsInput = {
@@ -2034,6 +2156,8 @@ export type UserCreateWithoutFulfillmentEventsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFulfillmentEventsInput = {
@@ -2061,6 +2185,8 @@ export type UserUncheckedCreateWithoutFulfillmentEventsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFulfillmentEventsInput = {
@@ -2104,6 +2230,8 @@ export type UserUpdateWithoutFulfillmentEventsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFulfillmentEventsInput = {
@@ -2131,6 +2259,8 @@ export type UserUncheckedUpdateWithoutFulfillmentEventsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrderMessagesSentInput = {
@@ -2158,6 +2288,8 @@ export type UserCreateWithoutOrderMessagesSentInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrderMessagesSentInput = {
@@ -2185,6 +2317,8 @@ export type UserUncheckedCreateWithoutOrderMessagesSentInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrderMessagesSentInput = {
@@ -2228,6 +2362,8 @@ export type UserUpdateWithoutOrderMessagesSentInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderMessagesSentInput = {
@@ -2255,6 +2391,8 @@ export type UserUncheckedUpdateWithoutOrderMessagesSentInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCartItemsInput = {
@@ -2282,6 +2420,8 @@ export type UserCreateWithoutCartItemsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCartItemsInput = {
@@ -2309,6 +2449,8 @@ export type UserUncheckedCreateWithoutCartItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCartItemsInput = {
@@ -2352,6 +2494,8 @@ export type UserUpdateWithoutCartItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCartItemsInput = {
@@ -2379,6 +2523,8 @@ export type UserUncheckedUpdateWithoutCartItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShortlistItemsInput = {
@@ -2406,6 +2552,8 @@ export type UserCreateWithoutShortlistItemsInput = {
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShortlistItemsInput = {
@@ -2433,6 +2581,8 @@ export type UserUncheckedCreateWithoutShortlistItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShortlistItemsInput = {
@@ -2476,6 +2626,8 @@ export type UserUpdateWithoutShortlistItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShortlistItemsInput = {
@@ -2503,6 +2655,8 @@ export type UserUncheckedUpdateWithoutShortlistItemsInput = {
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -2530,6 +2684,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -2557,6 +2713,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
   payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
   stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -2600,6 +2758,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -2627,6 +2787,272 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
   payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
   stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationPreferencesInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationPreferencesInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationPreferencesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+}
+
+export type UserUpsertWithoutNotificationPreferencesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferencesInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationPreferencesInput, Prisma.UserUncheckedCreateWithoutNotificationPreferencesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationPreferencesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationPreferencesInput, Prisma.UserUncheckedUpdateWithoutNotificationPreferencesInput>
+}
+
+export type UserUpdateWithoutNotificationPreferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationPreferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutNotificationsInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationsInput = {
+  id?: string
+  fullName: string
+  email: string
+  password: string
+  role: $Enums.UserRole
+  status?: $Enums.AccountStatus
+  country: string
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedCreateNestedOneWithoutUserInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedCreateNestedManyWithoutReviewedByInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedCreateNestedManyWithoutAdminInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedCreateNestedManyWithoutAdvertiserInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedCreateNestedManyWithoutAdvertiserInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedCreateNestedManyWithoutActorInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedCreateNestedManyWithoutSenderInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedCreateNestedManyWithoutPublisherInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedCreateNestedManyWithoutPublisherInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedCreateNestedManyWithoutPublisherInput
+  stripeAccount?: Prisma.StripeAccountUncheckedCreateNestedOneWithoutPublisherInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+}
+
+export type UserUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationsInput, Prisma.UserUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationsInput, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UserUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
+  country?: Prisma.StringFieldUpdateOperationsInput | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  publisherProfile?: Prisma.PublisherProfileUncheckedUpdateOneWithoutUserNestedInput
+  reviewedWebsites?: Prisma.PublisherWebsiteUncheckedUpdateManyWithoutReviewedByNestedInput
+  websiteReviews?: Prisma.WebsiteReviewUncheckedUpdateManyWithoutAdminNestedInput
+  collaborationRequests?: Prisma.CollaborationRequestUncheckedUpdateManyWithoutAdvertiserNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  cartItems?: Prisma.AdvertiserCartItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  shortlistItems?: Prisma.AdvertiserShortlistItemUncheckedUpdateManyWithoutAdvertiserNestedInput
+  fulfillmentEvents?: Prisma.OrderFulfillmentEventUncheckedUpdateManyWithoutActorNestedInput
+  orderMessagesSent?: Prisma.OrderMessageUncheckedUpdateManyWithoutSenderNestedInput
+  publisherWallets?: Prisma.PublisherWalletUncheckedUpdateManyWithoutPublisherNestedInput
+  walletTransactions?: Prisma.WalletTransactionUncheckedUpdateManyWithoutPublisherNestedInput
+  payoutRequests?: Prisma.PayoutRequestUncheckedUpdateManyWithoutPublisherNestedInput
+  stripeAccount?: Prisma.StripeAccountUncheckedUpdateOneWithoutPublisherNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferencesUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -2648,6 +3074,7 @@ export type UserCountOutputType = {
   walletTransactions: number
   payoutRequests: number
   passwordResetTokens: number
+  notifications: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2664,6 +3091,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   walletTransactions?: boolean | UserCountOutputTypeCountWalletTransactionsArgs
   payoutRequests?: boolean | UserCountOutputTypeCountPayoutRequestsArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
+  notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
 }
 
 /**
@@ -2767,6 +3195,13 @@ export type UserCountOutputTypeCountPasswordResetTokensArgs<ExtArgs extends runt
   where?: Prisma.PasswordResetTokenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2794,6 +3229,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
   stripeAccount?: boolean | Prisma.User$stripeAccountArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.User$notificationPreferencesArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2829,6 +3266,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   payoutRequests?: boolean | Prisma.User$payoutRequestsArgs<ExtArgs>
   stripeAccount?: boolean | Prisma.User$stripeAccountArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.User$notificationPreferencesArgs<ExtArgs>
+  notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2850,6 +3289,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     payoutRequests: Prisma.$PayoutRequestPayload<ExtArgs>[]
     stripeAccount: Prisma.$StripeAccountPayload<ExtArgs> | null
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
+    notificationPreferences: Prisma.$NotificationPreferencesPayload<ExtArgs> | null
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3217,6 +3658,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   payoutRequests<T extends Prisma.User$payoutRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$payoutRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stripeAccount<T extends Prisma.User$stripeAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stripeAccountArgs<ExtArgs>>): Prisma.Prisma__StripeAccountClient<runtime.Types.Result.GetResult<Prisma.$StripeAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationPreferences<T extends Prisma.User$notificationPreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationPreferencesArgs<ExtArgs>>): Prisma.Prisma__NotificationPreferencesClient<runtime.Types.Result.GetResult<Prisma.$NotificationPreferencesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3951,6 +4394,49 @@ export type User$passwordResetTokensArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PasswordResetTokenScalarFieldEnum | Prisma.PasswordResetTokenScalarFieldEnum[]
+}
+
+/**
+ * User.notificationPreferences
+ */
+export type User$notificationPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationPreferences
+   */
+  select?: Prisma.NotificationPreferencesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationPreferences
+   */
+  omit?: Prisma.NotificationPreferencesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationPreferencesInclude<ExtArgs> | null
+  where?: Prisma.NotificationPreferencesWhereInput
+}
+
+/**
+ * User.notifications
+ */
+export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
 }
 
 /**

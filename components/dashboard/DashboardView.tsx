@@ -122,6 +122,7 @@ export type AdvertiserDashboardData = {
   openRequests: number;
   liveLinks: number;
   spentThisMonth: number;
+  spentOrderCount: number;
   waitingRequests: {
     id: string;
     title: string;
@@ -1334,7 +1335,7 @@ export function AdvertiserWorkspace({
     [
       "Spent this month",
       currency.format(dashboard.spentThisMonth),
-      `Across ${dashboard.spentOrderCount ?? dashboard.activeOrders} orders`,
+      `Across ${dashboard.spentOrderCount} orders`,
     ],
   ].map(([label, value, hint], index) => (
     <div
@@ -1868,7 +1869,7 @@ export function DashboardView({
               <AdvertiserWorkspace
                 websites={advertiserWebsites ?? []}
                 user={user}
-                dashboard={advertiserDashboard ?? { activeOrders: 0, openRequests: 0, liveLinks: 0, spentThisMonth: 0, waitingRequests: [] }}
+                dashboard={advertiserDashboard ?? { activeOrders: 0, openRequests: 0, liveLinks: 0, spentThisMonth: 0, spentOrderCount: 0, waitingRequests: [] }}
               />
             )}
             {isPublisher && (

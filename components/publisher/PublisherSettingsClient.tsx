@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import {
-  Bell,
+  Check,
+  CircleAlert,
+  CreditCard,
+  Globe2,
   Laptop,
+  Landmark,
+  LoaderCircle,
   LogOut,
+  Mail,
   ShieldCheck,
   Smartphone,
   UserRound,
@@ -16,29 +22,63 @@ import {
   logoutOtherPublisherSessionsAction,
   type PublisherPasswordState,
 } from "@/lib/publisher-settings-actions";
+import {
+  startStripeOnboardingAction,
+  type StripeConnectActionState,
+} from "@/lib/stripe-connect-actions";
 
 const tabs = [
   { id: "profile", label: "Profile", href: "/publisher/onboarding", icon: UserRound },
   { id: "security", label: "Security", href: "/publisher/settings", icon: ShieldCheck },
   { id: "verification", label: "Verification", href: "/publisher/settings?tab=verification", icon: ShieldCheck },
-  { id: "notifications", label: "Notifications", href: "/publisher/settings?tab=notifications", icon: Bell },
 ];
 
 export function PublisherSettingsClient({
   tab,
   sessions,
   currentSessionId,
+  verification,
 }: {
   tab: string;
   sessions: Array<{ id: string; createdAt: Date; expiresAt: Date }>;
   currentSessionId?: string;
+  verification: {
+    email: string;
+    websites: { total: number; approved: number; pending: number; rejected: number; needsChanges: number };
+    stripeAccount: {
+      defaultCurrency: string | null;
+      onboardingCompleted: boolean;
+      detailsSubmitted: boolean;
+      payoutsEnabled: boolean;
+      stripeTransfersEnabled: boolean;
+      manualPayoutsEnabled: boolean;
+    } | null;
+    stripeCurrencies: string[];
+    stripeConfigurationReady: boolean;
+    stripeConfigurationMessage: string;
+  };
 }) {
   const [passwordState, passwordAction, passwordPending] = useActionState<PublisherPasswordState, FormData>(
     changePublisherPasswordAction,
     {},
   );
+  const [stripeState, stripeAction, stripePending] = useActionState<StripeConnectActionState, FormData>(
+    startStripeOnboardingAction,
+    {},
+  );
 
   const activeTab = tabs.find((item) => item.id === tab)?.id ?? "security";
+  const stripeEligible = Boolean(
+    verification.stripeAccount?.onboardingCompleted
+    && verification.stripeAccount.detailsSubmitted
+    && verification.stripeAccount.payoutsEnabled
+    && verification.stripeAccount.stripeTransfersEnabled
+    && verification.stripeAccount.manualPayoutsEnabled,
+  );
+  const identityComplete = Boolean(
+    verification.stripeAccount?.detailsSubmitted
+    && verification.stripeAccount.onboardingCompleted,
+  );
 
   return (
     <main className="min-h-full bg-[#f3f7f4] px-4 py-6 text-[#12211c] sm:px-6 lg:px-8 lg:py-8">
@@ -162,18 +202,134 @@ export function PublisherSettingsClient({
         )}
 
         {activeTab === "verification" && (
-          <section className="mt-6 rounded-2xl border border-[#dfe7e2] bg-white p-6">
-            <h2 className="text-lg font-bold">Account verification</h2>
-            <p className="mt-2 text-sm text-[#718078]">Verify your email and connected publisher properties from this section.</p>
-            <Link href="/publisher/websites" className="mt-5 inline-flex h-11 items-center rounded-xl bg-[#0e7a5a] px-5 text-sm font-bold text-white">Manage websites</Link>
-          </section>
-        )}
+          <section className="mt-6">
+            <div className="rounded-2xl border border-[#dfe7e2] bg-white p-5 sm:p-6">
+              <h2 className="text-lg font-bold">Verification</h2>
+              <p className="mt-1 text-sm text-[#718078]">What we have confirmed and what is still missing.</p>
 
-        {activeTab === "notifications" && (
-          <section className="mt-6 rounded-2xl border border-[#dfe7e2] bg-white p-6">
-            <h2 className="text-lg font-bold">Notifications</h2>
-            <p className="mt-2 text-sm text-[#718078]">Notification preferences are managed through account alerts.</p>
-            <button className="mt-5 h-11 rounded-xl border border-[#cfdad4] px-5 text-sm font-bold" type="button">Email notifications enabled</button>
+              <div className="mt-5 divide-y divide-[#edf1ef]">
+                <div className="flex min-h-[78px] items-center gap-4 py-4 first:pt-0">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eff7f3] text-[#0e7a5a]">
+                    <Mail size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">Email</p>
+                    <p className="mt-0.5 truncate text-xs text-[#718078]">{verification.email}, needed to log in</p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#dcf2e7] px-3 py-1 text-xs font-bold text-[#0a6149]">
+                    <Check size={12} /> Verified
+                  </span>
+                </div>
+
+                <div className="flex min-h-[78px] items-center gap-4 py-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eff7f3] text-[#0e7a5a]">
+                    <Globe2 size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">Websites</p>
+                    <p className="mt-0.5 text-xs text-[#718078]">
+                      {verification.websites.approved} of {verification.websites.total} approved
+                      {verification.websites.pending > 0 ? ` · ${verification.websites.pending} in review` : ""}
+                    </p>
+                  </div>
+                  {verification.websites.needsChanges > 0 && (
+                    <span className="inline-flex shrink-0 rounded-full bg-[#fce7ef] px-3 py-1 text-xs font-bold text-[#b42318]">
+                      {verification.websites.needsChanges} needs changes
+                    </span>
+                  )}
+                  <Link
+                    href="/publisher/websites"
+                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#cfdad4] bg-white px-4 text-sm font-bold text-[#203d33] hover:bg-[#f8fbf9]"
+                  >
+                    Open
+                  </Link>
+                </div>
+
+                <div className="flex min-h-[78px] items-center gap-4 py-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eff7f3] text-[#0e7a5a]">
+                    <CreditCard size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">Identity</p>
+                    <p className="mt-0.5 text-xs text-[#718078]">
+                      {identityComplete
+                        ? "Identity information submitted to Stripe"
+                        : verification.stripeAccount
+                          ? "Checked by Stripe, more information may be needed"
+                          : "Identity check has not been started"}
+                    </p>
+                  </div>
+                  {identityComplete ? (
+                    <span className="inline-flex shrink-0 rounded-full bg-[#dcf2e7] px-3 py-1 text-xs font-bold text-[#0a6149]">
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#fff0c9] px-3 py-1 text-xs font-bold text-[#945c00]">
+                      <CircleAlert size={12} /> More information needed
+                    </span>
+                  )}
+
+                  {!stripeEligible && (
+                    <form action={stripeAction} className="shrink-0">
+                      <input
+                        type="hidden"
+                        name="currency"
+                        value={verification.stripeAccount?.defaultCurrency ?? verification.stripeCurrencies[0] ?? ""}
+                      />
+                      <button
+                        type="submit"
+                        disabled={stripePending || !verification.stripeConfigurationReady || verification.stripeCurrencies.length === 0}
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0e7a5a] px-4 text-sm font-bold text-white hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {stripePending && <LoaderCircle size={15} className="animate-spin" />}
+                        {stripePending ? "Opening Stripe..." : "Continue with Stripe"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+
+                <div className="flex min-h-[78px] items-center gap-4 py-4 last:pb-0">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eff7f3] text-[#0e7a5a]">
+                    <Landmark size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold">Bank account</p>
+                    <p className="mt-0.5 text-xs text-[#718078]">
+                      {stripeEligible
+                        ? `Connected in ${verification.stripeAccount?.defaultCurrency ?? "your account currency"}`
+                        : verification.stripeAccount
+                          ? "Stripe account connected, payout setup incomplete"
+                          : "No payout bank account connected"}
+                    </p>
+                  </div>
+                  {stripeEligible ? (
+                    <span className="inline-flex shrink-0 rounded-full bg-[#dcf2e7] px-3 py-1 text-xs font-bold text-[#0a6149]">
+                      Connected
+                    </span>
+                  ) : (
+                    <span className="inline-flex shrink-0 rounded-full bg-[#edf1ef] px-3 py-1 text-xs font-bold text-[#52645d]">
+                      {verification.stripeAccount ? "Incomplete" : "Not connected"}
+                    </span>
+                  )}
+                  <Link
+                    href="/publisher/wallet#stripe-connect"
+                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#cfdad4] bg-white px-4 text-sm font-bold text-[#203d33] hover:bg-[#f8fbf9]"
+                  >
+                    {stripeEligible ? "Change" : "Set up"}
+                  </Link>
+                </div>
+              </div>
+
+              {stripeState.message && (
+                <p role="alert" className="mt-4 rounded-xl border border-[#f0d2d2] bg-[#fff3f0] px-4 py-3 text-sm text-[#a33d3d]">
+                  {stripeState.message}
+                </p>
+              )}
+              {!verification.stripeConfigurationReady && verification.stripeConfigurationMessage && (
+                <p className="mt-4 text-xs leading-5 text-[#936313]">{verification.stripeConfigurationMessage}</p>
+              )}
+            </div>
+            <p className="mt-5 text-sm text-[#718078]">Stripe keeps your ID documents. LinkLedger sees only whether the check passed.</p>
           </section>
         )}
       </div>

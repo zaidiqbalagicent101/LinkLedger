@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 
@@ -11,7 +12,17 @@ type AddServicePageProps = {
   params: Promise<{ websiteId: string }>;
 };
 
-export default async function AddWebsiteServicePage({
+export default function AddWebsiteServicePage({
+  params,
+}: AddServicePageProps) {
+  return (
+    <Suspense fallback={<main className="min-h-screen w-full animate-pulse bg-[#f3f7f4]" aria-busy="true" />}>
+      <AddWebsiteServiceContent params={params} />
+    </Suspense>
+  );
+}
+
+async function AddWebsiteServiceContent({
   params,
 }: AddServicePageProps) {
   await connection();

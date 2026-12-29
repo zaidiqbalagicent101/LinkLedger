@@ -22,6 +22,15 @@ export type AdvertiserPasswordSettingsState = {
 
 export type AdvertiserSettingsActionState = { message?: string };
 
+export type AdvertiserNotificationPreferences = {
+  liveLink: { email: boolean; app: boolean };
+  offerReply: { email: boolean; app: boolean };
+  dueOrder: { email: boolean; app: boolean };
+  message: { email: boolean; app: boolean };
+  payment: { email: boolean; app: boolean };
+  newWebsite: { email: boolean; app: boolean };
+};
+
 export async function updateAdvertiserProfileAction(
   _previousState: AdvertiserProfileSettingsState | undefined,
   formData: FormData,
@@ -153,4 +162,34 @@ export async function closeAdvertiserAccountAction(
   ]);
   session.destroy();
   redirect("/login?notice=Your%20advertiser%20account%20has%20been%20closed.");
+}
+
+export async function saveAdvertiserNotificationPreferencesAction(preferences: AdvertiserNotificationPreferences): Promise<{ message: string }> {
+  const user = await requireRole("ADVERTISER");
+  const pair = z.object({ email: z.boolean(), app: z.boolean() });
+  const parsed = z.object({ liveLink: pair, offerReply: pair, dueOrder: pair, message: pair, payment: pair, newWebsite: pair }).safeParse(preferences);
+  if (!parsed.success) return { message: "Invalid notification preferences." };
+
+  await prisma.notificationPreferences.upsert({
+    where: { userId: user.id },
+    create: {
+      userId: user.id,
+      liveLinkEmail: parsed.data.liveLink.email, liveLinkApp: parsed.data.liveLink.app,
+      offerReplyEmail: parsed.data.offerReply.email, offerReplyApp: parsed.data.offerReply.app,
+      dueOrderEmail: parsed.data.dueOrder.email, dueOrderApp: parsed.data.dueOrder.app,
+      messageEmail: parsed.data.message.email, messageApp: parsed.data.message.app,
+      paymentEmail: parsed.data.payment.email, paymentApp: parsed.data.payment.app,
+      newWebsiteEmail: parsed.data.newWebsite.email, newWebsiteApp: parsed.data.newWebsite.app,
+    },
+    update: {
+      liveLinkEmail: parsed.data.liveLink.email, liveLinkApp: parsed.data.liveLink.app,
+      offerReplyEmail: parsed.data.offerReply.email, offerReplyApp: parsed.data.offerReply.app,
+      dueOrderEmail: parsed.data.dueOrder.email, dueOrderApp: parsed.data.dueOrder.app,
+      messageEmail: parsed.data.message.email, messageApp: parsed.data.message.app,
+      paymentEmail: parsed.data.payment.email, paymentApp: parsed.data.payment.app,
+      newWebsiteEmail: parsed.data.newWebsite.email, newWebsiteApp: parsed.data.newWebsite.app,
+    },
+  });
+  revalidatePath("/advertiser/settings");
+  return { message: "Notification preferences saved." };
 }

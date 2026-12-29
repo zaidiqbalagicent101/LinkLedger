@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +8,17 @@ type PageProps = {
   searchParams: Promise<{ status?: string }>;
 };
 
-export default async function PublisherWebsitesPage({
+export default function PublisherWebsitesPage({
+  searchParams,
+}: PageProps) {
+  return (
+    <Suspense fallback={<main className="min-h-full w-full animate-pulse bg-[#f2f7f3]" aria-busy="true" />}>
+      <PublisherWebsitesContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PublisherWebsitesContent({
   searchParams,
 }: PageProps) {
   const user = await requirePublisherProfile();
