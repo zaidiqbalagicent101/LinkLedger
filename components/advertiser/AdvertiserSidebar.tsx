@@ -50,12 +50,12 @@ function SidebarContent({
   const nav: { href: string; label: string; icon: LucideIcon; badge?: number }[] = [
     { href: "/advertiser/dashboard", label: "Overview", icon: BarChart3 },
     { href: "/advertiser/marketplace", label: "Marketplace", icon: Search },
+    { href: "/advertiser/shortlist", label: "Shortlist", icon: Bookmark, badge: shortlistCount },
+    { href: "/advertiser/requests", label: "Requests", icon: MessageSquareText },
     { href: "/advertiser/orders", label: "Orders", icon: ClipboardList },
     { href: "/advertiser/messages", label: "Messages", icon: MessageSquare },
-    { href: "/advertiser/requests", label: "Requests", icon: MessageSquareText },
     { href: "/advertiser/billing", label: "Billing", icon: CreditCard },
     { href: "/advertiser/cart", label: "Cart", icon: ShoppingCart, badge: cartCount },
-    { href: "/advertiser/shortlist", label: "Shortlist", icon: Bookmark, badge: shortlistCount },
     { href: "/advertiser/settings", label: "Settings", icon: Settings },
   ];
 

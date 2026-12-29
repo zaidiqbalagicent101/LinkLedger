@@ -175,7 +175,7 @@ export function AdvertiserCancelRequestForm({ requestId }: { requestId: string }
   return (
     <form action={cancelCollaborationRequestAction} className="mt-3">
       <input type="hidden" name="requestId" value={requestId} />
-      <button className="danger-button !min-h-10 !px-3.5 !text-[12px]" type="submit"><X size={15} /><span>Cancel request</span></button>
+      <button className="danger-button !min-h-10 !px-3.5 !text-[12px] !rounded-full" type="submit"><X size={15} /><span>Cancel request</span></button>
     </form>
   );
 }

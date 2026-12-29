@@ -38,7 +38,7 @@ export function PublisherWalletHeaderActions({
         ) : (
           <a
             href="#stripe-connect"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0e8062] px-4 text-[13px] font-bold text-white transition hover:bg-[#096a50]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0e8062] px-4 text-[13px] font-bold !text-white transition hover:bg-[#096a50]"
           >
             <CreditCard size={15} /> Set up withdrawals
           </a>

@@ -183,7 +183,7 @@ async function AdvertiserBillingContent({
 }
 
 function BillingTabLink({ active, href, children }: { active: boolean; href: string; children: React.ReactNode }) {
-  return <Link href={href} aria-current={active ? "page" : undefined} className={`inline-flex h-10 items-center rounded-lg border px-4 text-[12px] font-semibold transition-colors ${active ? "border-[#0e8062] bg-[#0e8062] text-white" : "border-[#d8e2dc] bg-white text-[#263d35] hover:bg-[#f7faf8]"}`}>{children}</Link>;
+  return <Link href={href} aria-current={active ? "page" : undefined} className={`inline-flex h-10 items-center rounded-lg border px-4 text-[12px] font-semibold transition-colors ${active ? "border-[#0e8062] bg-[#0e8062] !text-white" : "border-[#d8e2dc] bg-white text-[#263d35] hover:bg-[#f7faf8]"}`}>{children}</Link>;
 }
 
 function SummaryMetric({ label, value, detail }: { label: string; value: string; detail: string }) {

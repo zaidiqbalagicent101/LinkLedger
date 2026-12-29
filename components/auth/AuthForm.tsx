@@ -532,8 +532,8 @@ export function AuthForm({ mode, role, notice }: AuthFormProps) {
           <button
             className={
               isFlat
-                ? "!mt-8 flex h-[44px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#0e7a5a] px-5 text-[14px] font-bold text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70"
-                : "group relative flex min-h-[52px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#0e7a5a] px-5 text-[14px] font-bold text-white shadow-[0_8px_20px_-8px_rgba(14,122,90,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-[0_12px_24px_-8px_rgba(14,122,90,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+                ? "!mt-8 flex h-[44px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#0e7a5a] px-5 text-[14px] font-bold !text-white transition-colors hover:bg-[#0a6149] disabled:cursor-not-allowed disabled:opacity-70"
+                : "group relative flex min-h-[52px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-[#0e7a5a] px-5 text-[14px] font-bold !text-white shadow-[0_8px_20px_-8px_rgba(14,122,90,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0a6149] hover:shadow-[0_12px_24px_-8px_rgba(14,122,90,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7a5a] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
             }
             type="submit"
             disabled={pending}

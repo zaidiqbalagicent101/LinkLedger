@@ -56,7 +56,7 @@ export function AuthShell({ children, role = "login" }: AuthShellProps) {
         <Link
           href="/"
           aria-label="LinkLedger home"
-          className={`inline-flex w-fit items-center gap-2.5 text-[19px] font-bold tracking-tight ${isSplit ? "text-white" : "text-[#12211c]"}`}
+          className={`inline-flex w-fit items-center gap-2.5 text-[19px] font-bold tracking-tight ${isSplit ? "!text-white" : "text-[#12211c]"}`}
         >
           <span
             className={`grid place-items-center bg-[#0e7a5a] text-[17px] text-white ${
