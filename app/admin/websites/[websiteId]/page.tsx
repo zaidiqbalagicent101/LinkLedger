@@ -10,6 +10,26 @@ function trafficResult(claimed: number, evidence: number | null) {
   return Math.abs(claimed - evidence) / claimed <= 0.15 ? "Close enough" : "Check by hand";
 }
 
+type SearchConsoleDimension = {
+  name: string;
+  clicks: number;
+  impressions: number;
+};
+
+function searchConsoleDimensions(value: unknown): SearchConsoleDimension[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((row) => {
+    if (typeof row !== "object" || row === null || !("name" in row) || typeof row.name !== "string") {
+      return [];
+    }
+    return [{
+      name: row.name,
+      clicks: "clicks" in row && typeof row.clicks === "number" ? row.clicks : 0,
+      impressions: "impressions" in row && typeof row.impressions === "number" ? row.impressions : 0,
+    }];
+  });
+}
+
 export default async function AdminWebsiteDetailsPage({
   params,
 }: {
@@ -28,7 +48,18 @@ export default async function AdminWebsiteDetailsPage({
         orderBy: { reviewedAt: "desc" },
         include: { admin: { select: { fullName: true, email: true } } },
       },
-      searchConsoleMetric: { select: { clicks: true, impressions: true, propertyUrl: true } },
+      searchConsoleMetric: {
+        select: {
+          clicks: true,
+          impressions: true,
+          clickThroughRate: true,
+          averagePosition: true,
+          topQueries: true,
+          topPages: true,
+          propertyUrl: true,
+          lastSyncedAt: true,
+        },
+      },
       bingWebmasterMetric: { select: { clicks: true, impressions: true, propertyUrl: true } },
       services: { where: { archivedAt: null }, select: { id: true, isActive: true } },
     },
@@ -44,6 +75,8 @@ export default async function AdminWebsiteDetailsPage({
       ? { label: "Bing Webmaster", clicks: website.bingWebmasterMetric.clicks, propertyUrl: website.bingWebmasterMetric.propertyUrl }
       : null;
   const activeServices = website.services.filter((service) => service.isActive).length;
+  const topQueries = searchConsoleDimensions(website.searchConsoleMetric?.topQueries).slice(0, 3);
+  const topPages = searchConsoleDimensions(website.searchConsoleMetric?.topPages).slice(0, 3);
 
   return (
     <section className="w-full px-5 py-5 sm:px-7 lg:px-9">
@@ -99,6 +132,51 @@ export default async function AdminWebsiteDetailsPage({
               />
             </div>
           </section>
+
+          {website.searchConsoleMetric && (
+            <section className="rounded-xl border border-[#dfe7e2] bg-white p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[15px] font-semibold">Google Search Console · last 28 days</h2>
+                <p className="text-[11px] text-[#718078]">
+                  Synced {website.searchConsoleMetric.lastSyncedAt.toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}
+                </p>
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <ListingValue label="Clicks" value={website.searchConsoleMetric.clicks.toLocaleString()} />
+                <ListingValue label="Impressions" value={website.searchConsoleMetric.impressions.toLocaleString()} />
+                <ListingValue label="CTR" value={new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(website.searchConsoleMetric.clickThroughRate)} />
+                <ListingValue label="Average position" value={website.searchConsoleMetric.impressions ? website.searchConsoleMetric.averagePosition.toFixed(1) : "—"} />
+              </dl>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <h3 className="text-xs font-semibold text-[#52645d]">Top queries</h3>
+                  {topQueries.length ? (
+                    <ul className="mt-2 divide-y divide-[#edf1ee]">
+                      {topQueries.map((query) => (
+                        <li key={query.name} className="flex items-baseline justify-between gap-3 py-2 text-xs">
+                          <span className="min-w-0 truncate text-[#20372d]">{query.name}</span>
+                          <span className="shrink-0 tabular-nums text-[#718078]">{query.clicks.toLocaleString()} clicks · {query.impressions.toLocaleString()} impressions</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-2 text-xs text-[#82918b]">No query data returned.</p>}
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold text-[#52645d]">Top pages</h3>
+                  {topPages.length ? (
+                    <ul className="mt-2 divide-y divide-[#edf1ee]">
+                      {topPages.map((page) => (
+                        <li key={page.name} className="flex items-baseline justify-between gap-3 py-2 text-xs">
+                          <span className="min-w-0 truncate text-[#20372d]">{page.name}</span>
+                          <span className="shrink-0 tabular-nums text-[#718078]">{page.clicks.toLocaleString()} clicks · {page.impressions.toLocaleString()} impressions</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-2 text-xs text-[#82918b]">No page data returned.</p>}
+                </div>
+              </div>
+            </section>
+          )}
 
           <section className="rounded-xl border border-[#dfe7e2] bg-white p-5">
             <h2 className="text-[15px] font-semibold">Listing</h2>

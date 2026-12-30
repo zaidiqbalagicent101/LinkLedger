@@ -23,6 +23,22 @@ const optionalUrl = z
   .optional()
   .transform((value) => value || null);
 
+const optionalProfileImage = z
+  .string()
+  .max(60_000)
+  .refine((value) => {
+    if (!value) return true;
+    if (
+      value.length <= 2048 &&
+      isHttpUrl(value)
+    ) {
+      return true;
+    }
+    return /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+  }, "Choose a JPEG photo or enter a valid HTTP image URL.")
+  .optional()
+  .transform((value) => value || null);
+
 function isHttpUrl(value: string): boolean {
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
@@ -37,7 +53,7 @@ const profileSchema = z.object({
   country: z.string().trim().min(2, "Enter your country.").max(100),
   contactNumber: z.string().trim().max(40).optional().transform((value) => value || null),
   description: z.string().trim().min(20, "Add at least 20 characters about your publication.").max(5000),
-  profileImage: optionalUrl,
+  profileImage: optionalProfileImage,
 });
 
 const websiteSchema = z.object({

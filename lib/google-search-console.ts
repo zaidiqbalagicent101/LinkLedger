@@ -53,6 +53,17 @@ export type SearchConsoleDimensionRow = {
   position: number;
 };
 
+export type SearchConsolePropertyPreview = {
+  startDate: string;
+  endDate: string;
+  clicks: number;
+  impressions: number;
+  clickThroughRate: number;
+  averagePosition: number;
+  topQueries: SearchConsoleDimensionRow[];
+  topPages: SearchConsoleDimensionRow[];
+};
+
 function getClientCredentials() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -304,6 +315,47 @@ async function getDimensionRows(
     clickThroughRate: row.ctr ?? 0,
     position: row.position ?? 0,
   }));
+}
+
+export async function getGoogleSearchConsolePropertyPreviews(
+  profileId: string,
+  propertyUrls: string[],
+): Promise<Map<string, SearchConsolePropertyPreview | null>> {
+  const uniqueUrls = [...new Set(propertyUrls)];
+  const previews = new Map<string, SearchConsolePropertyPreview | null>();
+  if (uniqueUrls.length === 0) return previews;
+
+  let accessToken: string;
+  try {
+    accessToken = await getGoogleAccessToken(profileId);
+  } catch {
+    uniqueUrls.forEach((propertyUrl) => previews.set(propertyUrl, null));
+    return previews;
+  }
+
+  const range = dateRange();
+  for (let index = 0; index < uniqueUrls.length; index += 5) {
+    const batch = uniqueUrls.slice(index, index + 5);
+    await Promise.all(batch.map(async (propertyUrl) => {
+      try {
+        const [aggregate, topQueries, topPages] = await Promise.all([
+          getAggregateMetrics(accessToken, propertyUrl, range),
+          getDimensionRows(accessToken, propertyUrl, range, ["query"], 3),
+          getDimensionRows(accessToken, propertyUrl, range, ["page"], 3),
+        ]);
+        previews.set(propertyUrl, {
+          ...range,
+          ...aggregate,
+          topQueries,
+          topPages,
+        });
+      } catch {
+        previews.set(propertyUrl, null);
+      }
+    }));
+  }
+
+  return previews;
 }
 
 async function getDailyTrend(

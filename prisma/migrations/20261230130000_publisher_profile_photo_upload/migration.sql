@@ -1,0 +1,1 @@
+ALTER TABLE `publisher_profiles` MODIFY `profileImage` LONGTEXT NULL;

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ChangeEvent } from "react";
 import countries from "world-countries";
 import {
   ArrowRight,
@@ -50,6 +50,39 @@ function getInitials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("") || "P";
+}
+
+async function createProfileImageDataUrl(file: File) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Choose a PNG, JPG, or WebP image.");
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    throw new Error("Choose an image smaller than 2 MB.");
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This image could not be processed.");
+
+  try {
+    for (const size of [256, 192, 160, 128]) {
+      const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length <= 60_000) return dataUrl;
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+
+  throw new Error("This image could not be compressed enough. Choose another photo.");
 }
 
 export function PublisherProfileForm({
@@ -105,6 +138,28 @@ export function PublisherProfileForm({
   const [contactNumber, setContactNumber] = useState(profile?.contactNumber ?? "");
   const [description, setDescription] = useState(profile?.description ?? "");
   const [profileImage, setProfileImage] = useState(profile?.profileImage ?? "");
+  const [profileImageFileName, setProfileImageFileName] = useState("");
+  const [profileImageError, setProfileImageError] = useState("");
+
+  const handleProfileImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+
+    setProfileImageError("");
+    try {
+      setProfileImage(await createProfileImageDataUrl(file));
+      setProfileImageFileName(file.name);
+    } catch (error) {
+      setProfileImageError(error instanceof Error ? error.message : "This image could not be processed.");
+    }
+  };
+
+  const handleProfileImageUrlChange = (value: string) => {
+    setProfileImage(value);
+    setProfileImageFileName("");
+    setProfileImageError("");
+  };
 
   const previewSubtitle = [businessName.trim() || null, selectedCountry || null]
     .filter(Boolean)
@@ -281,22 +336,36 @@ export function PublisherProfileForm({
               )}
             </label>
 
-            <label className="mt-5 flex min-h-[132px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#c5d9ce] bg-[#f4f9f6] px-4 py-8 text-center transition hover:border-[#0e7a5a]/40">
+            <div className="mt-5 flex min-h-[132px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#c5d9ce] bg-[#f4f9f6] px-4 py-8 text-center transition hover:border-[#0e7a5a]/40">
               <Upload size={22} className="text-[#0e7a5a]" />
               <span className="mt-2 text-sm font-bold text-[#12211c]">Upload a profile picture</span>
-              <span className="mt-0.5 text-[12px] text-[#82918b]">PNG or JPG, up to 2 MB</span>
+              <span className="mt-0.5 text-[12px] text-[#82918b]">PNG, JPG, or WebP, up to 2 MB</span>
+              <input
+                id="publisher-profile-photo"
+                className="peer sr-only"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleProfileImageChange}
+              />
+              <label
+                htmlFor="publisher-profile-photo"
+                className="mt-3 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-[#d5e0da] bg-white px-4 text-sm font-semibold text-[#203d33] transition hover:bg-[#f3f8f5] peer-focus-visible:outline-2 peer-focus-vi  sible:outline-offset-2 peer-focus-visible:outline-[#0e7a5a]"
+              >
+                Choose file
+              </label>
+              {profileImageFileName && <span className="mt-2 max-w-full truncate text-xs text-[#52645d]">Selected: {profileImageFileName}</span>}
+              <input type="hidden" name="profileImage" value={profileImage} />
               <input
                 className="mt-3 w-full max-w-md rounded-xl border border-[#dce5df] bg-white px-3 py-2 text-center text-sm text-[#12211c] outline-none placeholder:text-[#9aa69f] focus:border-[#0e7a5a] focus:ring-2 focus:ring-[#0e7a5a]/10"
-                name="profileImage"
                 type="url"
-                value={profileImage}
-                onChange={(event) => setProfileImage(event.target.value)}
+                value={/^https?:\/\//.test(profileImage) ? profileImage : ""}
+                onChange={(event) => handleProfileImageUrlChange(event.target.value)}
                 placeholder="Or paste an image URL"
               />
-              {state?.errors?.profileImage && (
-                <span className="mt-1 block text-sm text-red-600">{state.errors.profileImage}</span>
+              {(profileImageError || state?.errors?.profileImage) && (
+                <span className="mt-1 block text-sm text-red-600">{profileImageError || state?.errors?.profileImage}</span>
               )}
-            </label>
+            </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
@@ -324,7 +393,7 @@ export function PublisherProfileForm({
           <aside className="rounded-2xl border border-[#e0e7e3] bg-white p-5">
             <h3 className="text-[15px] font-bold text-[#12211c]">What advertisers see</h3>
             <div className="mt-4 flex items-start gap-3">
-              {profileImage && /^https?:\/\//.test(profileImage) ? (
+              {profileImage ? (
                 <img
                   src={profileImage}
                   alt=""
@@ -581,26 +650,43 @@ export function PublisherProfileForm({
       </label>
 
       {/* Profile Image */}
-      <label className="block">
+      <div className="block">
         <span className={labelClass}>
-          Profile image URL
+          Profile photo
           <small className={helperClass}>Optional</small>
         </span>
 
+        <input type="hidden" name="profileImage" value={profileImage} />
+        <input
+          id="publisher-profile-photo"
+          className="peer sr-only"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={handleProfileImageChange}
+        />
+        <div className="mt-2 flex flex-col items-center">
+          <label
+            htmlFor="publisher-profile-photo"
+            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-[#d5e0da] bg-white px-4 text-sm font-semibold text-[#203d33] transition hover:bg-[#f3f8f5] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0e7a5a]"
+          >
+            Choose file
+          </label>
+          {profileImageFileName && <p className="mt-1 max-w-full truncate text-center text-xs text-[#52645d]">Selected: {profileImageFileName}</p>}
+        </div>
         <input
           className={inputClass}
-          name="profileImage"
           type="url"
-          defaultValue={profile?.profileImage ?? ""}
+          value={/^https?:\/\//.test(profileImage) ? profileImage : ""}
+          onChange={(event) => handleProfileImageUrlChange(event.target.value)}
           placeholder="https://example.com/image.jpg"
         />
 
-        {state?.errors?.profileImage && (
+        {(profileImageError || state?.errors?.profileImage) && (
           <span className="mt-1 block text-sm text-red-600">
-            {state.errors.profileImage}
+            {profileImageError || state?.errors?.profileImage}
           </span>
         )}
-      </label>
+      </div>
 
       {/* Form Footer */}
       <div className="flex flex-col gap-4 border-t border-[#edf0ee] pt-6 sm:flex-row sm:items-center sm:justify-between">

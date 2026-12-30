@@ -4,6 +4,7 @@ import { CheckCircle2, Link2, ShieldCheck } from "lucide-react";
 
 import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getGoogleSearchConsolePropertyPreviews } from "@/lib/google-search-console";
 import { saveGoogleSearchConsoleConsentAction } from "@/lib/publisher-actions";
 
 type Property = {
@@ -34,6 +35,8 @@ export default async function PublisherSearchConsoleReviewPage({
   const profile = await prisma.publisherProfile.findUnique({
     where: { userId: user.id },
     select: {
+      id: true,
+      country: true,
       googleSearchConsoleIntegration: {
         select: {
           googleAccountEmail: true,
@@ -48,6 +51,11 @@ export default async function PublisherSearchConsoleReviewPage({
           id: true,
           websiteName: true,
           websiteUrl: true,
+          websiteNiche: true,
+          monthlyTraffic: true,
+          websiteLanguage: true,
+          targetAudienceCountry: true,
+          websiteDescription: true,
           approvalStatus: true,
           shareSearchConsoleDetails: true,
         },
@@ -73,6 +81,10 @@ export default async function PublisherSearchConsoleReviewPage({
   const properties = (Array.isArray(integration.discoveredProperties)
     ? integration.discoveredProperties
     : []) as Property[];
+  const metricPreviews = await getGoogleSearchConsolePropertyPreviews(
+    profile.id,
+    properties.map((property) => property.siteUrl),
+  );
 
   const statusMessage = params.status === "connected"
     ? "Your Google account and matching Search Console properties are ready for review."
@@ -143,6 +155,7 @@ export default async function PublisherSearchConsoleReviewPage({
                     (website) => hostOf(website.websiteUrl) === propertyHost,
                   );
                   const matched = Boolean(existingWebsite);
+                  const metrics = metricPreviews.get(property.siteUrl);
                   return (
                     <label key={property.siteUrl} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${matched ? "border-[#cfe0d6] bg-[#f8fbf9]" : "border-[#dcebe2] bg-[#fbfdfc]"}`}>
                       <input
@@ -155,11 +168,113 @@ export default async function PublisherSearchConsoleReviewPage({
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold text-[#203d33]">{propertyHost}</p>
                         <p className="mt-0.5 truncate text-xs text-[#718078]">{property.siteUrl}</p>
+                        {property.permissionLevel && (
+                          <p className="mt-1 text-xs text-[#718078]">Google access: {property.permissionLevel}</p>
+                        )}
                         <p className={`mt-2 text-xs font-semibold ${matched ? "text-[#0e7a5a]" : "text-[#9a7310]"}`}>
                           {matched
                             ? "Already in My websites · verified by Search Console"
                             : "Not yet in My websites · selecting this will add it automatically"}
                         </p>
+                        <div className="mt-3 border-t border-[#edf1ef] pt-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <p className="text-xs font-bold text-[#52645d]">Google Search Console · last 28 days</p>
+                            {metrics && <p className="text-[11px] text-[#82918b]">{metrics.startDate} to {metrics.endDate}</p>}
+                          </div>
+                          {metrics ? (
+                            <>
+                              <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+                                {[
+                                  ["Clicks", new Intl.NumberFormat("en-US").format(metrics.clicks)],
+                                  ["Impressions", new Intl.NumberFormat("en-US").format(metrics.impressions)],
+                                  ["CTR", new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(metrics.clickThroughRate)],
+                                  ["Avg. position", metrics.impressions ? metrics.averagePosition.toFixed(1) : "—"],
+                                ].map(([label, value]) => (
+                                  <div key={label}>
+                                    <dt className="text-[11px] text-[#82918b]">{label}</dt>
+                                    <dd className="mt-0.5 text-xs font-bold tabular-nums text-[#203d33]">{value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                <div>
+                                  <p className="text-[11px] font-semibold text-[#718078]">Top queries</p>
+                                  {metrics.topQueries.length ? metrics.topQueries.map((query) => (
+                                    <div key={query.name} className="mt-1 flex items-baseline justify-between gap-2 text-xs">
+                                      <span className="min-w-0 truncate text-[#203d33]">{query.name}</span>
+                                      <span className="shrink-0 tabular-nums text-[#718078]">{query.clicks} clicks</span>
+                                    </div>
+                                  )) : <p className="mt-1 text-xs text-[#82918b]">No query data returned.</p>}
+                                </div>
+                                <div>
+                                  <p className="text-[11px] font-semibold text-[#718078]">Top pages</p>
+                                  {metrics.topPages.length ? metrics.topPages.map((page) => (
+                                    <div key={page.name} className="mt-1 flex items-baseline justify-between gap-2 text-xs">
+                                      <span className="min-w-0 truncate text-[#203d33]">{page.name}</span>
+                                      <span className="shrink-0 tabular-nums text-[#718078]">{page.clicks} clicks</span>
+                                    </div>
+                                  )) : <p className="mt-1 text-xs text-[#82918b]">No page data returned.</p>}
+                                </div>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="mt-1 text-xs text-[#82918b]">Search Console performance preview is unavailable for this property right now.</p>
+                          )}
+                        </div>
+                        <div className="mt-3 border-t border-[#edf1ef] pt-3">
+                          <p className="text-xs font-bold text-[#52645d]">
+                            {matched ? "Current website details" : "Website details to be added"}
+                          </p>
+                          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                            <div>
+                              <dt className="text-[#82918b]">Name</dt>
+                              <dd className="mt-0.5 font-semibold text-[#203d33]">
+                                {existingWebsite?.websiteName ?? propertyHost}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-[#82918b]">Niche</dt>
+                              <dd className="mt-0.5 font-semibold text-[#203d33]">
+                                {existingWebsite?.websiteNiche ?? "General"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-[#82918b]">Monthly traffic</dt>
+                              <dd className="mt-0.5 font-semibold text-[#203d33]">
+                                {existingWebsite
+                                  ? new Intl.NumberFormat("en-US").format(existingWebsite.monthlyTraffic)
+                                  : "0"}
+                            </dd>
+                            </div>
+                            <div>
+                              <dt className="text-[#82918b]">Language · target country</dt>
+                              <dd className="mt-0.5 font-semibold text-[#203d33]">
+                                {existingWebsite
+                                  ? `${existingWebsite.websiteLanguage} · ${existingWebsite.targetAudienceCountry}`
+                                  : `English · ${profile.country}`}
+                              </dd>
+                            </div>
+                            <div className="col-span-2">
+                              <dt className="text-[#82918b]">Listing status</dt>
+                              <dd className="mt-0.5 font-semibold capitalize text-[#203d33]">
+                                {existingWebsite
+                                  ? existingWebsite.approvalStatus.toLowerCase().replaceAll("_", " ")
+                                  : "Pending review from admin"}
+                              </dd>
+                            </div>
+                          </dl>
+                          {existingWebsite ? (
+                            <p className="mt-2 text-xs leading-5 text-[#718078]">
+                              {existingWebsite.websiteDescription.length > 180
+                                ? `${existingWebsite.websiteDescription.slice(0, 180)}…`
+                                : existingWebsite.websiteDescription}
+                            </p>
+                          ) : (
+                            <p className="mt-2 text-xs leading-5 text-[#718078]">
+                              Verified website imported from Google Search Console: {propertyHost}.
+                            </p>
+                          )}
+                        </div>
                       </div>
                       <CheckCircle2 size={17} className="shrink-0 text-[#0e7a5a]" />
                     </label>
