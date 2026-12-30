@@ -182,7 +182,7 @@ function Pill({ tone, children }: { tone: "green" | "amber" | "neutral"; childre
   );
 }
 
-function SetupBanner({ items, email }: { items: SetupItem[]; email: string }) {
+function SetupBanner({ items, email, onOpenProfileSetup }: { items: SetupItem[]; email: string; onOpenProfileSetup: () => void }) {
   const [manual, setManual] = useState<Record<string, boolean>>({});
 
   const resolved = items.map((i) => ({ ...i, done: i.auto ? i.done : i.done || Boolean(manual[i.id]) }));
@@ -229,18 +229,30 @@ function SetupBanner({ items, email }: { items: SetupItem[]; email: string }) {
                 <p className="text-xs leading-5 text-[#52645d]">{item.id === "verify-email" ? email : item.description}</p>
               )}
             </div>
-            {!item.done && (
+            {!item.done && (item.id === "publisher-profile" ? (
+              <button
+                type="button"
+                onClick={onOpenProfileSetup}
+                className={`inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border px-3.5 text-xs font-bold transition-colors ${focusRing} ${
+                  next.id === item.id
+                    ? "border-[#0e7a5a] bg-[#0e7a5a] !text-white hover:bg-[#0a6149]"
+                    : "border-[#d5e0da] bg-white text-[#203d33] hover:bg-[#f3f8f5]"
+                }`}
+              >
+                {item.cta}
+              </button>
+            ) : (
               <Link
                 href={item.href}
                 className={`inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border px-3.5 text-xs font-bold transition-colors ${focusRing} ${
                   next.id === item.id
-                    ? "border-[#0e7a5a] bg-[#0e7a5a] text-white hover:bg-[#0a6149]"
+                    ? "border-[#0e7a5a] bg-[#0e7a5a] !text-white hover:bg-[#0a6149]"
                     : "border-[#d5e0da] bg-white text-[#203d33] hover:bg-[#f3f8f5]"
                 }`}
               >
                 {item.cta}
               </Link>
-            )}
+            ))}
           </li>
         ))}
       </ul>
@@ -432,6 +444,7 @@ export function PublisherDashboardView({
   publisherSummary,
   publisherSetup,
   integrationActions,
+  onOpenProfileSetup,
 }: {
   email: string;
   googleSearchConsole?: GoogleSearchConsoleStatus;
@@ -444,6 +457,7 @@ export function PublisherDashboardView({
   publisherSetup?: PublisherSetup;
   counts?: PublisherCounts;
   integrationActions?: IntegrationActions;
+  onOpenProfileSetup: () => void;
 }) {
   const monthly = buildMonthly(publisherOrdersReport);
 
@@ -457,7 +471,7 @@ export function PublisherDashboardView({
   return (
     <>
       <div className="mt-6 space-y-5">
-        <SetupBanner items={items} email={email} />
+        <SetupBanner items={items} email={email} onOpenProfileSetup={onOpenProfileSetup} />
         {/* <section className="rounded-2xl border border-[#e0e7e3] bg-white p-5 sm:p-6" aria-labelledby="payout-setup-heading">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div>

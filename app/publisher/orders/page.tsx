@@ -103,7 +103,7 @@ async function PublisherOrdersContent({
   const activeView: OrderView = ORDER_VIEWS.includes(requestedView as OrderView)
     ? requestedView as OrderView
     : "needs-you";
-
+  
   const allOrders = await prisma.order.findMany({
     where: {
       paymentStatus: "PAID",

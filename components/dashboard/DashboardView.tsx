@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ArrowRight,
@@ -1824,21 +1824,8 @@ export function DashboardView({
   const isPublisher = user.role === "PUBLISHER";
   const isAdvertiser = user.role === "ADVERTISER";
   const firstName = user.fullName.split(" ")[0];
-  const hash = useSyncExternalStore(
-    (onStoreChange) => {
-      window.addEventListener("hashchange", onStoreChange);
-      return () => window.removeEventListener("hashchange", onStoreChange);
-    },
-    () => window.location.hash,
-    () => "",
-  );
-  const isProfileSetup = isPublisher && hash === "#profile";
-
-  const closeProfileSetup = useCallback(() => {
-    const url = `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState(null, "", url);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-  }, []);
+  const [isProfileSetup, setIsProfileSetup] = useState(false);
+  const closeProfileSetup = useCallback(() => setIsProfileSetup(false), []);
 
   return (
     <div className="h-screen w-full overflow-hidden bg-[#f3f7f4] text-[#12211c] antialiased lg:flex">
@@ -1885,6 +1872,7 @@ export function DashboardView({
                 profile={profile}
                 counts={counts}
                 integrationActions={integrationActions}
+                onOpenProfileSetup={() => setIsProfileSetup(true)}
               />
             )}
           </div>
