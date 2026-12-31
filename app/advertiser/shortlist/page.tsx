@@ -162,7 +162,7 @@ export default async function AdvertiserShortlistPage() {
           <span className="grid size-12 place-items-center rounded-xl bg-[#e6f2eb] text-[#0e7a5a]"><Bookmark size={21} /></span>
           <h2 className="mt-4 text-[16px] font-bold text-[#20372d]">Your shortlist is empty</h2>
           <p className="mt-1 max-w-sm text-[12px] leading-5 text-[#718078]">Save services from a publisher&apos;s marketplace page to compare them here.</p>
-          <Link href="/advertiser/marketplace" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0e7a5a] px-4 text-[12px] font-semibold text-white hover:bg-[#0a6149]"><Search size={14} /> Find more websites</Link>
+          <Link href="/advertiser/marketplace" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#0e7a5a] px-4 text-[12px] font-semibold !text-white hover:bg-[#0a6149]"><Search size={14} /> Find more websites</Link>
         </section>
       )}
     </main>
