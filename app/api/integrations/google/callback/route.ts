@@ -170,6 +170,11 @@ export async function GET(request: Request) {
         ));
       }
 
+      if (intent === "signin") {
+        await session.save();
+        return Response.redirect(new URL("/publisher/dashboard", request.url));
+      }
+
       const profile = await prisma.publisherProfile.findUnique({
         where: { userId: user.id },
         select: { id: true, publisherName: true, country: true, description: true },

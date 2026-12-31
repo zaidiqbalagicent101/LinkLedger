@@ -80,15 +80,27 @@ export function getGoogleRedirectUri(requestUrl: URL): string {
   ).toString();
 }
 
-export function createGoogleAuthorizationUrl(state: string, redirectUri: string) {
+export function createGoogleAuthorizationUrl(
+  state: string,
+  redirectUri: string,
+  includeSearchConsoleScope = true,
+) {
   const { clientId } = getClientCredentials();
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", GOOGLE_SCOPE);
-  url.searchParams.set("access_type", "offline");
-  url.searchParams.set("prompt", "consent select_account");
+  url.searchParams.set(
+    "scope",
+    includeSearchConsoleScope
+      ? GOOGLE_SCOPE
+      : "openid email profile",
+  );
+  if (includeSearchConsoleScope) url.searchParams.set("access_type", "offline");
+  url.searchParams.set(
+    "prompt",
+    includeSearchConsoleScope ? "consent select_account" : "select_account",
+  );
   url.searchParams.set("include_granted_scopes", "true");
   url.searchParams.set("state", state);
   return url;

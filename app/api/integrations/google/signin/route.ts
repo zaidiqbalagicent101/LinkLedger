@@ -9,19 +9,30 @@ import { getSession } from "@/lib/session";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const state = randomBytes(32).toString("base64url");
+  const requestedRole = requestUrl.searchParams.get("role")?.toUpperCase();
+  const role =
+    requestedRole === "ADVERTISER" || requestedRole === "PUBLISHER"
+      ? requestedRole
+      : undefined;
 
   try {
+    const redirectUri = getGoogleRedirectUri(requestUrl);
+    const callbackOrigin = new URL(redirectUri).origin;
+    if (requestUrl.origin !== callbackOrigin) {
+      const canonicalStartUrl = new URL(
+        `${requestUrl.pathname}${requestUrl.search}`,
+        callbackOrigin,
+      );
+      return Response.redirect(canonicalStartUrl);
+    }
+
+    const state = randomBytes(32).toString("base64url");
     const authorizationUrl = createGoogleAuthorizationUrl(
       state,
-      getGoogleRedirectUri(requestUrl),
+      redirectUri,
+      Boolean(role),
     );
     const session = await getSession();
-    const requestedRole = requestUrl.searchParams.get("role")?.toUpperCase();
-    const role =
-      requestedRole === "ADVERTISER" || requestedRole === "PUBLISHER"
-        ? requestedRole
-        : undefined;
     session.googleOAuthState = state;
     session.googleOAuthStartedAt = Date.now();
     session.googleOAuthReturnOrigin = requestUrl.origin;
