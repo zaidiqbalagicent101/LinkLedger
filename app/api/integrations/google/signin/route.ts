@@ -16,9 +16,16 @@ export async function GET(request: Request) {
       : undefined;
 
   try {
-    const redirectUri = getGoogleRedirectUri(requestUrl);
+    const redirectUri = getGoogleRedirectUri(requestUrl, request.headers);
     const callbackOrigin = new URL(redirectUri).origin;
-    if (requestUrl.origin !== callbackOrigin) {
+    const forwardedHost = request.headers.get("x-forwarded-host")
+      ?.split(",", 1)[0]
+      .trim()
+      .toLowerCase();
+    if (
+      requestUrl.origin !== callbackOrigin
+      && forwardedHost !== new URL(callbackOrigin).host.toLowerCase()
+    ) {
       const canonicalStartUrl = new URL(
         `${requestUrl.pathname}${requestUrl.search}`,
         callbackOrigin,
@@ -35,7 +42,7 @@ export async function GET(request: Request) {
     const session = await getSession();
     session.googleOAuthState = state;
     session.googleOAuthStartedAt = Date.now();
-    session.googleOAuthReturnOrigin = requestUrl.origin;
+    session.googleOAuthReturnOrigin = callbackOrigin;
     session.googleOAuthIntent = role ? "signup" : "signin";
     session.googleOAuthRole = role;
     await session.save();

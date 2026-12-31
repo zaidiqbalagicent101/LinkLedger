@@ -19,12 +19,14 @@ export async function GET(request: Request) {
   const session = await getSession();
   session.googleOAuthState = state;
   session.googleOAuthStartedAt = Date.now();
-  session.googleOAuthReturnOrigin = new URL(request.url).origin;
+  const requestUrl = new URL(request.url);
+  const redirectUri = getGoogleRedirectUri(requestUrl, request.headers);
+  session.googleOAuthReturnOrigin = new URL(redirectUri).origin;
   session.googleOAuthIntent = "connect";
   await session.save();
 
   return Response.redirect(createGoogleAuthorizationUrl(
     state,
-    getGoogleRedirectUri(new URL(request.url)),
+    redirectUri,
   ));
 }

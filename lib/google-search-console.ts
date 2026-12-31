@@ -2,6 +2,7 @@ import "server-only";
 
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+export { getGoogleRedirectUri } from "@/lib/google-oauth-redirect";
 
 const GOOGLE_SCOPE = [
   "openid",
@@ -71,13 +72,6 @@ function getClientCredentials() {
     throw new Error("Google Search Console credentials are not configured.");
   }
   return { clientId, clientSecret };
-}
-
-export function getGoogleRedirectUri(requestUrl: URL): string {
-  return process.env.GOOGLE_REDIRECT_URI || new URL(
-    "/api/integrations/google/callback",
-    requestUrl.origin,
-  ).toString();
 }
 
 export function createGoogleAuthorizationUrl(

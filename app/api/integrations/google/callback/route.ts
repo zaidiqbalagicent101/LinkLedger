@@ -51,8 +51,17 @@ function searchConsoleReviewUrl(requestUrl: string, status: string) {
   return url;
 }
 
-export async function GET(request: Request) {
-  const requestUrl = new URL(request.url);
+export async function GET(incomingRequest: Request) {
+  const incomingUrl = new URL(incomingRequest.url);
+  const redirectUri = getGoogleRedirectUri(incomingUrl, incomingRequest.headers);
+  const requestUrl = new URL(
+    `${incomingUrl.pathname}${incomingUrl.search}`,
+    new URL(redirectUri).origin,
+  );
+  const request = new Request(requestUrl, {
+    headers: incomingRequest.headers,
+    method: incomingRequest.method,
+  });
   const session = await getSession();
   const expectedState = session.googleOAuthState;
   const state = requestUrl.searchParams.get("state");
@@ -102,7 +111,7 @@ export async function GET(request: Request) {
     try {
       const token = await exchangeGoogleAuthorizationCode(
         code,
-        getGoogleRedirectUri(requestUrl),
+        redirectUri,
       );
       const googleAccount = await getGoogleAccount(token.access_token!);
       const email = googleAccount.email?.trim().toLowerCase();
@@ -247,7 +256,7 @@ export async function GET(request: Request) {
 
     const token = await exchangeGoogleAuthorizationCode(
       code,
-      getGoogleRedirectUri(requestUrl),
+      redirectUri,
     );
     const existing = await prisma.googleSearchConsoleIntegration.findUnique({
       where: { publisherProfileId: profile.id },
