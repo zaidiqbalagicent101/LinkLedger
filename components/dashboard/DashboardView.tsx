@@ -36,6 +36,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { useTransition } from "react";
+import { setWebsiteShortlist } from "@/lib/shortlist-actions";
 import type { LucideIcon } from "lucide-react";
 import { logoutAction } from "@/lib/auth-actions";
 import type { AuthenticatedUser } from "@/lib/auth";
@@ -1179,24 +1181,40 @@ export function AdvertiserWorkspace({
     setMinTraffic(0); setConnectedOnly(false); setShortlistOnly(false);
   };
 
-  const setStar = (id: string, on: boolean) =>
+const [pending, startTransition] = useTransition();
+
+const toggleStar = (id: string) => {
+  startTransition(async () => {
+    const nextSaved = !starred.has(id);
+
+    const result = await setWebsiteShortlist(id, nextSaved);
+
+    if (!result.success) {
+      notify(result.message ?? "Could not update your shortlist.");
+      return;
+    }
+
     setStarred((prev) => {
       const next = new Set(prev);
-      if (on) next.add(id);
-      else next.delete(id);
+
+      if (nextSaved) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+
       return next;
     });
 
-  const toggleStar = (id: string) => {
-    const name = websites.find((w) => w.id === id)?.websiteName ?? "website";
-    if (starred.has(id)) {
-      setStar(id, false);
-      notify(`Removed ${name} from shortlist`, () => setStar(id, true));
-    } else {
-      setStar(id, true);
-      notify(`Added ${name} to shortlist`);
-    }
-  };
+    const name = websites.find((w) => w.id === id)?.websiteName ?? "Website";
+
+    notify(
+      nextSaved
+        ? `${name} added to shortlist`
+        : `${name} removed from shortlist`
+    );
+  });
+};
 
   const toggleCompare = (id: string) =>
     setCompared((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= MAX_COMPARE ? prev : [...prev, id]));
@@ -1363,7 +1381,7 @@ export function AdvertiserWorkspace({
   <div className="mt-7">
     <div className="flex items-center justify-between gap-3">
       <h2 className="text-[15px] font-bold text-[#12211c]">
-        From your shortlist
+        View Services
       </h2>
 
       <Link
