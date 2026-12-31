@@ -148,13 +148,13 @@ export default async function AdminPaymentsPage({
       <div className="mt-6 flex flex-wrap gap-2 border-b border-[#dfe7e2] pb-6">
         <Link
           href={`/admin/payments?${new URLSearchParams({ ...(params.q ? { q: params.q } : {}), ...(params.status ? { status: params.status } : {}), ...(params.provider ? { provider: params.provider } : {}), ...(params.month ? { month: params.month } : {}) }).toString()}`}
-          className={`inline-flex min-h-11 items-center rounded-lg px-5 text-[13px] font-bold ${tab === "all" ? "bg-[#18805f] !text-white" : "border border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
+          className={`inline-flex min-h-11 items-center rounded-lg px-5 text-[13px] font-bold ${tab === "all" ? "bg-[#102c23] !text-white" : "border border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
         >
           All payments
         </Link>
         <Link
           href={`/admin/payments?tab=held&${new URLSearchParams({ ...(params.q ? { q: params.q } : {}), ...(params.status ? { status: params.status } : {}), ...(params.provider ? { provider: params.provider } : {}), ...(params.month ? { month: params.month } : {}) }).toString()}`}
-          className={`inline-flex min-h-11 items-center rounded-lg px-5 text-[13px] font-bold ${tab === "held" ? "bg-[#18805f] !text-white" : "border border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
+          className={`inline-flex min-h-11 items-center rounded-lg px-5 text-[13px] font-bold ${tab === "held" ? "bg-[#102c23] !text-white" : "border border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
         >
           Held payments
         </Link>

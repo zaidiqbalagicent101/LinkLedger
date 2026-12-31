@@ -12,10 +12,12 @@ export function AddToCartButton({
   serviceId,
   alreadyInCart,
   alreadyPurchased = false,
+  variant = "default",
 }: {
   serviceId: string;
   alreadyInCart: boolean;
   alreadyPurchased?: boolean;
+  variant?: "default" | "pill";
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -46,10 +48,18 @@ export function AddToCartButton({
         </p>
       )}
       <button
-        className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+        className={`inline-flex w-full items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+          variant === "pill"
+            ? "min-h-11 rounded-full"
+            : "min-h-10 rounded-lg border"
+        } ${
           added
-            ? "border-[#bfdfcf] bg-[#edf7f1] text-[#16734e]"
-            : "border-[#cfe0d5] bg-white text-[#0e7a5a] hover:bg-[#edf6f0]"
+            ? variant === "pill"
+              ? "bg-[#edf7f1] text-[#16734e]"
+              : "border-[#bfdfcf] bg-[#edf7f1] text-[#16734e]"
+            : variant === "pill"
+              ? "bg-[#087a5a] text-white shadow-sm hover:bg-[#06694c]"
+              : "border-[#cfe0d5] bg-white text-[#0e7a5a] hover:bg-[#edf6f0]"
         } disabled:opacity-80`}
         type="button"
         onClick={addToCart}

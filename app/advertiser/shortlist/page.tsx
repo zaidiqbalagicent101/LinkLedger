@@ -99,17 +99,18 @@ export default async function AdvertiserShortlistPage() {
                 {services.map((service) => <col key={service.id} style={{ width: `${81 / services.length}%` }} />)}
               </colgroup>
               <thead>
-                <tr className="h-10 bg-[#f3f7f4] text-[11px] font-semibold text-[#53665d]">
-                  <th scope="col" className="px-4"><span className="sr-only">Comparison</span></th>
+                <tr className="h-12 bg-[#f4f8f5] text-[14px] font-bold text-[#405b50]">
+                  <th scope="col" className="border-r border-[#edf1ee] px-4"><span className="sr-only">Comparison</span></th>
                   {services.map((service) => (
-                    <th key={service.id} scope="col" className="px-3 text-center">
-                        <div className="relative min-w-0 text-left">
-                          <Link href={`/advertiser/marketplace/${service.website.id}`} className="block truncate pr-8 hover:text-[#0e7a5a]">
-                          {service.website.websiteName}
-                        </Link>
-                          <div className="absolute right-0 top-1/2 -translate-y-1/2">
-                            <RemoveShortlistedServiceButton serviceId={service.id} compact />
-                          </div>
+                    <th key={service.id} scope="col" className="relative px-12 text-center">
+                      <Link
+                        href={`/advertiser/marketplace/${service.website.id}`}
+                        className="block truncate text-[#287c60] hover:text-[#0e7a5a]"
+                      >
+                        {service.website.websiteName}
+                      </Link>
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                        <RemoveShortlistedServiceButton serviceId={service.id} compact />
                       </div>
                     </th>
                   ))}
@@ -125,32 +126,34 @@ export default async function AdvertiserShortlistPage() {
                 <ComparisonRow label="Delivery" services={services.map((service) => `${service.deliveryTimeDays} days`)} />
                 <ComparisonRow label="Writing" services={services.map((service) => service.contentWritingIncluded ? "Included" : "You supply it")} />
                 <tr className="border-t border-[#edf1ee]">
-                  <th scope="row" className="px-4 py-3.5 font-medium text-[#364741]">Numbers</th>
+                  <th scope="row" className="px-4 py-3.5 align-middle font-medium text-[#364741]">Numbers</th>
                   {services.map((service) => (
-                    <td key={service.id} className="px-3 py-3.5">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${service.website.metricsVerified ? "bg-[#e3f3e9] text-[#14704d]" : "bg-[#edf0ef] text-[#60716a]"}`}>
+                    <td key={service.id} className="px-3 py-3.5 text-[#182923]">
+                      <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold ${service.website.metricsVerified ? "text-[#14704d]" : "text-[#60716a]"}`}>
                         {service.website.metricsVerified ? "Verified" : "Publisher reported"}
                       </span>
                     </td>
                   ))}
                 </tr>
-                <tr className="border-t border-[#edf1ee]">
-                  <th scope="row" className="px-4 py-3.5"><span className="sr-only">Actions</span></th>
-                  {services.map((service) => {
-                    const available = service.isActive && !service.archivedAt && service.website.approvalStatus === "APPROVED";
-                    return (
-                      <td key={service.id} className="px-3 py-3 text-center">
-                        {available ? (
-                          <div className="mx-auto max-w-[140px]">
-                            <AddToCartButton serviceId={service.id} alreadyInCart={cartServiceIds.has(service.id)} alreadyPurchased={purchasedServiceIds.has(service.id)} />
-                          </div>
-                        ) : <span className="text-[11px] font-medium text-[#b42318]">Unavailable</span>}
-                      </td>
-                    );
-                  })}
-                </tr>
               </tbody>
             </table>
+            <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+              {services.map((service) => {
+                const available = service.isActive && !service.archivedAt && service.website.approvalStatus === "APPROVED";
+                return available ? (
+                  <div key={service.id} className="w-[265px]">
+                    <AddToCartButton
+                      serviceId={service.id}
+                      alreadyInCart={cartServiceIds.has(service.id)}
+                      alreadyPurchased={purchasedServiceIds.has(service.id)}
+                      variant="pill"
+                    />
+                  </div>
+                ) : (
+                  <span key={service.id} className="inline-flex h-11 items-center text-[12px] font-medium text-[#b42318]">Unavailable</span>
+                );
+              })}
+            </div>
           </div>
           <p className="mt-4 text-[11px] text-[#718078]">Compare up to 4 services. Remove one to add another.</p>
         </>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
-  ArrowLeft,
   ArrowUpRight,
   Globe2,
   Languages,
@@ -13,17 +12,17 @@ import {
   Bell,
   ShoppingCart,
 } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AddToCartButton } from "@/components/advertiser/CartActions";
 import { MakeOfferButton } from "@/components/advertiser/MakeOfferButton";
 import { WebsiteShortlistButton } from "@/components/advertiser/ShortlistControls";
-import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
 import { formatServiceLinkType } from "@/components/publisher/service-options";
-import { requireRole } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 type WebsitePageProps = {
   params: Promise<{ websiteId: string }>;
+  searchParams?: Promise<{ preview?: string }>;
 };
 
 const panelClass =
@@ -31,6 +30,7 @@ const panelClass =
 
 export default function MarketplaceWebsitePage({
   params,
+  searchParams,
 }: WebsitePageProps) {
   return (
     <Suspense
@@ -38,18 +38,39 @@ export default function MarketplaceWebsitePage({
         <main className="min-h-screen animate-pulse bg-[#f1f7f3]" />
       }
     >
-      <MarketplaceWebsiteDetails params={params} />
+      <MarketplaceWebsiteDetails params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function MarketplaceWebsiteDetails({
   params,
+  searchParams,
 }: WebsitePageProps) {
   await connection();
 
-  const user = await requireRole("ADVERTISER");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
   const { websiteId } = await params;
+  const query = await searchParams;
+  const isPreview = query?.preview === "1";
+
+  if (isPreview) {
+    if (user.role !== "PUBLISHER") redirect("/advertiser/marketplace");
+
+    const ownedWebsite = await prisma.publisherWebsite.findFirst({
+      where: {
+        id: websiteId,
+        publisherProfile: { userId: user.id },
+      },
+      select: { id: true },
+    });
+
+    if (!ownedWebsite) notFound();
+  } else if (user.role !== "ADVERTISER") {
+    redirect("/publisher/dashboard");
+  }
 
   const purchasedServiceIds = new Set(
     (
@@ -90,6 +111,21 @@ async function MarketplaceWebsiteDetails({
       domainRating: true,
       domainAuthority: true,
       metricsVerified: true,
+      shareSearchConsoleDetails: true,
+      searchConsoleMetric: {
+        select: {
+          clicks: true,
+          impressions: true,
+          clickThroughRate: true,
+          averagePosition: true,
+          dailyTrend: true,
+          topQueries: true,
+          topPages: true,
+          countries: true,
+          devices: true,
+          lastSyncedAt: true,
+        },
+      },
       services: {
         where: {
           isActive: true,
@@ -146,25 +182,51 @@ async function MarketplaceWebsiteDetails({
       maximumFractionDigits: 0,
     }).format(price);
 
+  const searchConsole = website.shareSearchConsoleDetails
+    ? website.searchConsoleMetric
+    : null;
+  const rawDailyTrend: unknown = searchConsole?.dailyTrend;
+  const dailyTrend = Array.isArray(rawDailyTrend)
+    ? rawDailyTrend.flatMap((point) => {
+        if (!point || typeof point !== "object" || Array.isArray(point)) return [];
+        const record = point as Record<string, unknown>;
+        const date = typeof record.date === "string" ? record.date : "";
+        if (!date) return [];
+        return [{
+          date,
+          clicks: typeof record.clicks === "number" ? record.clicks : 0,
+          impressions: typeof record.impressions === "number" ? record.impressions : 0,
+        }];
+      })
+    : [];
+
+  const rawTopQueries: unknown = searchConsole?.topQueries;
+  const topQueries = Array.isArray(rawTopQueries)
+    ? rawTopQueries.flatMap((row) => {
+        if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+        const record = row as Record<string, unknown>;
+        return [{
+          name: typeof record.name === "string" ? record.name : "Unknown query",
+          clicks: typeof record.clicks === "number" ? record.clicks : 0,
+        }];
+      }).slice(0, 5)
+    : [];
+
+  const chartWidth = 720;
+  const chartHeight = 250;
+  const chartPadding = 18;
+  const maxClicks = Math.max(...dailyTrend.map((point) => point.clicks), 1);
+  const chartPoints = dailyTrend.map((point, index) => {
+    const x = dailyTrend.length === 1
+      ? chartWidth / 2
+      : chartPadding + (index / (dailyTrend.length - 1)) * (chartWidth - chartPadding * 2);
+    const y = chartHeight - chartPadding - (point.clicks / maxClicks) * (chartHeight - chartPadding * 2);
+    return [x, y] as const;
+  });
+  const chartPolyline = chartPoints.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
   return (
     <main className="min-h-screen bg-[#f1f7f3] text-[#17251f] antialiased">
-      {/* Header */}
-      <header className="border-b border-[#e2e9e5] bg-[#f1f7f3]">
-        <div className="mx-auto flex w-full items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link
-            href="/advertiser/marketplace"
-            className="inline-flex items-center gap-2 text-[14px] font-medium text-[#718078] hover:text-[#0e7a5a]"
-          >
-            <ArrowLeft size={13} />
-            Marketplace
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <AdvertiserAccountMenu />
-          </div>
-        </div>
-      </header>
-
       <div className="w-full px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         {/* Website heading */}
         <section className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -189,30 +251,32 @@ async function MarketplaceWebsiteDetails({
             </a>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <WebsiteShortlistButton
-              websiteId={website.id}
-              serviceCount={websiteServiceIds.length}
-              savedCount={shortlistItems.length}
-              shortlistCount={shortlistCount}
-            />
+          {!isPreview && (
+            <div className="flex shrink-0 items-center gap-2">
+              <WebsiteShortlistButton
+                websiteId={website.id}
+                serviceCount={websiteServiceIds.length}
+                savedCount={shortlistItems.length}
+                shortlistCount={shortlistCount}
+              />
 
-            <Link
-              href="/advertiser/cart"
-              aria-label="Shopping cart"
-              className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:border-[#a9cbbb] hover:text-[#0e7a5a]"
-            >
-              <ShoppingCart size={14} />
-            </Link>
+              <Link
+                href="/advertiser/cart"
+                aria-label="Shopping cart"
+                className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:border-[#a9cbbb] hover:text-[#0e7a5a]"
+              >
+                <ShoppingCart size={14} />
+              </Link>
 
-            <Link
-              href="/advertiser/notifications"
-              aria-label="Notifications"
-              className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:border-[#a9cbbb] hover:text-[#0e7a5a]"
-            >
-              <Bell size={14} />
-            </Link>
-          </div>
+              <Link
+                href="/advertiser/notifications"
+                aria-label="Notifications"
+                className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:border-[#a9cbbb] hover:text-[#0e7a5a]"
+              >
+                <Bell size={14} />
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* Website metrics */}
@@ -265,7 +329,7 @@ async function MarketplaceWebsiteDetails({
                     Search clicks
                   </h2>
                   <p className="mt-1 text-[13px] text-[#87928c]">
-                    Last 12 months, from Google Search Console
+                    Last 28 days, from Google Search Console
                   </p>
                 </div>
 
@@ -276,17 +340,98 @@ async function MarketplaceWebsiteDetails({
                 )}
               </div>
 
-              <div className="flex min-h-[320px] flex-col items-center justify-center px-6 py-9 text-center sm:min-h-[410px]">
-                <div className="grid size-14 place-items-center rounded-2xl bg-[#edf6f0] text-[#0e7a5a]">
-                  <ChartNoAxesCombined size={26} />
-                </div>
-                <p className="mt-4 text-[16px] font-semibold text-[#34483e]">
-                  Search performance is not available
-                </p>
-                <p className="mt-2 max-w-[420px] text-[14px] leading-6 text-[#87928c]">
-                  Google Search Console click history will appear here once
-                  the website&apos;s search performance data is connected.
-                </p>
+              <div className="px-6 pb-6 pt-4">
+                {dailyTrend.length > 0 ? (
+                  <>
+                    <div className="mb-5 grid grid-cols-2 gap-3">
+                      <div className="rounded-lg border border-[#edf1ee] bg-[#fbfcfb] px-4 py-3">
+                        <p className="text-[12px] font-medium text-[#74827b]">Clicks</p>
+                        <p className="mt-1 text-[24px] font-bold tabular-nums text-[#17251f]">
+                          {searchConsole?.clicks.toLocaleString("en-US") ?? "0"}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-[#edf1ee] bg-[#fbfcfb] px-4 py-3">
+                        <p className="text-[12px] font-medium text-[#74827b]">Impressions</p>
+                        <p className="mt-1 text-[24px] font-bold tabular-nums text-[#17251f]">
+                          {searchConsole?.impressions.toLocaleString("en-US") ?? "0"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <svg
+                        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                        role="img"
+                        aria-label="Google Search Console daily clicks"
+                        className="h-[250px] min-w-[620px] w-full"
+                      >
+                        {[0, 1, 2, 3, 4].map((line) => {
+                          const y = chartPadding + (line / 4) * (chartHeight - chartPadding * 2);
+                          return (
+                            <line
+                              key={line}
+                              x1={chartPadding}
+                              x2={chartWidth - chartPadding}
+                              y1={y}
+                              y2={y}
+                              stroke="#edf1ee"
+                              strokeWidth="1"
+                            />
+                          );
+                        })}
+                        {chartPoints.length > 1 && (
+                          <polyline
+                            fill="none"
+                            stroke="#0e7a5a"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            points={chartPolyline}
+                          />
+                        )}
+                        {chartPoints.map(([x, y], index) => (
+                          <circle
+                            key={dailyTrend[index].date}
+                            cx={x}
+                            cy={y}
+                            r="3.5"
+                            fill="#ffffff"
+                            stroke="#0e7a5a"
+                            strokeWidth="2"
+                          />
+                        ))}
+                        {dailyTrend.map((point, index) => {
+                          if (index !== 0 && index !== dailyTrend.length - 1 && index % 7 !== 0) return null;
+                          const x = chartPoints[index]?.[0] ?? chartPadding;
+                          return (
+                            <text
+                              key={`label-${point.date}`}
+                              x={x}
+                              y={chartHeight - 2}
+                              textAnchor={index === 0 ? "start" : index === dailyTrend.length - 1 ? "end" : "middle"}
+                              fontSize="10"
+                              fill="#87928c"
+                            >
+                              {new Date(`${point.date}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                            </text>
+                          );
+                        })}
+                      </svg>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex min-h-[320px] flex-col items-center justify-center text-center sm:min-h-[410px]">
+                    <div className="grid size-14 place-items-center rounded-2xl bg-[#edf6f0] text-[#0e7a5a]">
+                      <ChartNoAxesCombined size={26} />
+                    </div>
+                    <p className="mt-4 text-[16px] font-semibold text-[#34483e]">
+                      Search performance is not available
+                    </p>
+                    <p className="mt-2 max-w-[420px] text-[14px] leading-6 text-[#87928c]">
+                      The publisher must connect Google Search Console and enable chart sharing.
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -296,10 +441,21 @@ async function MarketplaceWebsiteDetails({
                 <h3 className="text-[14px] font-semibold">
                   Top searches
                 </h3>
-                <div className="flex min-h-[100px] items-center justify-center">
-                  <p className="text-center text-[13px] text-[#89958e]">
-                    Search query data is not available yet.
-                  </p>
+                <div className="mt-3 min-h-[100px]">
+                  {topQueries.length > 0 ? (
+                    <div className="space-y-2">
+                      {topQueries.map((query) => (
+                        <div key={query.name} className="flex items-center justify-between gap-3 rounded-lg bg-[#f7faf8] px-3 py-2">
+                          <span className="min-w-0 truncate text-[12px] font-medium text-[#52665b]">{query.name}</span>
+                          <span className="text-[12px] font-bold tabular-nums text-[#0e7a5a]">{query.clicks.toLocaleString("en-US")}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex min-h-[100px] items-center justify-center">
+                      <p className="text-center text-[13px] text-[#89958e]">Search query data is not available yet.</p>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -383,18 +539,20 @@ async function MarketplaceWebsiteDetails({
                     </strong>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <AddToCartButton
-                      serviceId={service.id}
-                      alreadyInCart={cartServiceIds.has(service.id)}
-                      alreadyPurchased={purchasedServiceIds.has(service.id)}
-                    />
-                    <MakeOfferButton
-                      websiteId={website.id}
-                      serviceId={service.id}
-                      alreadyPurchased={purchasedServiceIds.has(service.id)}
-                    />
-                  </div>
+                  {!isPreview && (
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <AddToCartButton
+                        serviceId={service.id}
+                        alreadyInCart={cartServiceIds.has(service.id)}
+                        alreadyPurchased={purchasedServiceIds.has(service.id)}
+                      />
+                      <MakeOfferButton
+                        websiteId={website.id}
+                        serviceId={service.id}
+                        alreadyPurchased={purchasedServiceIds.has(service.id)}
+                      />
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -436,14 +594,6 @@ async function MarketplaceWebsiteDetails({
             </div>
           </div>
         </section>
-
-        <Link
-          href="/advertiser/marketplace"
-          className="mt-6 inline-flex items-center gap-2 text-[14px] font-semibold text-[#68776f] hover:text-[#0e7a5a]"
-        >
-          <ArrowLeft size={13} />
-          Back to marketplace
-        </Link>
       </div>
     </main>
   );

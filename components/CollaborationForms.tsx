@@ -162,11 +162,11 @@ export function AdvertiserProposalResponseForm({
   );
 
   return (
-    <form action={action} className="mt-4 flex flex-wrap items-center gap-2">
+    <form action={action} className="flex flex-nowrap items-center gap-2">
       <input type="hidden" name="requestId" value={requestId} />
       {state?.message && <p className="form-error w-full" role="alert">{state.message}</p>}
-      <button className="primary-button !min-h-11 !rounded-full !text-[13px]" name="decision" value="ACCEPTED" disabled={pending}>{pending ? <LoaderCircle className="spinner" size={16} /> : <Check size={16} />}<span>{acceptLabel}</span></button>
-      <button className="primary-button !min-h-11  !bg-red-800 !rounded-full !text-[13px]"  value="REJECTED" disabled={pending}><X size={16} /><span>{rejectLabel}</span></button>
+      <button className="primary-button !min-h-11 !shrink-0 !rounded-full !text-[13px]" name="decision" value="ACCEPTED" disabled={pending}>{pending ? <LoaderCircle className="spinner" size={16} /> : <Check size={16} />}<span>{acceptLabel}</span></button>
+      <button className="primary-button !min-h-11 !shrink-0 !rounded-full !bg-red-800 !text-[13px]" name="decision" value="REJECTED" disabled={pending}><X size={16} /><span>{rejectLabel}</span></button>
     </form>
   );
 }
@@ -175,7 +175,13 @@ export function AdvertiserCancelRequestForm({ requestId }: { requestId: string }
   return (
     <form action={cancelCollaborationRequestAction} className="mt-3">
       <input type="hidden" name="requestId" value={requestId} />
-      <button className="danger-button !min-h-10 !px-3.5 !text-[12px] !rounded-full" type="submit"><X size={15} /><span>Cancel request</span></button>
+     <button
+  className="danger-button !min-h-10 !px-3.5 !text-[12px] !rounded-full"
+  type="submit"
+>
+  <X size={15} />
+  <span>Cancel request</span>
+</button>
     </form>
   );
 }

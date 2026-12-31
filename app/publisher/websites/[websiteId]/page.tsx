@@ -396,7 +396,7 @@ export default async function PublisherWebsiteDetailsPage({
             rel="noreferrer"
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#dce4df] bg-white px-4 text-[13px] font-semibold text-[#1f332c] transition-colors hover:bg-[#f7faf8]"
           >
-            See it as an advertiser
+            Check site
           </a>
         </section>
 

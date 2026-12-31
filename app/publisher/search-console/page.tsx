@@ -5,7 +5,7 @@ import { CheckCircle2, Link2, ShieldCheck } from "lucide-react";
 import { requirePublisherProfile } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getGoogleSearchConsolePropertyPreviews } from "@/lib/google-search-console";
-import { saveGoogleSearchConsoleConsentAction } from "@/lib/publisher-actions";
+import { SearchConsoleConsentForm, SearchConsoleSubmitButton } from "@/components/publisher/SearchConsoleConsentForm";
 
 type Property = {
   siteUrl: string;
@@ -108,7 +108,7 @@ export default async function PublisherSearchConsoleReviewPage({
           </span>
         </div>
 
-        <form action={saveGoogleSearchConsoleConsentAction} className="overflow-hidden rounded-[24px] border border-[#dde7e1] bg-white shadow-[0_20px_60px_-40px_rgba(18,55,40,0.35)]">
+        <SearchConsoleConsentForm>
           <div className="border-b border-[#edf1ef] px-5 py-6 sm:px-8">
             <div className="flex items-start gap-3">
               <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eaf4ef] text-[#0e7a5a]">
@@ -287,12 +287,10 @@ export default async function PublisherSearchConsoleReviewPage({
               <Link href="/publisher/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#dce5df] px-5 text-sm font-bold text-[#52665b]">
                 Decide later
               </Link>
-              <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0e7a5a] px-5 text-sm font-bold text-white hover:bg-[#0a6149]">
-                Save consent and continue
-              </button>
+              <SearchConsoleSubmitButton />
             </div>
           </div>
-        </form>
+        </SearchConsoleConsentForm>
       </div>
     </main>
   );

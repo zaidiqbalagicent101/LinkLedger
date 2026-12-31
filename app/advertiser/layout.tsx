@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { AdvertiserSidebar } from "@/components/advertiser/AdvertiserSidebar";
-import { requireRole } from "@/lib/auth";
+import { getCurrentUser, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 
 export default function AdvertiserLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +24,13 @@ function AdvertiserWorkspaceLoading() {
 }
 
 async function ProtectedAdvertiserLayout({ children }: { children: React.ReactNode }) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) redirect("/login");
+
+  if (currentUser.role === "PUBLISHER") {
+    return <>{children}</>;
+  }
+
   const user = await requireRole("ADVERTISER");
   const [cartCount, shortlistCount] = await Promise.all([
     prisma.advertiserCartItem.count({ where: { advertiserId: user.id } }),

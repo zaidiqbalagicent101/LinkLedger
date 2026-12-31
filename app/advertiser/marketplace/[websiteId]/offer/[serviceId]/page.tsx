@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Bell, ShoppingCart } from "lucide-react";
-import { AdvertiserAccountMenu } from "@/components/advertiser/AdvertiserAccountMenu";
+import { Bell, ShoppingCart } from "lucide-react";
 import { MarketplaceOfferForm } from "@/components/advertiser/MarketplaceOfferForm";
 import { requireRole } from "@/lib/auth";
 import { getCurrencyOptions } from "@/lib/currency-options";
@@ -47,14 +46,7 @@ export default async function MarketplaceOfferPage({
 
   return (
     <main className="min-h-screen bg-[#f1f7f3] text-[#17251f] antialiased">
-      <header className="flex items-center justify-between border-b border-[#e2e9e5] px-4 py-4 sm:px-6 lg:px-8">
-        <Link
-          href={`/advertiser/marketplace/${websiteId}`}
-          className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#718078] hover:text-[#0e7a5a]"
-        >
-          <ArrowLeft size={16} />
-          {service.website.websiteName}
-        </Link>
+      <header className="flex items-center justify-end border-b border-[#e2e9e5] px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
           <Link href="/advertiser/cart" aria-label="Shopping cart" className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:text-[#0e7a5a]">
             <ShoppingCart size={18} />
@@ -62,7 +54,6 @@ export default async function MarketplaceOfferPage({
           <Link href="/advertiser/notifications" aria-label="Notifications" className="grid size-11 place-items-center rounded-lg border border-[#dce5df] bg-white text-[#53635b] hover:text-[#0e7a5a]">
             <Bell size={18} />
           </Link>
-          <AdvertiserAccountMenu />
         </div>
       </header>
 

@@ -47,7 +47,7 @@ export default async function AdminDisputesPage({
       <nav aria-label="Dispute status" className="mt-6 flex flex-wrap gap-2">
         <Link
           href="/admin/disputes?tab=open"
-          className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-[13px] font-bold ${tab === "open" ? "border-[#102c23] bg-[#102c23] text-white" : "border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
+          className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-[13px] font-bold ${tab === "open" ? "border-[#102c23] bg-[#102c23] !text-white" : "border-[#dce5df] bg-white text-[#34443d] hover:bg-[#f8faf8]"}`}
         >Open {openCount}</Link>
         <Link
           href="/admin/disputes?tab=resolved"

@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -608,7 +607,7 @@ function FeaturedCounterOffer({
       </p>
 
       {/* Counter-offer action buttons */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
         <AdvertiserProposalResponseForm
           requestId={request.id}
           acceptLabel={`Accept ${formatPrice(
@@ -622,7 +621,7 @@ function FeaturedCounterOffer({
           request.publisherServiceId && (
             <Link
               href={offerHref}
-              className="inline-flex min-h-11 items-center justify-center self-center rounded-full border border-[#dce7e0] px-4 text-[13px] font-semibold text-[#34443d] transition-colors hover:bg-[#f6f8f7]"
+               className="inline-flex min-h-11 shrink-0 items-center justify-center self-center rounded-full border border-[#163f7a] bg-[#163f7a] px-4 text-[13px] font-semibold !text-white transition-colors hover:border-[#0f2f5c] hover:bg-[#0f2f5c]"
             >
               Send another offer
             </Link>
@@ -630,7 +629,7 @@ function FeaturedCounterOffer({
       </div>
 
       {expiry && (
-        <p className="mt-3 text-[12px] text-[#718078]">
+        <p className="mt-3 text-[12px] text-[#718078]"> 
           This offer expires on{" "}
           {expiry.toLocaleDateString("en", {
             day: "numeric",

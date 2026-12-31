@@ -228,7 +228,7 @@ async function PublisherWebsitesContent({
             {websites.length === 0 && (
               <Link
                 href="/publisher/websites/add"
-                className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[13px] font-semibold text-white hover:bg-[#0a6149]"
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0e7a5a] px-5 text-[13px] font-semibold !text-white hover:bg-[#0a6149]"
               >
                 <Plus size={15} />
                 Add website
@@ -290,6 +290,17 @@ async function PublisherWebsitesContent({
                     >
                       {details.label}
                     </span>
+
+                    {website.approvalStatus === "APPROVED" && (
+                      <Link
+                        href={`/advertiser/marketplace/${website.id}?preview=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#b9cfc3] bg-[#edf6f1] px-4 text-[12px] font-semibold !text-[#0e7a5a] transition hover:border-[#93b7a4] hover:bg-[#e4f1e9]"
+                      >
+                        View as advertiser
+                      </Link>
+                    )}
 
                     <Link
                       href={details.href}
